@@ -151,7 +151,7 @@
           const alt = T;
           T = HAUFEN[schmal ? 'schmal' : 'breit'].map(([n, x], i) => ({ n, x: x * W, x0: x * W, w: DING[n][0] * U, h: DING[n][1] * U, y: -1, vy: 0, vx: 0, r: 0, vr: 0, i, weg: ruhig, hand: alt[i]?.hand }));
           dachY = null;
-          if (!ruhig) hebung = -Math.round(H * (schmal ? 0.17 : 0.16));
+          if (!ruhig) hebung = -Math.round(H * (schmal ? 0.21 : 0.16));
         },
         lauf(p, dt) {
           const n = T.length;
