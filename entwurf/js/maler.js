@@ -1,8 +1,9 @@
 /* maler.js
    Idee 1: Eine echte Wand. Die Überschrift klebt als Malerkrepp auf dem Putz, die Rolle streicht drüber,
    dann werden die Streifen abgezogen und die Buchstaben bleiben stehen.
-   Mit Maus oder Finger streicht man selbst, eine Farbe über die andere. Beim Scrollen streicht die Rolle
-   die ganze Wand in der gewählten Farbe zu.                                                              */
+   Beim Scrollen streicht die Rolle die Wand. Mit Maus oder Finger streicht man selbst, eine Farbe über die
+   andere. Ab dann gehört einem die Rolle: Sie bleibt stehen, wo man sie lässt, und alles Gestrichene bleibt.
+   Erst kurz vor dem Abziehen streicht sie von dort aus noch die Stellen, die leer geblieben sind.        */
 (function () {
   'use strict';
   const LQ = window.LQ;
@@ -16,6 +17,7 @@
     ['Mauerrosa', '#d98c86'],
   ];
   const STREICHEN = 0.55; // bis hier rollt die Rolle
+  const LUECKEN = 0.36; // ab hier füllt sie nach eigenen Strichen die leeren Stellen
   const ABZIEHEN = [0.56, 0.73]; // danach fallen die Streifen der Überschrift
   const NAME_AB = [0.69, 0.79]; // zuletzt die Streifen des Firmennamens
 
@@ -225,11 +227,16 @@
     let streifen = [];
     let bahnen = 5;
     let farbeNr = 0; // Farbe an der Rolle
-    // Was an der Wand ist, von unten nach oben: überrollte Handstriche, die Züge der Rolle beim Scrollen, frische Handstriche
-    let unten, ux, hand, hx, zuege = [];
+    // Solange niemand selbst streicht, folgt die Farbe dem Scrollen: züge { Farbe i, ab welcher Bahn }.
+    let zuege = [];
+    // Danach liegt alles auf der Wand und bleibt dort. Darunter kommt nur noch die Füllung für leere Stellen.
+    let eigen = false, wand, wx, leer, lx;
+    let fuellung = null, voll = 0, abLuecke = LUECKEN, nassBis = 0;
+    let bandP = 0;       // So weit sind die Klebestreifen. Sie warten, bis die Wand voll ist.
+    let strichZeit = 0;  // letzter Strich von Hand
     let letztes = {};
-    const rolle = { x: 0, y: 0, dreh: 0, da: 0, kipp: 0, frei: 0, zx: 0, zy: 0, aktiv: false, hand: false, stand: 0 };
-    let handDa = false;
+    // hand: Maus oder Finger führt sie gerade · kommt: Sie ist noch auf dem Weg dorthin und streicht nicht · stand: Scrollstelle der letzten Regung
+    const rolle = { x: 0, y: 0, dreh: 0, da: 0, kipp: 0, zx: 0, zy: 0, hand: false, kommt: false, stand: -1 };
 
     /* ---------- Fächer mit fünf Farben ---------- */
     const knoepfe = FARBEN.map(([n, hex], i) => {
@@ -252,33 +259,96 @@
       ort.style.setProperty('--farbe', FARBEN[i][1]);
       if (!bereit) return;
       faul = 0;
-      if (LQ.ruhig.matches) { zuege = [zug(0)]; letztes.q = -1; return; }
-      if (rolle.da < 0.05) { rolle.x = W / 2; rolle.y = H / 2; }
-      rolle.zx = rolle.x; rolle.zy = rolle.y;
-      rolle.hand = true;
+      if (LQ.ruhig.matches) { zuege = [{ i, ab: 0 }]; letztes.q = -1; return; }
+      if (rolle.da < 0.05 && !eigen) { rolle.x = W / 2; rolle.y = H / 2; }
+      if (eigen && voll > 0 && voll < 1) uebernimm(); // Der Rest der leeren Stellen kommt in der neuen Farbe
       rolle.stand = szene.ziel;
     };
 
-    /* ---------- Züge der Rolle beim Scrollen ----------
-       Ein Zug beginnt bei der Scrollstelle von auf der Bahn ab. Mit einer neuen Farbe beginnt ein neuer Zug,
-       und der streicht noch einmal alle Bahnen, solange dafür genug Weg übrig ist.                        */
-    const zug = (von, ab = 0) => ({ i: farbeNr, von, ab });
-    const stand = (z, q) => z.ab + ((q - z.von) / (bahnen - z.von)) * (bahnen - z.ab);
-    const jeBahn = (von, bis, tu) => { for (let k = Math.max(0, Math.floor(von)); k < bahnen && k < bis; k++) tu(k, Math.max(0, von - k), Math.min(1, bis - k)); };
+    /* ---------- Wem die Rolle gehört ---------- */
+    // Beim Scrollen: Eine neue Farbe geht dort weiter, wo die alte aufgehört hat.
     function rolleWeiter(q0, q) {
-      if (q < q0) { while (zuege.length > 1 && zuege[zuege.length - 1].von >= q) zuege.pop(); return; }
-      let z = zuege[zuege.length - 1];
-      if (!z || q0 <= 0) zuege = [z = zug(0)];
-      else if (z.i !== farbeNr) zuege.push(z = zug(q0, bahnen - q0 > 2 ? 0 : stand(z, q0)));
-      if (!handDa) return;
-      // Was die Rolle überstreicht, liegt ab jetzt darunter. Beim Zurückscrollen kommt es wieder zum Vorschein.
-      const b = maske.width / bahnen;
-      jeBahn(stand(z, q0), stand(z, q), (k, v, n) => {
-        const y = Math.floor(maske.height * (k % 2 ? 1 - n : v)), h = Math.ceil(maske.height * (n - v)) + 1;
-        ux.drawImage(hand, k * b, y, b, h, k * b, y, b, h);
-        hx.clearRect(k * b, y, b, h);
-      });
+      if (q0 <= 0 || !zuege.length) zuege = [{ i: farbeNr, ab: 0 }];
+      while (zuege.length > 1 && zuege[zuege.length - 1].ab >= q) zuege.pop();
+      if (q > q0 && zuege[zuege.length - 1].i !== farbeNr) zuege.push({ i: farbeNr, ab: q0 });
     }
+    const zeichneZuege = (c, q) => zuege.forEach((z, n) => ziehe(c, z.ab, n + 1 < zuege.length ? zuege[n + 1].ab : q, z.i));
+    // Jemand streicht selbst: Was bis hierher an der Wand ist, bleibt ab jetzt, egal wie gescrollt wird.
+    function uebernimm() {
+      if (!eigen) {
+        eigen = true;
+        nassBis = letztes.q > 0 ? letztes.q : 0;
+        if (nassBis) zeichneZuege(wx, nassBis);
+      } else if (fuellung && voll > 0) {
+        zeichneFuellung();
+        wx.globalCompositeOperation = 'destination-over';
+        wx.drawImage(leer, 0, 0);
+        wx.globalCompositeOperation = 'source-over';
+      }
+      fuellung = null;
+      voll = 0;
+      if (!rolle.hand) { rolle.zx = rolle.x; rolle.zy = rolle.y; }
+      abLuecke = klemme(szene.p + 0.02, LUECKEN, 0.62);
+      letztes.wand = -1;
+    }
+
+    /* ---------- Leere Stellen füllen ----------
+       Der Weg beginnt dort, wo die Rolle steht, und führt immer zur nächsten leeren Stelle.
+       Die Farbe kommt unter alles, was schon da ist, und nur dorthin, wo noch Putz zu sehen ist. */
+    function planeFuellung() {
+      const nx = 4, ny = 32, k = LQ.leinwand(bahnen * nx, ny), c = k.getContext('2d', { willReadFrequently: true });
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(wand, 0, 0, k.width, ny);
+      const a = c.getImageData(0, 0, k.width, ny).data;
+      const offen = [];
+      for (let b = 0; b < bahnen; b++) {
+        let s = null;
+        for (let j = 0; j < ny; j++) {
+          let leer = false;
+          for (let i = 0; i < nx; i++) leer = leer || a[(j * k.width + b * nx + i) * 4 + 3] < 140;
+          if (!leer) continue;
+          if (s && j - s.bis < 7) s.bis = j + 1; else offen.push(s = { b, von: j, bis: j + 1 });
+        }
+      }
+      const wege = [];
+      let x = rolle.x, y = rolle.y, lang = 0;
+      const dazu = (w, l) => { w.ab = lang; w.l = l; lang += l; wege.push(w); };
+      while (offen.length) {
+        let best = null;
+        for (const s of offen) for (const runter of [true, false]) {
+          const o = Math.max(0, s.von - 0.7) / ny, u = Math.min(ny, s.bis + 0.7) / ny;
+          const zx = (s.b + 0.5) * (W / bahnen), zy = (runter ? o : u) * H, d = Math.hypot(zx - x, zy - y);
+          if (!best || d < best.d) best = { s, d, b: s.b, o, u, runter, x0: zx, y0: zy, y1: (runter ? u : o) * H };
+        }
+        offen.splice(offen.indexOf(best.s), 1);
+        dazu({ x0: x, y0: y, x1: best.x0, y1: best.y0 }, best.d * 0.6);
+        dazu({ streicht: best, x0: best.x0, y0: best.y0, x1: best.x0, y1: best.y1 }, Math.abs(best.y1 - best.y0));
+        x = best.x0; y = best.y1;
+      }
+      fuellung = { i: farbeNr, wege, lang };
+      if (!lang) { voll = 1; return; }
+      rolle.hand = rolle.kommt = false; // Die Hand hat aufgehört. Regt sie sich wieder, bekommt sie die Rolle zurück.
+      rolle.zx = rolle.x; rolle.zy = rolle.y;
+      putz.style.cursor = '';
+    }
+    function zeichneFuellung() {
+      const s = voll * fuellung.lang;
+      lx.globalCompositeOperation = 'source-over';
+      lx.clearRect(0, 0, leer.width, leer.height);
+      for (const { streicht: b, ab, l } of fuellung.wege) {
+        if (!b || s <= ab) continue;
+        const a = Math.min(1, (s - ab) / l), h = (b.u - b.o) * a;
+        stueck(lx, b.b, b.runter ? b.o : b.u - h, b.runter ? b.o + h : b.u, b.runter, a < 1, fuellung.i);
+      }
+      lx.globalCompositeOperation = 'destination-out'; // zweimal, damit auch die weichen Ränder der Striche ihre Farbe behalten
+      lx.drawImage(wand, 0, 0);
+      lx.drawImage(wand, 0, 0);
+    }
+    const ortDerFuellung = () => {
+      const s = voll * fuellung.lang, w = fuellung.wege.find((w) => s <= w.ab + w.l) || fuellung.wege[fuellung.wege.length - 1];
+      const a = w.l ? klemme((s - w.ab) / w.l) : 1;
+      return { x: misch(w.x0, w.x1, a), y: misch(w.y0, w.y1, a) };
+    };
 
     /* ---------- Streifen legen ---------- */
     function legeStreifen() {
@@ -388,27 +458,32 @@
       gefaerbt.set(i, k);
       return k;
     }
-    function ziehe(von, bis, i) {
+    // Ein Stück einer Bahn streichen, von oben nach unten oder umgekehrt. Ist es noch offen, reißt der Auftrag vorne aus.
+    function stueck(c, k, oben, unten, runter, offen, i) {
       const bild = spurIn(i);
       const b = maske.width / bahnen, w = bild.width;
-      jeBahn(von, bis, (k, v, n) => {
-        const h = Math.round(bild.height * (n - v));
-        if (h < 1) return;
-        const y = Math.round(bild.height * (k % 2 ? 1 - n : v));
-        const trage = (y, h, deckt) => {
-          mx.globalCompositeOperation = 'source-atop'; // alte Farbe schimmert nur noch schwach durch
-          mx.globalAlpha = 0.9 * deckt;
-          mx.fillStyle = FARBEN[i][1];
-          mx.fillRect(k * b, y, b, h);
-          mx.globalCompositeOperation = 'source-over';
-          mx.globalAlpha = deckt;
-          mx.drawImage(bild, 0, y, w, h, k * b - (w - b) / 2, y, w, h);
-        };
-        const rand = n < 1 ? Math.min(h, bild.height * 0.05) : 0; // vorne reißt der Auftrag aus
-        if (h - rand >= 1) trage(k % 2 ? y + rand : y, h - rand, 1);
-        if (rand) for (let r = 0; r < 6; r++) trage((k % 2 ? y : y + h - rand) + rand * r / 6, rand / 6, k % 2 ? (r + 1) / 7 : 1 - (r + 1) / 7);
-        mx.globalAlpha = 1;
-      });
+      const y = Math.round(bild.height * oben), h = Math.round(bild.height * (unten - oben));
+      if (h < 1) return;
+      const trage = (y, h, deckt) => {
+        c.globalCompositeOperation = 'source-atop'; // alte Farbe schimmert nur noch schwach durch
+        c.globalAlpha = 0.9 * deckt;
+        c.fillStyle = FARBEN[i][1];
+        c.fillRect(k * b, y, b, h);
+        c.globalCompositeOperation = 'source-over';
+        c.globalAlpha = deckt;
+        c.drawImage(bild, 0, y, w, h, k * b - (w - b) / 2, y, w, h);
+      };
+      const rand = offen ? Math.min(h, bild.height * 0.05) : 0;
+      if (h - rand >= 1) trage(runter ? y : y + rand, h - rand, 1);
+      if (rand) for (let r = 0; r < 6; r++) trage((runter ? y + h - rand : y) + rand * r / 6, rand / 6, runter ? 1 - (r + 1) / 7 : (r + 1) / 7);
+      c.globalAlpha = 1;
+    }
+    // Die Bahnen laufen im Wechsel abwärts und aufwärts
+    function ziehe(c, von, bis, i) {
+      for (let k = Math.max(0, Math.floor(von)); k < bahnen && k < bis; k++) {
+        const v = Math.max(0, von - k), n = Math.min(1, bis - k), runter = !(k % 2);
+        stueck(c, k, runter ? v : 1 - n, runter ? n : 1 - v, runter, n < 1, i);
+      }
     }
     const pose = (q) => { // wo ist die Rolle bei diesem Fortschritt?
       const k = Math.min(bahnen - 1, Math.floor(q));
@@ -426,8 +501,13 @@
       const d = Math.min(window.devicePixelRatio || 1, W > 1500 ? 1 : 1.5);
       folie.width = Math.round(W * d); folie.height = Math.round(H * d); folie.m = d;
       maske.width = Math.round(W * 0.5); maske.height = Math.round(H * 0.5);
-      hand.width = unten.width = maske.width; hand.height = unten.height = maske.height; handDa = false;
-      zuege = [];
+      const alt = eigen && LQ.leinwand(wand.width, wand.height); // eigene Striche überstehen auch ein neues Fenstermaß
+      if (alt) alt.getContext('2d').drawImage(wand, 0, 0);
+      wand.width = leer.width = maske.width; wand.height = leer.height = maske.height;
+      if (alt) wx.drawImage(alt, 0, 0, wand.width, wand.height);
+      zuege = []; fuellung = null; voll = 0;
+      rolle.hand = false;
+      rolle.x = rolle.zx = klemme(rolle.x, 0, W); rolle.y = rolle.zy = klemme(rolle.y, 0, H);
       bahnen = Math.ceil(W / klemme(W * 0.17, 86, 250));
       gefaerbt.clear();
       baueSpur();
@@ -516,11 +596,22 @@
     const wo = (e) => { const r = putz.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     let finger = null;
     // Die Rolle folgt der Hand und bleibt danach dort stehen, auch wenn die Maus die Wand verlässt.
-    // Erst wer weiterscrollt, gibt sie an den Film zurück.
+    // Ein kleines Zucken der Maus oder ein Wisch zum Scrollen zählt noch nicht als Streichen.
+    const anlauf = { x: 0, y: 0, weg: 0, t: 0 };
     const setzeAn = (e) => {
-      [rolle.zx, rolle.zy] = wo(e);
-      if (!rolle.aktiv) { rolle.x = rolle.zx; rolle.y = rolle.zy; }
-      rolle.aktiv = rolle.hand = true;
+      const [x, y] = wo(e);
+      if (!rolle.hand) {
+        const jetzt = performance.now();
+        if (jetzt - anlauf.t > 500) anlauf.weg = 0; else anlauf.weg += Math.hypot(x - anlauf.x, y - anlauf.y);
+        anlauf.x = x; anlauf.y = y; anlauf.t = jetzt;
+        if (anlauf.weg < 24) return;
+        if (rolle.da < 0.05) { rolle.x = x; rolle.y = y; }
+        if (!eigen || fuellung) uebernimm();
+        rolle.hand = rolle.kommt = true;
+        strichZeit = jetzt;
+        putz.style.cursor = 'none';
+      }
+      rolle.zx = x; rolle.zy = y;
       rolle.stand = szene.ziel;
       faul = 0;
     };
@@ -533,23 +624,34 @@
         setzeAn(e);
       } else if (finger === e.pointerId) setzeAn(e);
     });
-    putz.addEventListener('pointerdown', (e) => { if (!bereit || e.pointerType === 'mouse') return; finger = e.pointerId; setzeAn(e); });
-    const los = (e) => { if (e.pointerType === 'mouse' && e.type !== 'pointerleave') return; finger = null; rolle.aktiv = false; if (rolle.hand) { const [x, y] = wo(e); rolle.zx = klemme(x, 0, W); rolle.zy = klemme(y, 0, H); faul = 0; } };
+    putz.addEventListener('pointerdown', (e) => { if (!bereit || LQ.ruhig.matches || e.pointerType === 'mouse') return; finger = e.pointerId; anlauf.t = 0; setzeAn(e); });
+    const los = (e) => {
+      if (e.pointerType === 'mouse' && e.type !== 'pointerleave') return;
+      finger = null;
+      anlauf.t = 0;
+      if (!rolle.hand) return;
+      const [x, y] = wo(e);
+      rolle.hand = false;
+      rolle.zx = klemme(x, 0, W); rolle.zy = klemme(y, 0, H);
+      putz.style.cursor = '';
+      faul = 0;
+    };
     for (const t of ['pointerup', 'pointercancel', 'pointerleave']) putz.addEventListener(t, los);
 
     function streicheVonHand(x0, y0, x1, y1) {
       const hw = (W / bahnen) * 0.5 * 0.5, r = 0.5 * radius() * 0.7;
       const weg = Math.hypot(x1 - x0, y1 - y0);
       const n = Math.max(1, Math.ceil(weg / 7));
-      hx.fillStyle = FARBEN[farbeNr][1];
+      wx.globalCompositeOperation = 'source-over';
+      wx.fillStyle = FARBEN[farbeNr][1];
       for (let i = 0; i <= n; i++) {
         const x = misch(x0, x1, i / n) * 0.5, y = misch(y0, y1, i / n) * 0.5;
-        hx.globalAlpha = 0.34;
-        hx.fillRect(x - hw, y - r, hw * 2, r * 2);
-        hx.globalAlpha = 0.2;
-        hx.fillRect(x - hw * 0.94, y - r * 1.15, hw * 1.88, r * 2.3);
+        wx.globalAlpha = 0.34;
+        wx.fillRect(x - hw, y - r, hw * 2, r * 2);
+        wx.globalAlpha = 0.2;
+        wx.fillRect(x - hw * 0.94, y - r * 1.15, hw * 1.88, r * 2.3);
       }
-      handDa = true;
+      wx.globalAlpha = 1;
     }
     const radius = () => klemme((W / bahnen) * 0.135, 13, 34);
 
@@ -571,8 +673,8 @@
       gl.uniform1i(f.u.tR, 0); gl.uniform1i(f.u.tM, 1); gl.uniform1i(f.u.tB, 2);
       maske = LQ.leinwand(4, 4); mx = maske.getContext('2d');
       folie = LQ.leinwand(4, 4); bx = folie.getContext('2d', { alpha: false });
-      hand = LQ.leinwand(4, 4); hx = hand.getContext('2d');
-      unten = LQ.leinwand(4, 4); ux = unten.getContext('2d');
+      wand = LQ.leinwand(4, 4); wx = wand.getContext('2d');
+      leer = LQ.leinwand(4, 4); lx = leer.getContext('2d');
       W = 0;
       if (!vermesse()) W = 0;
       bereit = true;
@@ -580,55 +682,81 @@
     addEventListener('resize', () => { if (bereit) vermesse(); });
     document.addEventListener('betrieb', () => { if (bereit && W) { legeStreifen(); letztes = {}; faul = 0; } });
 
-    const szene = LQ.akt(akt, (p, dt) => {
+    const szene = LQ.akt(akt, (p, dt, t) => {
       if (!bereit || (!W && !vermesse())) return;
       if (f.guete !== LQ.guete) { f.groesse(); faul = 0; }
-      // 1. Rolle: Scrollen führt sie über die Wand, die Hand hat Vorrang
-      const q = klemme(p / STREICHEN) * bahnen;
-      const q0 = letztes.q > 0 ? letztes.q : 0;
-      if (q !== q0) rolleWeiter(q0, q);
-      const oben = zuege.length ? stand(zuege[zuege.length - 1], q) : 0;
-      const film = pose(Math.min(oben, bahnen - 0.0001));
-      const imFilm = q > 0.004 && q < bahnen - 0.001;
-      if (rolle.hand && Math.abs(szene.ziel - rolle.stand) > 0.004) rolle.hand = rolle.aktiv = false;
-      const vonHand = rolle.hand;
       const x0 = rolle.x, y0 = rolle.y;
-      if (vonHand) {
-        const z = 1 - Math.exp(-dt * 16);
-        rolle.x += (rolle.zx - rolle.x) * z;
-        rolle.y += (rolle.zy - rolle.y) * z;
-        const weg = Math.hypot(rolle.x - x0, rolle.y - y0);
-        if (weg > 0.4 && rolle.da > 0.5) { streicheVonHand(x0, y0, rolle.x, rolle.y); faul = 0; }
-      } else if (imFilm) {
-        const z = rolle.da < 0.05 ? 1 : 1 - Math.exp(-dt * 30);
-        rolle.x += (film.x - rolle.x) * z;
-        rolle.y += (film.y - rolle.y) * z;
+      let ziel, zug = 16, soll, wartet = false;
+
+      // 1. Wohin die Rolle gehört
+      const q = klemme(p / STREICHEN) * bahnen;
+      if (!eigen) { // Das Scrollen führt sie über die Wand
+        const q0 = letztes.q > 0 ? letztes.q : 0;
+        if (q !== q0) rolleWeiter(q0, q);
+        const imFilm = q > 0.004 && q < bahnen - 0.001;
+        if (imFilm) { ziel = pose(Math.min(q, bahnen - 0.0001)); zug = rolle.da < 0.05 ? 1000 : Math.hypot(ziel.x - x0, ziel.y - y0) > H * 0.2 ? 12 : 30; }
+        soll = imFilm || Math.abs(szene.ziel - rolle.stand) <= 0.004 ? 1 : 0;
+      } else {
+        // Sie steht, wo man sie gelassen hat, bis die leeren Stellen dran sind. Wer gerade streicht, hat Vorrang.
+        if (p >= abLuecke && !fuellung && t * 1000 - strichZeit > 260) planeFuellung();
+        if (fuellung && fuellung.lang) {
+          const bis = klemme((p - abLuecke) / (Math.max(STREICHEN, abLuecke + 0.1) - abLuecke)), tempo = (dt * 7 * H) / fuellung.lang;
+          voll += klemme(bis - voll, -tempo, tempo);
+          if (Math.abs(bis - voll) > 1e-4) wartet = true;
+          ziel = ortDerFuellung();
+          zug = 30;
+        }
+        if (fuellung && p < abLuecke && voll <= 0) fuellung = null;
+        if (p >= abLuecke && !fuellung) wartet = true;
+        ziel = ziel || { x: rolle.zx, y: rolle.zy };
+        soll = p < ABZIEHEN[0] - 0.004 || voll < 1 || Math.abs(szene.ziel - rolle.stand) <= 0.004 ? 1 : 0;
       }
-      const soll = vonHand || imFilm ? 1 : 0;
+      if (ziel) {
+        const z = 1 - Math.exp(-dt * zug);
+        rolle.x += (ziel.x - rolle.x) * z;
+        rolle.y += (ziel.y - rolle.y) * z;
+      }
+      if (rolle.kommt && Math.hypot(rolle.zx - rolle.x, rolle.zy - rolle.y) < W * 0.03 + 8) rolle.kommt = false;
+      else if (rolle.hand && !rolle.kommt && rolle.da > 0.4 && ziel.x === rolle.zx && ziel.y === rolle.zy && Math.hypot(rolle.x - x0, rolle.y - y0) > 0.4) {
+        if (fuellung) uebernimm();
+        streicheVonHand(x0, y0, rolle.x, rolle.y);
+        abLuecke = klemme(p + 0.02, LUECKEN, 0.62);
+        strichZeit = t * 1000;
+        letztes.wand = -1;
+      }
       rolle.da += (soll - rolle.da) * (1 - Math.exp(-dt * (soll ? 14 : 7)));
       rolle.dreh += rolle.y - y0;
       rolle.kipp += (klemme((rolle.x - x0) * 0.012, -0.22, 0.22) - rolle.kipp) * (1 - Math.exp(-dt * 8));
 
+      // Die Klebestreifen lösen sich mit dem Scrollen, aber erst von einer vollen Wand
+      const haelt = eigen && p > ABZIEHEN[0] && voll < 1;
+      if (!eigen) bandP = p;
+      else if (haelt) bandP = Math.min(p, Math.max(bandP, ABZIEHEN[0]));
+      else bandP += Math.min(p - bandP, dt * 0.5);
+
       // 2. Nur zeichnen, wenn sich etwas tut
-      const ruhig = Math.abs(p - (letztes.p === undefined ? -1 : letztes.p)) < 1e-5 && Math.abs(rolle.da - soll) < 0.004 && Math.hypot(rolle.x - x0, rolle.y - y0) < 0.05;
+      const ruhig = !wartet && Math.abs(p - (letztes.p === undefined ? -1 : letztes.p)) < 1e-5 && (haelt || Math.abs(bandP - p) < 1e-5) && Math.abs(rolle.da - soll) < 0.004 && Math.hypot(rolle.x - x0, rolle.y - y0) < 0.05;
       faul = ruhig ? faul + 1 : 0;
       if (faul > 3) return;
-      if (letztes.q !== q || handDa !== letztes.hand || vonHand) {
+      if (eigen ? letztes.wand !== voll : letztes.q !== q) {
         mx.clearRect(0, 0, maske.width, maske.height);
-        if (handDa) mx.drawImage(unten, 0, 0);
-        zuege.forEach((z, n) => ziehe(z.ab, stand(z, n + 1 < zuege.length ? zuege[n + 1].von : q), z.i));
-        if (handDa) mx.drawImage(hand, 0, 0);
+        if (!eigen) zeichneZuege(mx, q);
+        else {
+          if (fuellung && voll > 0) { zeichneFuellung(); mx.drawImage(leer, 0, 0); }
+          mx.drawImage(wand, 0, 0);
+        }
         bringeMaske(maske);
-        letztes.q = q; letztes.hand = handDa;
+        letztes.wand = eigen ? voll : -1;
       }
-      const bp = klemme(p, ABZIEHEN[0], 1);
-      if (letztes.band !== bp) { maleBand(bp); maleKrepp(p); letztes.band = bp; }
+      letztes.q = q;
+      const bp = klemme(bandP, ABZIEHEN[0], 1);
+      if (letztes.band !== bp) { maleBand(bp); maleKrepp(bandP); letztes.band = bp; }
       letztes.p = p;
 
       const { gl, u } = f;
       gl.uniform2f(u.uG, W, H);
       gl.uniform4f(u.uRolle, rolle.x, rolle.y, (W / bahnen) * 0.53, radius());
-      gl.uniform4f(u.uBahn, bahnen, oben, 1 - stufe(p, STREICHEN, STREICHEN + 0.24), 0);
+      gl.uniform4f(u.uBahn, bahnen, eigen ? nassBis : q, 1 - stufe(p, STREICHEN, STREICHEN + 0.24), 0);
       gl.uniform1f(u.uDreh, rolle.dreh);
       gl.uniform1f(u.uDa, rolle.da);
       gl.uniform1f(u.uKipp, rolle.kipp);
@@ -636,6 +764,6 @@
       gl.uniform3fv(u.uFarbe, rgb(FARBEN[farbeNr][1]));
       f.male();
     });
-    LQ.maler = { szene, waehle };
+    LQ.maler = { szene, waehle, rolle, get stand() { return { eigen, voll, bandP, wege: fuellung && fuellung.wege.length }; } };
   };
 })();

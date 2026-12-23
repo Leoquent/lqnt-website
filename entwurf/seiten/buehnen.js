@@ -19,7 +19,7 @@
   const flach = matchMedia('(max-height: 479.98px)');
   let ruhig = LQ.ruhig.matches || flach.matches;
   const maus = { x: -999, y: -999, vx: 0, vy: 0 };
-  let W = 0, H = 0, d = 1, S = null, vorn = 0; // vorn: Unterkante des Vorspanns, darüber beginnt keine Szene
+  let W = 0, H = 0, d = 1, S = null, vorn = 0, hebung = 0; // vorn: Unterkante des Vorspanns, darüber beginnt keine Szene
 
   ort.addEventListener('pointermove', (e) => { const r = ort.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (maus.x > -900) { maus.vx = x - maus.x; maus.vy = y - maus.y; } maus.x = x; maus.y = y; });
   ort.addEventListener('pointerleave', () => { maus.x = maus.y = -999; });
@@ -73,12 +73,12 @@
       let z, mitte;
       ort.classList.add('gemalt');
       return {
-        miss() { z = zeile(); mitte = klemme((z.buch[0].x + z.buch.at(-1).x) / 2 / W + 0.06, 0.3, 0.6); },
+        miss() { z = zeile(); mitte = klemme((z.buch[0].x + z.buch.at(-1).x) / 2 / W + 0.06, 0.3, 0.6); if (!ruhig) hebung = Math.round(Math.max(-H * 0.33, Math.min(0, vorn + 8 - h1.offsetTop - H + 3 + z.grund))); },
         lauf(p, dt, t) {
           const a = WIRR.map((_, k) => 1 - stufe(p, 0.06 + k * 0.1, 0.4 + k * 0.115));
           const A = Math.max(...a), rest = a.reduce((s, x) => s + x, 0) / 5;
-          const hoch = Math.max(-H * 0.3 * stufe(rest, 0, 0.8), Math.min(0, vorn + 8 - h1.offsetTop - H + 3 + z.grund + H * 0.05)), grund = H - 2 + hoch;
-          h1.style.transform = `translateY(${(H - 3 - z.grund + hoch - A * H * 0.05).toFixed(1)}px)`;
+          const grund = H - 2 + hebung;
+          h1.style.transform = `translateY(${(H - 3 - z.grund + hebung).toFixed(1)}px)`;
           const R = Math.min(W * 0.4, H * 0.22), cx = W * misch(mitte, 0.5, 0.7), tief = Math.max(0, R - z.gr);
           for (let i = 0; i < N; i++) {
             const u = i / (N - 1), e = Math.exp(-Math.pow((u - mitte) / 0.23, 4));
@@ -151,6 +151,7 @@
           const alt = T;
           T = HAUFEN[schmal ? 'schmal' : 'breit'].map(([n, x], i) => ({ n, x: x * W, x0: x * W, w: DING[n][0] * U, h: DING[n][1] * U, y: -1, vy: 0, vx: 0, r: 0, vr: 0, i, weg: ruhig, hand: alt[i]?.hand }));
           dachY = null;
+          if (!ruhig) hebung = -Math.round(H * (schmal ? 0.17 : 0.16));
         },
         lauf(p, dt) {
           const n = T.length;
@@ -167,7 +168,7 @@
           welle *= Math.exp(-dt * 5);
           if (ruhig) { sack = 0; frei = 1; }
           frei += (1 - last - frei) * (1 - Math.exp(-dt * 5));
-          const basis = H - 2 - H * (schmal ? 0.17 : 0.16) * (1 - stufe(frei, 0.4, 1));
+          const basis = H - 2 + hebung;
           const P = Array.from({ length: 90 }, (_, i) => { const x = (i / 89) * (W + 20) - 10; return [x, linieY(x, basis)]; });
           // Wer worauf steht
           let dach = H;
@@ -252,7 +253,7 @@
 
     /* ---------- Die Lupe ---------- */
     lupe() {
-      let z, worte = [];
+      let z, worte = [], R = 0;
       ort.classList.add('gemalt');
       return {
         miss() {
@@ -260,11 +261,12 @@
           worte = [];
           for (const b of z.buch) { const w = worte[b.wort] || (worte[b.wort] = { l: 1e9, r: 0 }); w.l = Math.min(w.l, b.x - b.w / 2); w.r = Math.max(w.r, b.x + b.w / 2); }
           worte = worte.filter(Boolean);
+          R = klemme(z.gr * 0.98, 44, 150);
+          if (!ruhig) hebung = Math.round(Math.max(-Math.max(H * 0.2, R * 1.1), Math.min(0, vorn + 8 - h1.offsetTop - H + 3 + z.grund)));
         },
         lauf(p, dt, t) {
-          const q = stufe(p, 0.04, 0.86), R = klemme(z.gr * 0.98, 44, 150);
-          const hoch = Math.max(-Math.max(H * 0.2, R * 1.1) * (1 - stufe(p, 0.55, 0.95)), Math.min(0, vorn + 8 - h1.offsetTop - H + 3 + z.grund)), grund = H - 2 + hoch;
-          h1.style.transform = `translateY(${(H - 3 - z.grund + hoch).toFixed(1)}px)`;
+          const q = stufe(p, 0.04, 0.86), grund = H - 2 + hebung;
+          h1.style.transform = `translateY(${(H - 3 - z.grund + hebung).toFixed(1)}px)`;
           const xa = z.buch[0].x + R * 0.1, xb = W + R * 2.4;
           const x = misch(xa, xb, q), y = grund - z.gr * 0.34 + Math.sin(t * 1.1) * 3;
           // Noch nicht verstanden: Gekritzel
@@ -349,7 +351,10 @@
     canvas.width = Math.round(W * d); canvas.height = Math.round(H * d);
     const v = ort.querySelector('.u-vorspann');
     vorn = v ? v.offsetTop + v.offsetHeight : 0;
+    // Die Linie unter der Überschrift bleibt stehen, wo sie ist. Der nächste Abschnitt rückt bis zu ihr hoch.
+    hebung = 0;
     S.miss();
+    held.nextElementSibling.style.marginTop = hebung ? hebung.toFixed(1) + 'px' : '';
   }
   const los = () => {
     S = ARTEN[held.dataset.buehne]();

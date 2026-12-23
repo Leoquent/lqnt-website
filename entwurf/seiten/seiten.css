@@ -55,12 +55,21 @@
 /* ---------- Was an der Leine hängt ---------- */
 .u-haengt { --dreh: 0rad; --faden: 54px; position: relative; transform-origin: 50% calc(var(--faden) * -1); transform: rotate(var(--dreh)); }
 .u-haengt::before { content: ''; position: absolute; left: 50%; top: calc(var(--faden) * -1); width: 2px; height: calc(var(--faden) + 14px); margin-left: -1px; background: var(--strich, var(--lime)); z-index: 2; }
-.u-haengt.breit::before, .u-haengt.gross::before { left: 12%; right: 12%; width: auto; margin: 0; background: linear-gradient(var(--strich, var(--lime)) 0 0) 0 0 / 2px 100% no-repeat, linear-gradient(var(--strich, var(--lime)) 0 0) 100% 0 / 2px 100% no-repeat; }
+/* An zwei Schnüren schwingt eine Kachel wie eine Schaukel: Sie bleibt waagerecht, die Schnüre neigen sich um ihren festen Punkt an der Leine */
+.u-haengt:is(.breit, .gross) { --lang: calc(var(--faden) + 14px); transform: translate(calc(sin(var(--dreh)) * var(--lang) * -1), calc((cos(var(--dreh)) - 1) * var(--lang))); }
+.u-haengt:is(.breit, .gross)::before, .u-haengt:is(.breit, .gross)::after { content: ''; position: absolute; left: 12%; top: calc(var(--faden) * -1); width: 14px; height: calc(var(--lang) + 7px); margin-left: -7px; background: linear-gradient(var(--strich, var(--lime)) 0 0) 50% 0 / 2px var(--lang) no-repeat, radial-gradient(circle, var(--vanta) 6px, transparent 6.6px) 50% 100% / 14px 14px no-repeat; transform-origin: 50% var(--lang); transform: rotate(var(--dreh)); z-index: 2; }
+.u-haengt:is(.breit, .gross)::after { left: 88%; }
+/* Bilder ohne Rahmen: Der Knoten sitzt auf der Kante, damit keine Schnur durch das Bild läuft */
+.u-haengt.breit { --lang: var(--faden); }
+.u-haengt.breit::before, .u-haengt.breit::after { background-image: linear-gradient(var(--strich, var(--lime)) 0 0), radial-gradient(circle, var(--strich, var(--lime)) 5px, transparent 5.6px); }
 .u-haengt img { width: 100%; }
 
 /* ---------- Die Website hängt an der Leine, auf der die Überschrift steht ---------- */
 .u-website { position: relative; padding: 0 var(--rand) clamp(60px, 8vw, 120px); background: var(--vanta); }
 .u-website::before { content: ''; position: absolute; left: 0; right: 0; top: -3px; height: 3px; background: var(--lime); z-index: 3; }
+/* Vor der Berührung zeichnet die Bühne die Linie, danach dieser Abschnitt. Was höher hängt, ist noch nicht herabgelassen. */
+.u-website.seilt { clip-path: inset(-3px 0 0); }
+.u-website.seilt:not(.dran)::before { visibility: hidden; }
 .u-geraete { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 21%); gap: clamp(16px, 4vw, 72px); align-items: start; }
 .u-geraete .gross { --faden: clamp(46px, 7vw, 100px); margin-top: var(--faden); padding: clamp(14px, 2.4vw, 40px) clamp(10px, 1.8vw, 30px) clamp(10px, 1.8vw, 30px); background: var(--w); }
 .u-geraete .handy { --faden: clamp(90px, 13vw, 210px); margin-top: var(--faden); padding: clamp(14px, 1.4vw, 22px) clamp(5px, .7vw, 11px) clamp(5px, .7vw, 11px); background: #1b1c17; border: 1px solid #4a4b41; }
@@ -88,18 +97,20 @@
 .u-faden b { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: currentColor; opacity: 0; }
 html:not(.js) .u-faden { display: none; }
 html:not(.js) .u-buehne { padding-bottom: clamp(26px, 6svh, 60px); }
-/* Hängt etwas daran, sitzt es direkt unter der Leine. --leine misst seiten.js. */
-[data-art=straff] { padding-top: calc(var(--abschnitt) * .3 + 26px); }
+/* Hängt etwas daran, sitzt es direkt unter der Leine. Der Bogen des Fadens ist so hoch wie r in seiten.js. */
+[data-art=straff] { padding-top: calc(var(--abschnitt) * .3 + min(26px, 4vw)); }
 [data-art=straff] .u-haengt { margin-top: var(--faden); }
-.js .u-teil .u-haengt { opacity: 0; translate: 0 -34px; transition: opacity .25s, translate .5s cubic-bezier(.3, 1.6, .5, 1); }
-.js .u-teil .u-haengt.da { opacity: 1; translate: none; }
+.js .u-teil .u-haengt { opacity: 0; scale: .9; transition: opacity .25s, scale .5s cubic-bezier(.3, 1.6, .5, 1); }
+.js .u-teil .u-haengt.da { opacity: 1; scale: none; }
 
 .u-fakten dl { display: grid; gap: 26px; margin: 0; }
 .u-fakten .u-haengt { padding: 40px 20px 22px; background: var(--pech); border: 1px solid #4a4b41; }
 .u-fakten .u-haengt::after { content: ''; position: absolute; left: 50%; top: 9px; width: 13px; aspect-ratio: 1; margin-left: -6.5px; border-radius: 50%; background: var(--vanta); border: 1px solid #55564e; }
 .u-fakten dt { color: var(--lime); font-weight: 500; }
 .u-fakten dd { margin: 8px 0 0; font-size: clamp(1.25rem, 1.1rem + .6vw, 1.6rem); font-weight: 500; line-height: 1.24; letter-spacing: -.015em; }
-@media (max-width: 799.98px) { .u-fakten .u-haengt + .u-haengt { --faden: 26px; margin-top: 0; } }
+/* Auf dem Handy hängen die Kacheln untereinander, eine an der anderen. Dann schwingt die ganze Kette um den Punkt an der Leine. */
+[data-kette] { --kette: 0; }
+@media (max-width: 799.98px) { .u-fakten dl { --kette: 1; gap: 0; transform-origin: 50% 0; transform: rotate(var(--dreh, 0rad)); } .u-fakten .u-haengt + .u-haengt { --faden: 34px; } }
 @media (min-width: 800px) { .u-fakten dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.6vw, 44px); align-items: start; } .u-fakten .u-haengt:nth-child(2) { --faden: 104px; } .u-fakten .u-haengt:nth-child(3) { --faden: 72px; } }
 
 .u-text h2 { font-size: clamp(2.25rem, 1rem + 5.2vw, 6.2rem); max-width: 13em; }
@@ -131,7 +142,7 @@ html:not(.js) .u-buehne { padding-bottom: clamp(26px, 6svh, 60px); }
 .u-brett .wort { grid-column: 1 / -1; background: #fff; padding: clamp(26px, 4vw, 60px); }
 .u-brett .signet { grid-column: span 3; background: #0e1f33; padding: 16%; }
 .u-brett .klein { grid-column: span 3; display: grid; gap: 14px; justify-items: start; padding: 34px 18px 18px; background: #fff; }
-.u-brett .klein img { width: 32px; }
+.u-brett .klein img { width: 32px; } .u-brett .klein span { color: var(--tinte-leise); }
 .u-brett .probe { grid-column: span 2; display: flex; align-items: flex-end; aspect-ratio: 4 / 5; padding: 12px; background: var(--probe); color: #fff; font-weight: 500; }
 .u-brett .p1 { --faden: 78px; color: var(--tinte); } .u-brett .p2 { color: var(--tinte); }
 @media (min-width: 900px) {
@@ -139,6 +150,13 @@ html:not(.js) .u-buehne { padding-bottom: clamp(26px, 6svh, 60px); }
   .u-brett > .u-haengt.u-haengt { grid-column: auto; }
   .u-brett .signet { --faden: 120px; } .u-brett .p0 { --faden: 70px; } .u-brett .p1 { --faden: 150px; } .u-brett .p2 { --faden: 96px; } .u-brett .klein { --faden: 176px; }
 }
+
+@media (max-width: 899.98px) {
+  .u-brett { --kette: 1; grid-template-columns: 1fr 1fr; align-items: stretch; transform-origin: 50% 0; transform: rotate(var(--dreh, 0rad)); }
+  .u-brett .u-haengt.u-haengt:not(.wort) { --faden: 40px; grid-column: auto; }
+  .u-brett .probe { aspect-ratio: auto; min-height: 120px; }
+}
+:is(.u-brett, .u-paar) .u-haengt::after { content: ''; position: absolute; left: 50%; top: 8px; width: 13px; aspect-ratio: 1; margin-left: -6.5px; border-radius: 50%; background: var(--vanta); border: 1px solid #55564e; }
 
 /* Vorher und nachher */
 .u-schieber { max-width: 1240px; margin: 54px auto 0; }
@@ -159,10 +177,13 @@ html:not(.js) .u-buehne { padding-bottom: clamp(26px, 6svh, 60px); }
 @media (min-width: 700px) { .u-beides { grid-template-columns: 1fr 1fr; } }
 
 .u-paar { display: grid; gap: 22px clamp(18px, 3vw, 54px); align-items: start; }
+.u-paar .u-haengt { background: #fff; color: var(--tinte-leise); }
+.u-paar .u-haengt figcaption { margin: 0; padding: 14px 18px 20px; color: inherit; }
 .u-paar .u-haengt > div { display: grid; place-items: center; aspect-ratio: 4 / 3; background: #fff; padding: 9%; overflow: hidden; }
 .u-paar .u-haengt > p { padding: 32px 0 12px; font-weight: 600; background: #fff; color: var(--tinte); padding-inline: 18px; }
 .u-paar .u-haengt img { max-height: 100%; object-fit: contain; }
 .u-paar .beschnitten > div { padding: 0; } .u-paar .beschnitten img { transform: scale(1.02); object-fit: cover; height: 100%; }
+@media (max-width: 699.98px) { .u-paar { --kette: 1; gap: 0; transform-origin: 50% 0; transform: rotate(var(--dreh, 0rad)); } .u-paar .u-haengt + .u-haengt { --faden: 40px; } }
 @media (min-width: 700px) { .u-paar { grid-template-columns: 1fr 1fr; } .u-paar .u-haengt + .u-haengt { --faden: 112px; } }
 
 /* ---------- Nächstes Projekt und Schluss ---------- */

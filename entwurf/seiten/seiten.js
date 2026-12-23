@@ -52,7 +52,6 @@
         pfad.setAttribute('d', `${auf}${quer}Q${x1} ${r} ${x1} ${r * 2}`);
         lang = pfad.getTotalLength();
         aus.style.top = e + r * 2 - 1 + 'px';
-        s.style.setProperty('--leine', e + r + 'px');
       };
       const zeige = (h) => {
         const q0 = LQ.ruhig.matches ? 1e5 : h * 0.76 - s.getBoundingClientRect().top;
@@ -83,13 +82,19 @@
   /* ---------- Karten an der Leine schwingen nach ---------- */
   function schwingen() {
     if (LQ.ruhig.matches) return;
-    const alle = $$('[data-schwingt]').map((el, i) => {
-      const k = { el, w: 0, v: 0, da: false, takt: 26 + (i * 7) % 17, zart: el.matches('.breit, .gross, .u-naechstes .u-haengt') ? 0.35 : 1 };
-      el.schubs = (kraft) => { k.v += kraft * k.zart * (i % 2 ? 1 : -1); los(); };
+    const alle = $$('[data-schwingt], [data-kette]').map((el, i) => {
+      const k = { el, w: 0, v: 0, da: false, takt: 26 + (i * 7) % 17, zart: el.matches('.u-naechstes .u-haengt, [data-kette]') ? 0.35 : 1 };
+      // Untereinander schwingt die Kette als Ganzes, nebeneinander jede Kachel für sich
+      const kette = el.closest('[data-kette]');
+      k.gilt = () => !kette || (getComputedStyle(kette).getPropertyValue('--kette').trim() === '1') === (kette === el);
+      el.schubs = (kraft) => { if (!k.frei) { if (kette && kette !== el) kette.schubs(kraft * 0.5); return; } k.v += kraft * k.zart * (i % 2 ? 1 : -1); los(); };
       new IntersectionObserver((e) => { k.da = e[e.length - 1].isIntersecting; }).observe(el);
-      el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { const r = el.getBoundingClientRect(); k.v += (e.clientX < r.left + r.width / 2 ? -0.6 : 0.6) * k.zart; los(); } });
+      el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && k.frei) { const r = el.getBoundingClientRect(); k.v += (e.clientX < r.left + r.width / 2 ? -0.6 : 0.6) * k.zart; los(); } });
       return k;
     });
+    const pruefe = () => { for (const k of alle) { k.frei = k.gilt(); if (!k.frei) { k.w = k.v = 0; k.el.style.setProperty('--dreh', '0rad'); } } };
+    pruefe();
+    addEventListener('resize', pruefe);
     let laeuft = false, t0 = 0, y0 = scrollY;
     const lauf = (t) => {
       const dt = Math.min(0.034, (t - t0) / 1000 || 0.016);
@@ -111,7 +116,7 @@
       y0 = scrollY;
       if (!d) return;
       let einer = false;
-      alle.forEach((k, i) => { if (k.da) { k.v += d * 0.0011 * k.zart * (1 + (i % 3) * 0.3); einer = true; } });
+      alle.forEach((k, i) => { if (k.da && k.frei) { k.v += d * 0.0011 * k.zart * (1 + (i % 3) * 0.3); einer = true; } });
       if (einer) los();
     });
   }
@@ -138,7 +143,24 @@
   const jedes = (n, f) => { try { f(); } catch (e) { console.error(n, e); } };
   jedes('Kopf', kopf);
   jedes('Aufbau', () => LQ.teile.Aufbau());
+  /* ---------- Die Vorschauen seilen sich von der Linie ab, auf der die Überschrift steht ---------- */
+  function abseilen() {
+    const ort = $('.u-website'), karten = $$('.u-geraete .u-haengt'), buehne = $('.u-buehne');
+    if (!ort || !buehne || LQ.ruhig.matches || matchMedia('(max-height: 479.98px)').matches) return;
+    ort.classList.add('seilt');
+    LQ.beimScrollen(ort, (h) => {
+      const oben = ort.getBoundingClientRect().top;
+      // Los geht es, sobald die Linie mit der Seite nach oben wandert
+      const start = Math.min(h * 0.96, buehne.offsetHeight + (parseFloat(ort.style.marginTop) || 0));
+      ort.classList.toggle('dran', oben <= start + 1);
+      karten.forEach((k, i) => {
+        const q = stufe((start - oben) / (h * 0.5), i * 0.2, 0.8 + i * 0.2);
+        k.style.translate = q === 1 ? '' : `0 ${((q - 1) * (k.offsetTop + k.offsetHeight + 12)).toFixed(1)}px`;
+      });
+    });
+  }
   jedes('Schwingen', schwingen);
+  jedes('Abseilen', abseilen);
   jedes('Faden', faden);
   jedes('Schieber', schieber);
 })();

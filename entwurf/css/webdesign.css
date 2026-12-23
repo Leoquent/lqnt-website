@@ -124,7 +124,7 @@
 .maler { --farbe: #c8402a; display: flex; flex-direction: column; padding-bottom: var(--unten); background: #211f1c; color: #f3ede1; font-family: Pinsel, sans-serif; }
 .maler .i-kopf { background: rgb(232 223 203 / .985); color: #29231c; box-shadow: 0 3px 10px rgb(30 15 5 / .3); }
 .maler .i-kopf a { background: var(--farbe); border-color: var(--farbe); color: #fff; transition: background-color .35s, border-color .35s; }
-.putz { position: relative; flex: 1; touch-action: pan-y; background: #a7a095; cursor: none; }
+.putz { position: relative; flex: 1; touch-action: pan-y; background: #a7a095; }
 .maler .klebeband { pointer-events: none; z-index: 2; }
 .maler .i-fuss { position: relative; padding: 14px var(--rand); background: #211f1c; }
 .faecher { display: flex; gap: 6px; flex: none; }
