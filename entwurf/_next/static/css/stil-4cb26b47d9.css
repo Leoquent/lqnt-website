@@ -566,3 +566,8 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
   .start-bahn { min-height: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* Ohne Bewegung sind die Karten der Startseite immer offen. Unter 1000 Pixeln stehen Satz und Vorstellung deshalb darunter, nicht dahinter. */
+@media (prefers-reduced-motion: reduce) and (max-width: 999.98px) {
+  .start .fazit { grid-area: 2 / 1; margin: 20px 0 0; }
+  .start .wer { grid-area: 3 / 1; align-self: start; margin-top: 20px; opacity: 1; visibility: visible; transform: none; }
+}
