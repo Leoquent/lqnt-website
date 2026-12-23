@@ -97,22 +97,6 @@
       gewinn: 'Sie wissen, welche Münzen einen zweiten Blick wert sind.', wer: BAUE },
   ];
 
-  // Die eine Anweisung zum Mitnehmen: Eine Kundenmail beantworten muss jeder Betrieb
-  const ANWEISUNG = (name) => [
-    `Du beantwortest E-Mails für ${name}.`,
-    'Wir sind: [ein Satz, was Sie machen und wo]',
-    '',
-    '1. Sag mir in einem Satz, was der Kunde will und ob es eilt.',
-    '2. Prüf, was für eine gute Antwort noch fehlt. Frag mich danach, höchstens drei Fragen auf einmal.',
-    '3. Schreib dann die Antwort: freundlich, kurz, ohne Floskeln.',
-    '4. Erfinde nichts. Preise, Termine und Zusagen kommen nur von mir. Was offen ist, markierst du mit OFFEN.',
-    '',
-    'Zeig mir immer erst den Entwurf. Abschicken werde ich selbst.',
-    '',
-    'So schreiben wir: [eine alte Antwort einfügen, die Ihnen gefällt]',
-    'Die E-Mail: [hier einfügen, Namen und Adressen weglassen]',
-  ].join('\n');
-
   LQ.teile.Lehrling = function () {
     const akt = $('#lehre');
     const buehneEl = $('#werkstatt');
@@ -324,25 +308,28 @@
     }
     zeige(0);
 
-    /* ---------- Arbeitsanweisung zum Mitnehmen ---------- */
+    /* ---------- Der eine Satz zum Mitnehmen, daneben Zettel und Liste ---------- */
     const zettel = $('#zettel');
-    const schreibeZettel = () => { zettel.textContent = ANWEISUNG(LQ.betrieb || '[Name Ihres Betriebs]'); };
     $('#kopieren').addEventListener('click', () => {
       const melde = (t) => { $('#kopiert').textContent = t; };
-      const fertig = () => melde('Kopiert. In Claude, ChatGPT oder Gemini einfügen und ausprobieren.');
+      const fertig = () => { const w = $('#kopieren span'); w.textContent = 'Kopiert'; setTimeout(() => { w.textContent = 'Satz kopieren'; }, 2600); melde('Jetzt in Gemini, ChatGPT oder Claude einfügen, Foto dazu, fertig.'); };
       // Manche eingebetteten Ansichten sperren die Zwischenablage: dann markieren und auf dem alten Weg kopieren
       const markiere = () => {
         const s = getSelection(), b = document.createRange();
         b.selectNodeContents(zettel); s.removeAllRanges(); s.addRange(b);
         let ging = false;
         try { ging = document.execCommand('copy'); } catch (e) { /* dann von Hand */ }
-        if (ging) fertig(); else melde('Der Text ist markiert. Jetzt noch kopieren.');
+        if (ging) fertig(); else melde('Der Satz ist markiert. Jetzt noch kopieren.');
       };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(zettel.textContent).then(fertig, markiere);
       else markiere();
     });
-    document.addEventListener('betrieb', schreibeZettel);
-    schreibeZettel();
+    // Die Liste schreibt sich, sobald sie zu sehen ist, und beim nächsten Vorbeikommen noch einmal
+    const zuruf = $('#zuruf');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      zuruf.classList.add('wartet');
+      new IntersectionObserver((e) => { const n = e.at(-1).intersectionRatio; if (n > 0.5) zuruf.classList.add('da'); else if (!n) zuruf.classList.remove('da'); }, { threshold: [0, 0.55] }).observe(zuruf);
+    }
 
     /* ---------- Der Rahmen in 3D ---------- */
     const L = 1.45, Q = 1.0, H = 2.15, S = 0.17, K = 0.66;

@@ -52,7 +52,7 @@
   }
 
   /* ---------- Seitenwechsel: Das angeklickte Schild geht als Tür auf ---------- */
-  const farben = { start: ['#0e0f0c', '#eaeaea', ''], webdesign: ['#ccff00', '#050505', 'Können zeigen.'], ki: ['#e3e6d9', '#192016', 'Mehr können.'] };
+  const farben = LQ.farben; // seiten/tuer.js
   /* Auf dem Server hat jede Seite ihre eigene Adresse und enthält nur, was dort zu sehen ist (werkzeug/bau.mjs schreibt sie nach LQ.adressen).
      Beim Wechsel kommt der Rest von der anderen Adresse dazu, neu geladen wird nichts. Im Quelltext liegt alles in einer Datei, dort genügt #. */
   const adressen = LQ.adressen || null; // { start: '/', webdesign: '/webdesign/', ki: '/ki/' }
@@ -182,7 +182,6 @@
     da.catch(() => {}); // wird unten behandelt, sobald die Tür zu ist
 
     const tor = $('#tor');
-    const [oben, unten] = $$('i', tor);
     const lader = $('.lader', tor);
     const [f, t, text] = farben[welt];
     const r = von.getBoundingClientRect();
@@ -191,8 +190,7 @@
     tor.style.setProperty('--tor', f);
     tor.style.color = t;
     for (const b of $$('b', lader)) b.textContent = text;
-    // Der Satz füllt sich, während die Seite dahinter entsteht. Das läuft auf der Grafikkarte weiter, auch wenn der Rechner gerade viel zu tun hat.
-    const fuelle = (p, ms) => { lader.style.setProperty('--dauer', ms + 'ms'); lader.style.setProperty('--p', p); };
+    const fuelle = fuellt(lader);
     lader.hidden = !text;
     fuelle(0, 0);
     tor.classList.add('auf', 'zu');
@@ -207,6 +205,15 @@
     ], { duration: 460, easing: 'cubic-bezier(.7,0,.15,1)', fill: 'both' }).finished;
     try { await da; } catch { if (meiner === gang) { location.replace(adresse(welt, id)); return; } } // nicht zu bekommen: ganz normal hingehen
     if (meiner === gang) { zeigeWelt(welt); springe(ziel(), 'instant'); fokus(ziel()); }
+    await oeffne(tor, welt, meiner);
+  }
+
+  // Der Satz auf der Tür füllt sich, während die Seite dahinter entsteht. Das läuft auf der Grafikkarte weiter, auch wenn der Rechner gerade viel zu tun hat.
+  const fuellt = (lader) => (p, ms) => { lader.style.setProperty('--dauer', ms + 'ms'); lader.style.setProperty('--p', p); };
+
+  // Die Tür ist zu, dahinter steht die richtige Seite: warten, bis sie fertig gebaut ist, dann aufmachen
+  async function oeffne(tor, welt, meiner) {
+    const [oben, unten] = $$('i', tor), lader = $('.lader', tor), text = farben[welt][2], fuelle = fuellt(lader);
     const ruh = (ms) => new Promise((q) => setTimeout(q, ms));
     if (text && meiner === gang) {
       let fertig = false;
@@ -512,7 +519,10 @@
     jedes('Anfrage', anfrage);
     jedes('Ton', ton);
     LQ.baue(jetzt);
-    offen();
+    // Wer von einer Unterseite kommt, steht noch vor der geschlossenen Tür
+    const tuer = LQ.ankunft;
+    LQ.ankunft = null;
+    if (tuer) oeffne(tuer, jetzt, gang).finally(() => tuer.remove()); else offen();
     setTimeout(LQ.bereiteVor, 1200);
     if (adressen) setTimeout(() => { for (const w of Object.keys(adressen)) if (w !== jetzt) hole(w).catch(() => {}); }, 1500);
   }

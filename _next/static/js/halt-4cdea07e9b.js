@@ -23,7 +23,7 @@
     if (LQ.ruhig.matches || !CSS.supports('overflow', 'clip')) return;
     const wurzel = document.documentElement, main = $('main');
     const kette = $('#kette'), buehne = $('.k-buehne', kette), chef = $('.k-chef', kette), knopf = $('#anstossen');
-    const gehtMit = [kette.previousElementSibling, $('.k-text', kette), buehne]; // rückt beim Drücken mit nach oben
+    const gehtMit = [buehne]; // rückt beim Drücken mit nach oben
     const cv = document.createElement('canvas'), g = cv.getContext('2d');
     const sagt = document.createElement('p');
     cv.className = 'k-halt';
@@ -200,14 +200,11 @@
     let versuche = 0, zuletzt = -9e9;
     const sage = (t) => { setze(t); sagt.textContent = t.replace(/[„“]/g, ''); };
     function komme() { // angekommen, noch bevor jemand dagegen drückt
-      const p = LQ.kette.phase;
-      if (p === 'steht') LQ.kette.geheIn('laeuft');
-      if (p === 'wartet') { sage(BITTE[0]); wecke(); }
+      if (LQ.kette.phase === 'wartet') { sage(BITTE[0]); wecke(); }
     }
     function versuch() {
       const p = LQ.kette.phase;
       zuletzt = performance.now();
-      if (p === 'steht') LQ.kette.geheIn('laeuft');
       if (p === 'steht' || p === 'laeuft') { LQ.kette.eile(); sage(GEDULD); }
       if (p === 'wartet') {
         sage(BITTE[versuche++ % BITTE.length]);
@@ -234,7 +231,7 @@
       for (let i = 0; i < 110; i++) stoebe(zufall(0, W), y0, 1, 80);
       LQ.klang && LQ.klang.schnur(1);
       wecke();
-      if (wartete) setTimeout(() => window.scrollBy({ top: Math.min(window.innerHeight * 0.17, 140), behavior: 'smooth' }), 420); // was dagegengedrückt hat, rückt ein Stück nach
+      if (wartete) setTimeout(() => window.scrollBy({ top: Math.min(window.innerHeight * 0.17, 140, $('#k-wort').offsetTop - 16), behavior: 'smooth' }), 900); // was dagegengedrückt hat, rückt ein Stück nach
     });
 
     /* ---------- Rad, Finger, Tasten ---------- */

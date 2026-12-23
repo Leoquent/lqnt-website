@@ -36,6 +36,7 @@ a, button, input, label, summary { touch-action: manipulation; } /* zweimal schn
 .sucht body { visibility: hidden; }
 /* Auf großen Bildschirmen wächst alles etwas mit */
 @media (min-width: 1400px) { html { font-size: min(137%, calc(100% + (100vw - 1400px) * .0035)); } }
+.unterwegs { font: 400 1.0625rem/1.55 Outfit, 'Century Gothic', 'Avenir Next', sans-serif; -webkit-font-smoothing: antialiased; } /* die Tür von seiten/tuer.js steht vor dem body */
 body {
   margin: 0;
   background: var(--vanta);
