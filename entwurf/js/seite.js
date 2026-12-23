@@ -89,7 +89,7 @@
   };
 
   /* Die Zurück-Taste führt genau dorthin, wo man war */
-  const merke = () => { try { history.replaceState({ y: Math.round(window.scrollY) }, ''); } catch { /* nicht erlaubt */ } };
+  const merke = () => { try { history.replaceState({ ...history.state, y: Math.round(window.scrollY) }, ''); } catch { /* nicht erlaubt */ } };
   function erinnere() {
     try { history.scrollRestoration = 'manual'; } catch { return; }
     let uhr = 0;
@@ -199,6 +199,23 @@
       if (!LQ.ruhig.matches && document.body.animate) document.body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
     }));
     erinnere();
+  }
+
+  /* Liegt die Seite lange im Hintergrund, nimmt das Handy den Szenen manchmal ihre Grafikfläche weg, und sie blieben leer.
+     Dann lädt die Seite beim Zurückkommen einmal neu, an derselben Stelle und mit dem eingetippten Namen.
+     Wer schon etwas ins Formular geschrieben hat, behält es: Dann bleibt alles, wie es ist.                        */
+  function frischeBilder() {
+    let leer = false, geschrieben = false;
+    $('#anfrage').addEventListener('input', () => { geschrieben = true; });
+    const pruefe = () => {
+      if (!leer || geschrieben || document.hidden) return;
+      const war = (history.state && history.state.frisch) || 0;
+      if (Date.now() - war < 60000) return;
+      try { history.replaceState({ y: Math.round(window.scrollY), name: LQ.betrieb, frisch: Date.now() }, ''); } catch { return; }
+      location.reload();
+    };
+    document.addEventListener('webglcontextlost', () => { leer = true; setTimeout(pruefe, 300); }, true);
+    document.addEventListener('visibilitychange', () => setTimeout(pruefe, 300));
   }
 
   /* ---------- Schlussbild: Beide Namen hängen an einer Schnur. Wer zieht, macht daraus ein Schild. ---------- */
@@ -322,6 +339,7 @@
     klein.addEventListener('input', () => setze(klein.value, klein));
     klein.addEventListener('keydown', (e) => { if (e.key === 'Enter') klein.blur(); });
     addEventListener('resize', passe);
+    if (history.state && history.state.name) setze(history.state.name);
     document.addEventListener('welt', () => requestAnimationFrame(passe));
     $('#betrieb-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -406,6 +424,7 @@
   function los() {
     jedes('Kopf', kopf);
     jedes('Wege', wege);
+    jedes('Bilder', frischeBilder);
     jedes('Schlussbild', strang);
     const einstieg = () => LQ.einstieg(() => jetzt === 'start'); // start.js
     if (jetzt === 'start') jedes('Einstieg', einstieg);

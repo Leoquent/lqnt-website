@@ -223,7 +223,7 @@
     const faecher = akt.querySelector('.faecher');
 
     let f = null;
-    let W = 0, H = 0, bereit = false, faul = 0;
+    let W = 0, H = 0, frei = 0, bereit = false, faul = 0;
     let maske, mx, folie, bx, bringeMaske, bringeBand, spur;
     let streifen = [];
     let bahnen = 5;
@@ -354,18 +354,20 @@
 
     /* ---------- Streifen legen ---------- */
     function legeStreifen() {
+      const H = frei; // Buchstaben nur dort, wo auch bei ausgefahrener Browserleiste Wand zu sehen ist
       const w = LQ.wuerfel(77);
       const z = (a, b) => a + (b - a) * w();
       const hoch = H > W * 0.95;
       const t = klemme(Math.min(W * (hoch ? 0.03 : 0.027), H * 0.062), 9, 46);
       const rx = klemme(W * 0.045, 18, 90);
-      const ro = klemme(H * 0.075, 22, 80);
-      const zl = klemme(H * 0.055, 16, 54);
+      const flach = H < 240 && !hoch; // Handy quer: beide Wörter in eine Reihe, sonst wird die Schrift platt
+      const ro = flach ? 12 : klemme(H * 0.075, 22, 80);
+      const zl = flach ? 10 : klemme(H * 0.055, 16, 54);
       // Unter der Überschrift klebt der Name des Besuchers
       const namen = LQ.inZeilen((LQ.betrieb || 'Ihr Betrieb').replace(/ß/g, 'ss'), Math.floor((W - 2 * rx) / (hoch ? 19 : 26)));
       const hName = klemme(H * (namen.length > 1 ? 0.12 : 0.17), 34, 150);
       const hNutz = H - ro * 2 - zl * 1.35 - namen.length * (hName + zl * 0.8);
-      const reihen = [['FRISCH', hNutz * (hoch ? 0.5 : 0.52), t, zl], ['GESTRICHEN.', hNutz * (hoch ? 0.5 : 0.48), t, zl * 1.35], ...namen.map((n) => [n, hName, 0, zl * 0.8])];
+      const reihen = [...(flach ? [['FRISCH GESTRICHEN.', hNutz, t * 0.8, zl * 1.35]] : [['FRISCH', hNutz * (hoch ? 0.5 : 0.52), t, zl], ['GESTRICHEN.', hNutz * (hoch ? 0.5 : 0.48), t, zl * 1.35]]), ...namen.map((n) => [n, hName, 0, zl * 0.8])];
       const liste = [];
       let y = ro;
       for (const [wort, h, dick, luft] of reihen) {
@@ -499,6 +501,7 @@
       if (!r.width || !r.height) return false;
       if (f && Math.abs(r.width - W) < 1 && Math.abs(r.height - H) < 1) return true;
       W = r.width; H = r.height;
+      frei = H + Math.min(0, parseFloat(getComputedStyle(putz).marginBottom) || 0);
       f.groesse();
       const d = Math.min(window.devicePixelRatio || 1, W > 1500 ? 1 : 1.5);
       folie.width = Math.round(W * d); folie.height = Math.round(H * d); folie.m = d;

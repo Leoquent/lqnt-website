@@ -30,7 +30,9 @@ html {
   background: var(--vanta);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* sonst blitzt auf dem iPhone bei jedem Tipp die ganze Szene grau auf */
 }
+a, button, input, label, summary { touch-action: manipulation; } /* zweimal schnell tippen vergrößert nicht */
 .sucht body { visibility: hidden; }
 /* Auf großen Bildschirmen wächst alles etwas mit */
 @media (min-width: 1400px) { html { font-size: min(137%, calc(100% + (100vw - 1400px) * .0035)); } }
@@ -107,7 +109,7 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 .kopf.offen { background: var(--vanta); color: var(--bone); }
 .kopf.offen .marke svg { color: var(--lime); }
 .kopf.offen .wege {
-  position: fixed; inset: var(--kopf) 0 auto; height: calc(100dvh - var(--kopf)); overflow-y: auto;
+  position: fixed; inset: var(--kopf) 0 auto; height: calc(100dvh - var(--kopf)); overflow-y: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column; background: var(--vanta); padding: 8px var(--rand) 32px;
 }
 .kopf.offen .wege a { font-size: clamp(2rem, 9vw, 3rem); font-weight: 600; letter-spacing: -.035em; padding: 16px 0; border-bottom: 1px solid var(--linie); }
@@ -285,7 +287,7 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 .waehlt .wink, .waehlt .schild:not(.hindurch), .waehlt:not(.offen) .wer { opacity: .2; }
 @media (min-width: 1000px) { .waehlt .wer { opacity: .2; } }
 @media (max-width: 639.98px) { .fazit { margin-top: 14px; } }
-@media (max-width: 639.98px) and (max-height: 740px) { .fazit { grid-area: 1 / 1; align-self: end; margin: 0 0 calc(var(--wer, 170px) + clamp(12px, 2.6svh, 20px)); } }
+:where(:root.bis740) .fazit { grid-area: 1 / 1; align-self: end; margin: 0 0 calc(var(--wer, 170px) + clamp(12px, 2.6svh, 20px)); }
 @media (max-width: 999.98px) { .zug { transition: opacity .3s; } .auf .zug { opacity: 0; } .offen .wer { opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity .2s, transform .3s, visibility 0s .2s; } }
 
 @media (min-width: 640px) and (max-width: 999.98px) {
@@ -350,8 +352,8 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 .knapp .zug { transition: opacity .3s; }
 .knapp .auf .zug { opacity: 0; } /* kein Platz unter der Karte: Der Ring wäre angeschnitten */
 /* Kleine Handys: Der Ring läge auf dem Text darunter. Getippt wird ohnehin auf die Karte. */
-@media (max-width: 639.98px) and (max-height: 740px) { .zug { opacity: 0; } }
-@media (max-width: 639.98px) and (max-height: 690px) { .wer p { font-size: 1rem; } .wer .womit { font-size: .9375rem; } .blatt { font-size: .875rem; gap: 6px; } .blatt b { font-size: 1rem; } }
+:where(:root.bis740) .zug { opacity: 0; }
+:where(:root.bis690) .wer p { font-size: 1rem; } :where(:root.bis690) .wer .womit { font-size: .9375rem; } :where(:root.bis690) .schilder .blatt { font-size: .875rem; gap: 6px; } :where(:root.bis690) .schilder .blatt b { font-size: 1rem; }
 
 /* ---------- Schlussbild: beide Namen an einer Schnur, danach ein gemeinsames Schild ---------- */
 

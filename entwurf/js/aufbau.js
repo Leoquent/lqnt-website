@@ -78,6 +78,7 @@
     if (!LQ.ruhig.matches) { for (const w of [...saetze, frage]) blende(w, 0); for (const li of fragen) li.style.setProperty('--an', 0); }
 
     let B = 0, H = 0, d = 1, striche = [], alt = '';
+    const schrift = () => `500 ${klemme(B * 0.032, 13, 17)}px Outfit`;
     // Ein Kreidestrich besteht aus vielen Körnern. Er wird einmal gemalt und danach nur noch aufgedeckt.
     const male = (von, bis, dick, farbe, saat) => {
       const w = LQ.wuerfel(saat);
@@ -115,7 +116,9 @@
       canvas.width = Math.round(B * d); canvas.height = Math.round(H * d);
       const fuss = 30, oben = H * 0.05, unten = H - fuss - 12;
       const dick = klemme(B * 0.052, 12, 34);
-      const abstand = Math.min(B * 0.205, (unten - oben) * 0.36), links = (B - abstand * 3) / 2;
+      c.font = schrift();
+      const breit = Math.max(...NAMEN.map((n) => c.measureText(n).width)) + 12; // so viel Platz braucht jeder Name darunter
+      const abstand = Math.min(B * 0.205, Math.max(breit, (unten - oben) * 0.36)), links = (B - abstand * 3) / 2;
       const w = LQ.wuerfel(11);
       striche = [0, 1, 2, 3].map((i) => { const x = links + i * abstand; return male([x + (w() - 0.3) * 16, oben + w() * 16], [x + (w() - 0.7) * 16, unten - w() * 14], dick, '#eaeaea', 40 + i); });
       striche.push(male([links - abstand * 0.62, unten - H * 0.14], [links + abstand * 3.62, oben + H * 0.13], dick * 1.12, '#ccff00', 90));
@@ -174,7 +177,7 @@
         if (i < 4) c.drawImage(z.bild, 0, 0, w, Math.max(1, hh * q), dx, z.y, w / d, (hh / d) * q);
         else c.drawImage(z.bild, 0, 0, Math.max(1, w * q), hh, dx, z.y, (w / d) * q, hh / d);
       });
-      c.font = `500 ${klemme(B * 0.032, 13, 17)}px Outfit`;
+      c.font = schrift();
       c.textAlign = 'center';
       c.fillStyle = '#b4b4ac';
       striche.namen.forEach((n, i) => { c.globalAlpha = stufe(auf[i], 0.6, 1); c.fillText(n.n, n.x, H - 8); });

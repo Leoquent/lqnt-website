@@ -354,7 +354,8 @@
     // Die Linie unter der Überschrift bleibt stehen, wo sie ist. Der nächste Abschnitt rückt bis zu ihr hoch.
     hebung = 0;
     S.miss();
-    held.nextElementSibling.style.marginTop = hebung ? hebung.toFixed(1) + 'px' : '';
+    const danach = held.nextElementSibling; // auf der 404-Seite folgt nichts mehr
+    if (danach) danach.style.marginTop = hebung ? hebung.toFixed(1) + 'px' : '';
   }
   const los = () => {
     S = ARTEN[held.dataset.buehne]();

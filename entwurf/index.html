@@ -9,14 +9,30 @@
 <meta name="description" content="Entwurf: Ich baue Ihnen eine Website, die zeigt, was Sie können, und richte KI so ein, dass Ihr Team sie selbst beherrscht.">
 <meta name="theme-color" content="#050505">
 <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/stil.css?8ee9574e">
-<link rel="stylesheet" href="css/webdesign.css?a0bbe0cc">
-<link rel="stylesheet" href="css/ki.css?c45b7928">
+<link rel="stylesheet" href="css/stil.css?30160f74">
+<link rel="stylesheet" href="css/webdesign.css?7bc1b967">
+<link rel="stylesheet" href="css/ki.css?985964ad">
 <script>
   // Nur wenn Skripte laufen, wird der Auftritt vorbereitet. Ohne Skript steht alles sofort da.
   document.documentElement.classList.add('js');
   // Wer an eine bestimmte Stelle will, sieht die Seite erst, wenn sie dort steht, und nicht vorher den Anfang
   if ((location.hash.length > 1 && location.hash !== '#start') || (history.state && history.state.y > 80)) document.documentElement.classList.add('sucht');
+  // Kurze Handys: Es zählt die Höhe mit ausgefahrener Browserleiste. Eine Media Query spränge um, sobald die Leiste verschwindet.
+  (function () {
+    var w = document.documentElement, breit = 0;
+    function miss() {
+      if (innerWidth === breit) return;
+      breit = innerWidth;
+      var m = document.createElement('div');
+      m.style.cssText = 'position:fixed;top:0;height:100vh;height:100svh';
+      w.appendChild(m);
+      var h = m.offsetHeight;
+      m.remove();
+      [620, 690, 700, 740, 760].forEach(function (g) { w.classList.toggle('bis' + g, h <= g && breit < (g === 700 ? 900 : 640)); });
+    }
+    miss();
+    addEventListener('resize', miss);
+  })();
   setTimeout(function () { document.documentElement.classList.add('bereit'); document.documentElement.classList.remove('sucht'); }, 2500);
 </script>
 <script src="seiten/tuer.js?2ef5ddd2"></script>
@@ -579,11 +595,11 @@
 <script src="js/grund.js?44d211a6" defer></script>
 <script src="js/ton.js?e2abf371" defer></script>
 <script src="js/rollo.js?080899fa" defer></script>
-<script src="js/schnur.js?cf71d246" defer></script>
-<script src="js/start.js?457547d4" defer></script>
+<script src="js/schnur.js?1ed2de0c" defer></script>
+<script src="js/start.js?e9080530" defer></script>
 <script src="js/bau3d.js?ebd1b1f3" defer></script>
-<script src="js/maler.js?1f225873" defer></script>
-<script src="js/ideen.js?dbfab131" defer></script>
+<script src="js/maler.js?c5711707" defer></script>
+<script src="js/ideen.js?d0ad0a4e" defer></script>
 <script src="js/skizzen.js?c2c59830" defer></script>
 <script src="js/lehrling.js?935e8991" defer></script>
 <script src="js/domino.js?16c0015b" defer></script>
@@ -591,9 +607,9 @@
 <script src="js/zopf.js?13471dfe" defer></script>
 <script src="js/ki.js?3027cdee" defer></script>
 <script src="js/faden.js?3817f954" defer></script>
-<script src="js/aufbau.js?9f624f83" defer></script>
+<script src="js/aufbau.js?a5105203" defer></script>
 <script src="js/hoehe.js?f42ce16a" defer></script>
 <script src="js/kontakt.js?78630d39" defer></script>
-<script src="js/seite.js?f25ed960" defer></script>
+<script src="js/seite.js?fcd044fe" defer></script>
 </body>
 </html>

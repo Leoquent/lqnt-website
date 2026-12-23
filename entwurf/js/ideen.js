@@ -23,7 +23,7 @@
     // Der Firmenname leuchtet, sein Stecker steckt in der Dose von „STROM“
     const dose = $('.dose', hell);
     function verlege() {
-      const o = ort.getBoundingClientRect();
+      const o = $('.leitung', hell).getBoundingClientRect();
       if (!o.width) return;
       const schild = $('.leucht', hell);
       const name = LQ.betrieb || 'Ihr Betrieb';

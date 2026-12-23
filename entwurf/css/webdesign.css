@@ -83,12 +83,16 @@
 
 /* ---------- Vier Ideen: Jede Seite schiebt sich beim Scrollen über die vorige ---------- */
 
-.ideen { overflow-anchor: none; --leiste: 66px; --unten: calc(var(--leiste) + 100lvh - 100svh); position: relative; }
+.ideen { overflow-anchor: none; --leiste: 66px; --spiel: calc(100lvh - 100svh); --unten: calc(var(--leiste) + var(--spiel)); --mehr: 0px; position: relative; }
+/* Fährt das Handy seine Browserleiste ein, wird der Bildschirm um --mehr höher. Verschoben wird nur, neu gerechnet nichts. */
+@supports (height: 100dvh) { .ideen { --mehr: calc(100dvh - 100svh); } }
+.idee :is(.i-fuss, .schalter), .zimmerei :is(canvas, .brett) { translate: 0 var(--mehr); transition: translate .3s var(--sanft); }
+.laut, .elektro .lage > :is(h2, p, .leitung) { translate: 0 calc(var(--mehr) / 2); transition: translate .3s var(--sanft); }
 .akt { position: relative; height: 340lvh; }
 .akt + .akt { margin-top: -100lvh; }
 .ideen [data-idee=maler] { height: 370lvh; } /* 140 zum Spielen, 30 für das fertige Bild, dann kommt die nächste */
 .akt:nth-child(4) { height: 250lvh; }
-@media (prefers-reduced-motion: reduce) { .ideen { --unten: 0px; } .ideen .akt { height: auto; margin-top: 0; } .ideen .idee { position: relative; height: calc(100svh - var(--leiste)); } }
+@media (prefers-reduced-motion: reduce) { .ideen { --unten: 0px; --spiel: 0px; --mehr: 0px; } .ideen .akt { height: auto; margin-top: 0; } .ideen .idee { position: relative; height: calc(100svh - var(--leiste)); } }
 .idee { position: sticky; top: 0; height: 100lvh; overflow: hidden; border-top: 3px solid var(--lime); }
 .idee canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .i-kopf { position: relative; z-index: 3; display: flex; align-items: center; gap: clamp(16px, 2.4vw, 40px); min-height: 58px; padding: 0 var(--rand); font-size: 1.0625rem; font-weight: 500; line-height: 1.1; }
@@ -125,9 +129,9 @@
 .maler { --farbe: #c8402a; display: flex; flex-direction: column; padding-bottom: var(--unten); background: #211f1c; color: #f3ede1; font-family: Pinsel, sans-serif; }
 .maler .i-kopf { background: rgb(232 223 203 / .985); color: #29231c; box-shadow: 0 3px 10px rgb(30 15 5 / .3); }
 .maler .i-kopf a { background: var(--farbe); border-color: var(--farbe); color: #fff; transition: background-color .35s, border-color .35s; }
-.putz { position: relative; flex: 1; touch-action: pan-y; background: #a7a095; }
+.putz { position: relative; flex: 1; margin-bottom: calc(var(--spiel) * -1); touch-action: pan-y; background: #a7a095; } /* reicht unter den Fuß, damit die Wand auch ohne Browserleiste bis zu ihm geht */
 .maler .klebeband { pointer-events: none; z-index: 2; }
-.maler .i-fuss { position: relative; padding: 14px var(--rand); background: #211f1c; }
+.maler .i-fuss { position: relative; padding: 14px var(--rand); background: rgb(33 31 28 / .996); } /* nicht ganz deckend: Chrome schneidet die Wand darunter sonst oben statt unten ab */
 .faecher { display: flex; gap: 6px; flex: none; }
 .faecher button { position: relative; width: 38px; height: 50px; padding: 0; border: 0; background: var(--f); cursor: pointer; transform-origin: 50% 160%; transition: transform .35s var(--sanft); }
 .faecher button::after { content: ''; position: absolute; inset: 0 -3px; }
@@ -178,7 +182,15 @@
   .fu-frage li { padding-top: 18px; }
   .fu-fuss { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 }
-@media (max-width: 899.98px) and (max-height: 700px) { .fuenfte h2 { font-size: 2.1rem; } .fu-tafel { min-height: 96px; } }
+:where(:root.bis700) .fuenfte h2 { font-size: 2.1rem; } :where(:root.bis700) .fu-tafel { min-height: 96px; }
+:root.bis620 :is(.fuenfte h2) { font-size: 1.9rem; } :root.bis620 .fu-buehne { gap: 12px; padding-top: calc(var(--kopf) + 4px); padding-bottom: 14px; } :root.bis620 .fu-frage p { font-size: 1rem; } :root.bis620 .fu-frage ul { margin-top: 8px; } :root.bis620 .fu-frage li { padding: 6px 0; font-size: 1.125rem; } /* kleine Handys: Striche, Text und Fragen passen untereinander */
+@media (orientation: landscape) and (max-height: 480px) { /* Handy quer: Überschrift links, Striche rechts, Fragen nebeneinander */
+  .fu-buehne, .lebt5 .fu-buehne { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); gap: 10px 28px; padding-top: calc(var(--kopf) + 4px); padding-bottom: 14px; }
+  .fuenfte h2 { align-self: center; font-size: 1.75rem; }
+  .fu-frage { grid-column: 1 / -1; }
+  .fu-frage ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .fu-frage li { padding: 8px 0 0; font-size: 1.125rem; }
+}
 @media (prefers-reduced-motion: reduce) { .lebt5 .fu-bahn, .lebt5 .fu-buehne { height: auto; } .lebt5 .fu-buehne { position: static; } .fu-tafel { min-height: 300px; } }
 
 /* ---------- Arbeiten an der Leine ---------- */
@@ -572,6 +584,7 @@
   .lampe { left: 79%; translate: -50% 0; height: 84%; }
   .elektro .lage > .leucht { left: var(--rand); right: auto; width: 52vw; top: calc(var(--kopf) + 8px); height: clamp(88px, 15.5svh, 190px); } /* bleibt auch unter der Kopfzeile ganz zu sehen */
   .elektro .i-kopf :is(b, span) { display: none; } .elektro .i-kopf a { margin-left: auto; }
+  .elektro h2 { font-size: min(31vw, 23svh, calc(40svh - 128px)); } /* auf kleinen Handys nur so groß, dass das Leuchtschild frei bleibt */
 }
 /* Handy im Querformat */
 @media (max-height: 480px) and (orientation: landscape) {
@@ -592,7 +605,7 @@
 .h-name b { display: inline-block; font-weight: inherit; }
 .h-name.zwei { height: 1.7em; line-height: .96; } .h-name.zwei b { margin-top: -.11em; }
 .heizung .i-kopf b { font-weight: 700; }
-.heizung .luft { height: calc(100% - var(--unten)); }
+.heizung .luft { height: calc(100% - var(--unten) + var(--spiel)); }
 .laut { position: relative; z-index: 2; flex: 1; min-height: 0; margin: 0 var(--rand); display: flex; justify-content: center; align-items: center; font-family: Dehnung, sans-serif; line-height: .8; white-space: nowrap; user-select: none; -webkit-user-select: none; }
 .laut span { display: inline-block; transform-origin: 50% 56%; will-change: transform; }
 .laut i { display: inline-block; font-style: normal; transform-origin: 50% 82%; }

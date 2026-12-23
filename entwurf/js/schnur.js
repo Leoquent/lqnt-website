@@ -1216,7 +1216,8 @@
         const dx = p.x - t0.x;
         const dy = p.y - t0.y;
         if (t0.offen) {
-          if (Math.hypot(dx, dy) < 5) return;
+          // Das iPhone entscheidet schon beim ersten Millimeter, ob es scrollt. Geht es nach unten, gehört der Finger der Schnur.
+          if (Math.hypot(dx, dy) < 5) { if (dy >= 1 && dy >= Math.abs(dx) && e.cancelable) { e.preventDefault(); t0.gehalten = true; } return; }
           if (dy <= 0 || Math.abs(dx) > dy * 1.4 || !e.cancelable) { t0 = null; return; }
           t0.offen = false;
           this.automat = null;
@@ -1225,7 +1226,15 @@
         e.preventDefault();
         if (t0.s) zerre(p); else this.ziehe(dy);
       }, { passive: false });
-      const fertig = () => { if (t0 && !t0.offen) { if (t0.s) loese(); else this.lasse(); } t0 = null; };
+      const fertig = (e) => {
+        if (t0 && !t0.offen) { if (t0.s) loese(); else this.lasse(); }
+        else if (t0 && t0.gehalten && e.type === 'touchend' && e.cancelable) { // war doch nur ein Tipp
+          const k = e.target.closest('a, button') || e.target;
+          e.preventDefault();
+          k.click();
+        }
+        t0 = null;
+      };
       ort.addEventListener('touchend', fertig);
       ort.addEventListener('touchcancel', fertig);
 

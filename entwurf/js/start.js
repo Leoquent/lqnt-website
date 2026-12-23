@@ -49,7 +49,7 @@
     let hinein = false;         // Dieser Klick darf durch
     let uhrTuer = 0;
     let schnur = null;
-    const niedrig = matchMedia('(max-width: 639.98px) and (max-height: 740px)');
+    const niedrig = { get matches() { return document.documentElement.classList.contains('bis740'); } };
 
     // Der letzte Satz besteht aus einzelnen Wörtern, die nacheinander auftauchen
     fazit.replaceChildren(...fazit.textContent.trim().split(/\s+/).flatMap((w, i) => {
