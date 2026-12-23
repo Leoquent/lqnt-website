@@ -19,7 +19,7 @@
   const ueber = (t, c = 1.5) => { const q = t - 1; return 1 + (c + 1) * q * q * q + c * q * q; };
 
   // Was in eckigen Klammern steht, hebt der Faden auf
-  const REDE = 'Also, Dächer halt. [Neu decken]. [Dämmen]. [Gauben]. Alles. [Mein Opa hat 1926 damit angefangen]. Und: [Wir kommen auch für einen Ziegel]. Da sagen ja die meisten, lohnt sich nicht. Wie man das schreibt? Keine Ahnung. Ich kann Dach, nicht Werbung.';
+  const REDE = 'Also, Dächer halt. [Neu decken]. [Dämmen]. [Gauben]. Alles. [Mein Opa hat damit angefangen]. Und: [Wir kommen auch für einen Ziegel]. Da sagen ja die meisten, lohnt sich nicht. Wie man das schreibt? Keine Ahnung. Ich kann Dach, nicht Werbung.';
 
   /* Wann passiert was? In Bildschirmen, die gescrollt sind. */
   const WEITE = 5.7; // dazu passt die Höhe von .ab-bahn in webdesign.css
@@ -34,7 +34,7 @@
 
   const BILD = `
     <div class="ab-rede"><p class="ab-notiz">So kann ein erstes Gespräch klingen.</p><p class="ab-worte"></p></div>
-    <div class="ab-satz"><p class="as-gross">Wir kommen auch für einen Ziegel</p><p class="as-klein"><span>Neu decken</span><span>Dämmen</span><span>Gauben</span><span class="as-wandel"><span class="as-alt">Mein Opa hat 1926 damit angefangen</span><span class="as-neu"><b>Ein Jahrhundert auf dem Dach.</b> <br>Familienbetrieb in dritter Generation.</span></span></p></div>
+    <div class="ab-satz"><p class="as-gross">Wir kommen auch für einen Ziegel</p><p class="as-klein"><span>Neu decken</span><span>Dämmen</span><span>Gauben</span><span class="as-wandel"><span class="as-alt">Mein Opa hat damit angefangen</span><span class="as-neu"><b>Ein Jahrhundert auf dem Dach.</b> <br>Familienbetrieb in dritter Generation.</span></span></p></div>
     <div class="ab-fenster">
       <div class="af-leiste"><i></i><i></i><i></i><b>Ihre Website</b></div>
       <div class="af-seite">
