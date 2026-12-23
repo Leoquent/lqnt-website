@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-welt="ki" data-fassung="83751331b8">
+<html lang="de" data-welt="ki" data-fassung="4e7ba86e40">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#050505">
 <link rel="preload" href="/entwurf/_next/static/fonts/outfit-00b56869b5.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/entwurf/_next/static/css/stil-fe5ca107cc.css">
+<link rel="stylesheet" href="/entwurf/_next/static/css/stil-6a3e4c408b.css">
 <link rel="stylesheet" href="/entwurf/_next/static/css/webdesign-179a0d863a.css">
-<link rel="stylesheet" href="/entwurf/_next/static/css/ki-660a0be230.css">
+<link rel="stylesheet" href="/entwurf/_next/static/css/ki-ed3440e609.css">
 <script>window.LQ = {"adressen":{"start":"/entwurf/","webdesign":"/entwurf/webdesign/","ki":"/entwurf/ki/"}};</script>
 <script>
   // Nur wenn Skripte laufen, wird der Auftritt vorbereitet. Ohne Skript steht alles sofort da.
@@ -37,7 +37,7 @@
   })();
   setTimeout(function () { document.documentElement.classList.add('bereit'); document.documentElement.classList.remove('sucht'); }, 2500);
 </script>
-<script src="/entwurf/_next/static/js/tuer-2ef5ddd268.js"></script>
+<script src="/entwurf/_next/static/js/tuer-6f9624e0ec.js"></script>
 </head>
 <body>
 <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
@@ -99,10 +99,24 @@
     </div>
     <div class="a-leicht">
       <h3>So einfach fängt es an.</h3>
-      <p>Eine Kundin schreibt, und Sie haben gerade keine Hand frei. Kopieren Sie diese Anweisung in Claude, ChatGPT oder Gemini, fügen Sie die Mail ein und schauen Sie, was passiert.</p>
-      <pre id="zettel" tabindex="0" aria-label="Arbeitsanweisung"></pre>
-      <button class="knopf" type="button" id="kopieren"><span>Arbeitsanweisung kopieren</span></button>
+      <p><strong>Noch nie mit KI gearbeitet?</strong> Probieren Sie es einfach aus: Öffnen Sie auf dem Handy eine KI Ihrer Wahl, ob Gemini, ChatGPT oder Claude. Eine kostenlose Version reicht. Fotografieren Sie einen Notizzettel und schreiben Sie dazu:</p>
+      <div class="zuruf" id="zuruf">
+        <div class="pr-frage">
+          <div class="pr-foto" aria-hidden="true"><div class="pr-notiz"><span>24 Latten 40/60</span><span>2 Pkt. Schrauben 5x80</span><span>1 Klebeband</span><span>Folie, <i>8</i> Rollen</span></div></div>
+          <p id="zettel">Mach daraus eine saubere Materialliste. Was du nicht lesen kannst, frag mich.</p>
+          <button class="knopf" type="button" id="kopieren"><span>Satz kopieren</span></button>
+        </div>
+        <div class="pr-liste" role="img" aria-label="Das Ergebnis: eine saubere Materialliste mit 24 Latten, 2 Paketen Schrauben und einer Rolle Klebeband. Zur verwischten Zeile fragt die KI nach: Folie, 3 oder 8 Rollen?">
+          <b>Materialliste</b>
+          <p><span>Latten 40 × 60 mm</span><span>24 Stück</span></p>
+          <p><span>Schrauben 5 × 80 mm</span><span>2 Pakete</span></p>
+          <p><span>Klebeband</span><span>1 Rolle</span></p>
+          <p><span>Folie: 3 oder 8 Rollen?</span></p>
+        </div>
+      </div>
       <p class="klein" id="kopiert" role="status"></p>
+      <p>Das ist erst der Anfang. Nach oben ist fast alles offen: Angebote, Rechnungen, Nachfassen und viele andere wiederkehrende Aufgaben. Auch die großen Brocken, die sonst abends liegen bleiben, lassen sich automatisieren. Man muss nur wissen, wie. Und das zeige ich Ihnen, zugeschnitten auf Ihren Betrieb.</p>
+      <p class="a-schon"><strong>Sie nutzen KI schon?</strong> Dann fangen wir genau da an, wo Sie gerade stehen.</p>
     </div>
     <div class="a-knifflig">
       <h3>Und wenn mehr dahintersteckt?</h3>
@@ -135,11 +149,13 @@
       <h2 id="kette-titel" data-baut="worte">Das letzte Wort haben Sie.</h2>
       <p data-baut="worte">Eine Kundin schreibt. Die KI liest die Nachricht, schaut in Ihren Kalender und legt Ihnen die fertige Antwort hin. Abgeschickt wird sie erst, wenn Sie Ja sagen.</p>
     </div>
-    <div class="k-buehne">
+    <div class="k-bahn" id="k-bahn"><div class="k-buehne">
       <canvas id="domino" aria-hidden="true"></canvas>
+      <p class="k-wort" id="k-wort" aria-hidden="true"></p>
+      <i class="k-faden" id="k-faden" aria-hidden="true"></i>
       <button class="knopf" type="button" id="anstossen"><span>Anstoßen</span></button>
       <ol class="k-schritte" id="k-schritte"><li>Nachricht gelesen</li><li>Kundin erkannt</li><li>Kalender geprüft</li><li>Antwort geschrieben</li><li>Liegt für Sie bereit</li><li>Sie sagen Ja</li></ol>
-    </div>
+    </div></div>
     <div class="k-chef">
       <p class="gross" data-baut="worte">Fachleute nennen das Human in the Loop. Ich nenne es: Chef bleiben.</p>
       <p>Solche Abläufe baue ich für Sie, und auf Wunsch kümmere ich mich auch danach darum. Wo Ihr Ja nötig ist, legen Sie fest.</p>
@@ -321,15 +337,15 @@
 <script src="/entwurf/_next/static/js/heizung-c9c8641c4c.js" defer></script>
 <script src="/entwurf/_next/static/js/ideen-c827cde71f.js" defer></script>
 <script src="/entwurf/_next/static/js/skizzen-c2c598305e.js" defer></script>
-<script src="/entwurf/_next/static/js/lehrling-8f2662d27f.js" defer></script>
-<script src="/entwurf/_next/static/js/domino-b8324749ae.js" defer></script>
-<script src="/entwurf/_next/static/js/halt-995549c154.js" defer></script>
+<script src="/entwurf/_next/static/js/lehrling-533481dcf7.js" defer></script>
+<script src="/entwurf/_next/static/js/domino-a4b7daeb6d.js" defer></script>
+<script src="/entwurf/_next/static/js/halt-4cdea07e9b.js" defer></script>
 <script src="/entwurf/_next/static/js/zopf-13471dfeec.js" defer></script>
 <script src="/entwurf/_next/static/js/ki-4ec5a3615a.js" defer></script>
 <script src="/entwurf/_next/static/js/faden-3817f95445.js" defer></script>
 <script src="/entwurf/_next/static/js/aufbau-b4c8e14b07.js" defer></script>
 <script src="/entwurf/_next/static/js/hoehe-3e46af0601.js" defer></script>
 <script src="/entwurf/_next/static/js/kontakt-a580adf246.js" defer></script>
-<script src="/entwurf/_next/static/js/seite-b57657de01.js" defer></script>
+<script src="/entwurf/_next/static/js/seite-e6bcfa890c.js" defer></script>
 </body>
 </html>
