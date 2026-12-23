@@ -1,24 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url>
-<loc>https://lqnt.de/</loc>
-</url>
-<url>
-<loc>https://lqnt.de/webdesign/</loc>
-</url>
-<url>
-<loc>https://lqnt.de/prozesse/</loc>
-</url>
-<url>
-<loc>https://lqnt.de/referenzen/gebrueder-ross/</loc>
-</url>
-<url>
-<loc>https://lqnt.de/referenzen/ruempelross/</loc>
-</url>
-<url>
-<loc>https://lqnt.de/referenzen/andreas-moll/</loc>
-</url>
-<url>
-<loc>https://lqnt.de/webdesign/seo-und-ki-suche/</loc>
-</url>
+<url><loc>https://lqnt.de/</loc></url>
+<url><loc>https://lqnt.de/webdesign/</loc></url>
+<url><loc>https://lqnt.de/ki/</loc></url>
+<url><loc>https://lqnt.de/webdesign/seo-und-ki-suche/</loc></url>
+<url><loc>https://lqnt.de/referenzen/andreas-moll/</loc></url>
+<url><loc>https://lqnt.de/referenzen/gebrueder-ross/</loc></url>
+<url><loc>https://lqnt.de/referenzen/ruempelross/</loc></url>
 </urlset>

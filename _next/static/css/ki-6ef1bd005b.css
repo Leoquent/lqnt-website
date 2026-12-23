@@ -1,7 +1,7 @@
 /* KI-Seite: „Mehr können.“
    Heller Werkstattboden. Oben eine durchgehende Szene: Der Holzrahmen wackelt, der Lehrling lernt, der Rahmen steht. */
 
-@font-face { font-family: Zettel; src: url(/entwurf/_next/static/fonts/zettel-4a35a9b139.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Zettel; src: url(/_next/static/fonts/zettel-4a35a9b139.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 
 #ki { background: var(--beton); color: var(--tinte); }
 .lehre { position: relative; height: 490lvh; }
