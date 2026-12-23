@@ -6,7 +6,7 @@
 #ki { background: var(--beton); color: var(--tinte); }
 .lehre { position: relative; height: 490lvh; }
 
-.werkstatt { --kante: 38svh; --tischoben: calc(var(--kante) + 12px); --balken: 90px; --neben: 0px; --tisch: 0; --wort: 0; --da: 0; --schief: 0rad; --blase: 0; --rest: calc(100lvh - 100svh); --tief: 68lvh; position: sticky; top: 0; height: 100lvh; overflow: hidden; }
+.werkstatt { --kante: 38svh; --tischoben: calc(var(--kante) + 6px); --balken: 90px; --neben: 0px; --tisch: 0; --wort: 0; --da: 0; --schief: 0rad; --blase: 0; --rest: calc(100lvh - 100svh); --tief: 68lvh; position: sticky; top: 0; height: 100lvh; overflow: hidden; }
 #rahmen { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 #rahmen:active { cursor: grabbing; }
 
@@ -184,11 +184,11 @@
    Darunter wechselt nur ein Satz: wie es heute läuft, was er gerade lernt, was am Ende bleibt. Ganz unten die Leiste von Heute bis Nachher. */
 .knapp .regeln { display: none; }
 @supports (height: 100dvh) { .knapp.werkstatt { --rest: calc(100lvh - 100dvh); --frei: calc(100dvh - 100svh); } } /* ohne Browserleiste rückt alles bis nach unten */
-.knapp .schreibtisch { display: grid; grid-template-rows: auto var(--skizze, 100px) auto minmax(0, 1fr); justify-content: stretch; top: var(--tischoben); bottom: calc(var(--rest) + 68px); padding-top: calc(var(--frei, 0px) * .3); }
+.knapp .schreibtisch { display: grid; grid-template-rows: var(--frage, auto) var(--skizze, 100px) var(--liste, auto) minmax(0, 1fr); justify-content: stretch; top: var(--tischoben); bottom: calc(var(--rest) + 68px); padding-top: calc(var(--frei, 0px) * .3); }
 .knapp .schreibtisch, .knapp .zeitleiste { transition: bottom .3s var(--sanft), padding .3s var(--sanft); }
 .hoehenmass { position: absolute; width: 0; height: 100svh; visibility: hidden; }
 .knapp .fallkopf, .knapp .arbeitsblatt { display: contents; }
-.knapp .fallkopf h3 { grid-area: 1 / 1; font-size: max(1.125rem, calc(var(--kartenschrift, 16px) * 1.12)); padding-bottom: .5em; }
+.knapp .fallkopf h3 { grid-area: 1 / 1; align-self: end; font-size: max(1.125rem, calc(var(--kartenschrift, 16px) * 1.12)); padding-bottom: .5em; }
 .knapp .schreibtisch::before { content: ''; grid-area: 2 / 1 / 4 / 1; background: #fcfcf6; box-shadow: 0 1px 0 #c5caB6, 0 18px 40px -18px rgb(40 48 30 / .5); }
 .knapp #skizze { grid-area: 2 / 1; position: relative; }
 .knapp .brief { grid-area: 3 / 1; padding: .55em .8em .65em; font-size: var(--kartenschrift, 16px); }
@@ -198,10 +198,13 @@
 .knapp .brief p.jetzt::before { border-color: var(--tinte); }
 .knapp .brief .neu, .knapp .brief .gut .alt { visibility: hidden; }
 .knapp .brief .gut .neu { visibility: visible; }
-.knapp .w-heute, .knapp .ergebnis, .knapp .lehrsatz { grid-area: 4 / 1; align-self: center; position: relative; margin: 0; padding: .7em 0 0; font-size: var(--kartenschrift, 16px); line-height: 1.34; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .15s, transform .15s, visibility 0s .15s; }
+.knapp .w-heute, .knapp .ergebnis, .knapp .lehrsatz { grid-area: 4 / 1; align-self: start; position: relative; margin: 0; padding: .7em 0 0; font-size: var(--kartenschrift, 16px); line-height: 1.34; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .15s, transform .15s, visibility 0s .15s; }
 .knapp[data-karte="0"] .w-heute, .knapp .lehrsatz.jetzt, .knapp[data-karte="5"] .ergebnis { opacity: 1; visibility: visible; transform: none; transition: opacity .3s .12s, transform .4s .12s var(--sanft), visibility 0s .12s; }
 .lehrsatz { display: none; }
-.knapp .lehrsatz { display: flex; align-items: center; gap: .7em; min-height: 3.9em; padding: .5em .8em .55em; background: var(--tinte); color: var(--lime); font-weight: 600; line-height: 1.2; }
+.knapp .lehrsatz { display: flex; align-items: center; gap: .7em; margin-top: .8em; min-height: var(--satz, 3.9em); padding: .5em .8em .55em; background: var(--tinte); color: var(--lime); font-weight: 600; line-height: 1.2; }
+/* Unsichtbare Blätter, an denen für alle Betriebe zugleich gemessen wird (teileEin) */
+.knapp .schreibtisch.mass { display: block; visibility: hidden; opacity: 0; pointer-events: none; transition: none; }
+.knapp .mass .lehrsatz { min-height: 3.9em; }
 .lehrsatz i { font-style: normal; font-weight: 700; font-size: 1.7em; line-height: 1; }
 .lehrsatz small { display: block; font-size: .82em; font-weight: 500; opacity: .85; }
 .lehrsatz span span { display: block; text-wrap: balance; }
@@ -213,6 +216,13 @@
 @media (min-width: 640px) and (min-height: 481px) {
   .zeitleiste button { min-height: 56px; padding: 0 8px; font-size: clamp(1rem, 1.4vw, 1.25rem); white-space: nowrap; } .zeitleiste span { display: inline; }
   .knapp .schreibtisch { bottom: calc(var(--rest) + 84px); }
+}
+/* Handy quer: Jeder Bildpunkt zählt, damit auch der längste Text über der Leiste endet */
+@media (orientation: landscape) and (max-height: 480px) {
+  .knapp .fallkopf h3 { font-size: 1rem; line-height: 1.08; padding-bottom: .3em; }
+  .knapp .brief { padding-block: .3em .35em; } .knapp .brief p + p { margin-top: 0; }
+  .knapp .w-heute, .knapp .ergebnis { padding-top: .4em; line-height: 1.24; } .knapp .lehrsatz { margin-top: .5em; min-height: var(--satz, 3.2em); padding-block: .3em; } .knapp .mass .lehrsatz { min-height: 3.2em; }
+  .knapp .w-nachher { line-height: 1.26; } .knapp .w-gewinn, .knapp .w-wer { margin-top: .1em; line-height: 1.16; }
 }
 .zeitleiste button.durch { background: var(--tinte); color: var(--lime); }
 .zeitleiste button[aria-pressed=true] { background: var(--lime); color: var(--tinte); }
