@@ -4,7 +4,7 @@
    platz    Rümpelross      Zu viel Zeug drückt die Schnur durch und die Überschrift in die Ecke. Weg damit.
    waage    Andreas Moll    Bewährtes und Klareres kommen ins Gleichgewicht.
    lupe     SEO, KI-Suche   Die Schnur legt sich zur Lupe, wie das Q im Logo, und macht Gekritzel lesbar.
-   riss     Fehlerseite     Die Schnur ist gerissen und lässt sich wieder verbinden.
+   zahlen   Fehlerseite     4 0 4 hängen schief an der Schnur. Ziehen und loslassen, dann sitzen sie.
    Alles hängt am Scrollen und läuft rückwärts genauso.                                                     */
 (function () {
   'use strict';
@@ -297,47 +297,159 @@
       };
     },
 
-    /* ---------- Gerissen ---------- */
-    riss() {
-      const N = 26;
-      let A = [], ganz = false, L = 0, griff = null, y0 = 0, nagel = [0, 0], halb = 0;
-      const satz = ort.querySelector('.u-ganz');
-      const enden = () => [A[0][N - 1], A[1][N - 1]];
-      const naechstes = (x, y) => { let b = null, m = 70; for (const s of A) for (let i = 4; i < N; i++) { const q = Math.hypot(s[i].x - x, s[i].y - y) - (i === N - 1 ? 30 : 0); if (q < m) { m = q; b = s[i]; } } return b; };
+    /* ---------- 4 0 4 an der Schnur ----------
+       Die Schnur hängt durch, die Zahlen hängen schief. Wer an einer zieht und loslässt, spannt alles gerade.
+       Vier Schnurstücke zwischen fünf Punkten, an jedem inneren Punkt hängt an einem Faden eine Zahl.        */
+    zahlen() {
+      const NEIGUNG = [0.13, 0.08, -0.17], ZUGABE = [0.42, 0.1, 0.3, 0.18], ERDE = 2600, WEIT = 46;
+      const knopf = ort.querySelector('.u-ziehen');
+      let Z = [], EM = 0, faden = 0, y0 = 0, laengen = [], extra = [], m = 0, mv = 0, fest = false, griff = null, staub = [];
+      // Von der Öse aus gesehen: Wo auf der Zahl liegt dieser Punkt?
+      const drauf = (z, x, y) => { const dx = x - z.x, dy = y - z.y, k = Math.cos(-z.w), s = Math.sin(-z.w); return [dx * k - dy * s, dx * s + dy * k]; };
+      const treffer = (x, y) => Z.find((z) => { const [a, b] = drauf(z, x, y); return a > z.links - 14 && a < z.links + z.breit + 14 && b > -faden - 14 && b < z.hoch + 14; });
       const xy = (e) => { const r = ort.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-      canvas.addEventListener('pointerdown', (e) => { const g = naechstes(...xy(e)); if (!g) return; griff = { k: g, seite: A[0].includes(g) ? 0 : 1, xy: xy(e) }; canvas.setPointerCapture(e.pointerId); e.preventDefault(); });
-      canvas.addEventListener('pointermove', (e) => { if (griff) griff.xy = xy(e); canvas.style.cursor = griff ? 'grabbing' : naechstes(...xy(e)) ? 'grab' : ''; });
-      for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { griff = null; });
-      return {
-        miss() { y0 = H * 0.1 + 70; halb = Math.min(W * 0.17, H * 0.25); nagel = [W / 2 - halb, W / 2 + halb]; L = klemme(Math.max(halb * 1.12, 120), 50, Math.max(50, h1.offsetTop - y0 - 22)) / (N - 1);
-          halb = Math.min(halb, (L * (N - 1)) / 1.12); nagel = [W / 2 - halb, W / 2 + halb]; ganz = false; ort.classList.remove('ganz'); A = [0, 1].map((s) => Array.from({ length: N }, (_, i) => { const x = nagel[s] + (s ? -1 : 1) * i * L * 0.35, y = y0 + i * L * 0.94; return { x, y, ax: x, ay: y }; })); },
-        lauf(p, dt) {
-          const h = 1 / 120, zahl = ruhig ? 4 : klemme(Math.round(dt / h), 1, 5);
-          for (let z = 0; z < zahl; z++) {
-            for (const s of A) for (let i = 1; i < N; i++) { const k = s[i], x = k.x, y = k.y; k.x += (k.x - k.ax) * 0.99; k.y += (k.y - k.ay) * 0.992 + 1500 * h * h; k.ax = x; k.ay = y; }
-            if (griff) { griff.k.x += (griff.xy[0] - griff.k.x) * 0.5; griff.k.y += (griff.xy[1] - griff.k.y) * 0.5; }
-            if (griff && !ganz) { // Das andere Ende kommt entgegen, sonst reicht keine der beiden Hälften
-              const e = enden(), a = e[griff.seite], b = e[1 - griff.seite], g = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-              const zug = 9000 * h * h * klemme(1.25 - g / (halb * 2), 0, 1);
-              b.x += ((a.x - b.x) / g) * zug; b.y += ((a.y - b.y) / g) * zug;
-            }
-            for (let r = 0; r < 22; r++) {
-              A.forEach((s, n) => { s[0].x = nagel[n]; s[0].y = y0; for (let i = 1; i < N; i++) { const a = s[i - 1], b = s[i], dx = b.x - a.x, dy = b.y - a.y, g = Math.hypot(dx, dy) || 1, q = (g - L) / g / 2; if (i > 1) { a.x += dx * q; a.y += dy * q; b.x -= dx * q; b.y -= dy * q; } else { b.x -= dx * q * 2; b.y -= dy * q * 2; } } });
-              if (ganz) { const [a, b] = enden(), x = (a.x + b.x) / 2, y = (a.y + b.y) / 2; a.x = b.x = x; a.y = b.y = y; }
-            }
-            const [a, b] = enden();
-            if (!ganz && griff && Math.hypot(a.x - b.x, a.y - b.y) < 60) { ganz = true; ort.classList.add('ganz'); if (satz) satz.textContent = 'Hält wieder. Und jetzt weiter:'; }
+      function spanne() {
+        if (fest) return;
+        fest = true;
+        ort.classList.add('sitzt');
+        const alle = [[-10, y0], ...Z.map((z) => [z.nx, z.ny]), [W + 10, y0]];
+        for (let i = 0; i < 70; i++) { const u = Math.random() * 4, k = Math.min(3, Math.floor(u)), v = u - k; staub.push({ x: misch(alle[k][0], alle[k + 1][0], v), y: misch(alle[k][1], alle[k + 1][1], v), vx: LQ.zufall(-50, 50), vy: LQ.zufall(-130, 30), t: LQ.zufall(0.5, 1.3), r: LQ.zufall(0.7, 1.9) }); }
+      }
+      const lasse = () => {
+        if (!griff) return;
+        const g = griff; griff = null;
+        if (g.weit > WEIT) { g.z.vy = Math.max(g.z.vy, -120); spanne(); }
+      };
+      // Antippen oder der Knopf: Die Zahl zieht sich selbst einmal nach unten
+      const zupfe = (z) => { griff = { z, von: [z.x, z.y], zu: [0, 0], weit: 0, selbst: 0 }; };
+      canvas.addEventListener('pointerdown', (e) => {
+        const p = xy(e), z = treffer(...p);
+        if (!z || ruhig || e.button) return;
+        griff = { z, von: [z.x, z.y], ab: p, zu: [0, 0], weit: 0, max: 0 };
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        const p = xy(e);
+        if (griff && griff.ab) { griff.zu = [p[0] - griff.ab[0], p[1] - griff.ab[1]]; griff.weit = Math.hypot(...griff.zu); griff.max = Math.max(griff.max, griff.weit); }
+        canvas.style.cursor = ruhig ? '' : griff ? 'grabbing' : treffer(...p) ? 'grab' : '';
+      });
+      canvas.addEventListener('pointerup', () => { if (griff && griff.ab && griff.max < 8) zupfe(griff.z); else if (griff && griff.ab) lasse(); });
+      canvas.addEventListener('pointercancel', () => { if (griff && griff.ab) griff = null; });
+      // Am Handy: Auf einer Zahl zieht der Finger, daneben scrollt er
+      canvas.addEventListener('touchstart', (e) => { const t = e.touches[0], r = ort.getBoundingClientRect(); if (!ruhig && treffer(t.clientX - r.left, t.clientY - r.top)) e.preventDefault(); }, { passive: false });
+      if (knopf) knopf.addEventListener('click', () => { if (!griff) zupfe(Z[1]); });
+
+      // Wo hängt man eine Zahl auf? An ihrer höchsten Stelle.
+      function oese(zeichen) {
+        const l = document.createElement('canvas'), g = l.getContext('2d', { willReadFrequently: true });
+        l.width = l.height = 200;
+        g.font = '700 200px Outfit, sans-serif'; g.textBaseline = 'alphabetic';
+        g.fillText(zeichen, 20, 180);
+        const b = g.getImageData(0, 0, 200, 200).data, zeile = (y) => { let a = -1, e = -1; for (let x = 0; x < 200; x++) if (b[(y * 200 + x) * 4 + 3] > 120) { if (a < 0) a = x; e = x; } return a < 0 ? null : [a, e]; };
+        let oben = 0, unten = 199, li = 200, re = 0;
+        while (oben < 199 && !zeile(oben)) oben++;
+        while (unten > oben && !zeile(unten)) unten--;
+        for (let y = oben; y <= unten; y++) { const q = zeile(y); if (q) { li = Math.min(li, q[0]); re = Math.max(re, q[1]); } }
+        const q = zeile(oben + 10) || [li, re], x = (q[0] + q[1]) / 2;
+        return { x: (x - 20) / 200, y: (oben + 11 - 180) / 200, links: (li - x) / 200, breit: (re - li) / 200, hoch: (unten - oben - 11) / 200 };
+      }
+
+      function stelle() { // Ruhelage ohne Einschwingen
+        const k = fest || ruhig;
+        m = k ? 1 : 0; mv = 0; griff = null; staub = [];
+        for (const z of Z) { z.nx = z.ax = z.mitte; z.ny = z.ay = y0 + (k ? 0 : EM * 0.12); z.x = z.mitte; z.y = z.ny + faden; z.vx = z.vy = z.nvx = z.nvy = 0; z.w = k ? 0 : z.neigung; z.wv = 0; }
+        if (!k) for (let i = 0; i < 400; i++) takt(1 / 240);
+      }
+
+      function takt(h) {
+        // Beim Loslassen strafft sich die Schnur und federt kurz nach
+        mv += (((fest || ruhig ? 1 : 0) - m) * 420 - mv * 26) * h; m += mv * h;
+        const g = griff;
+        let ziel = null;
+        if (g) {
+          const zug = Math.hypot(...g.zu) || 1, k = (Math.min(EM * 0.5, 130) * (1 - Math.exp(-zug / 150))) / zug;
+          ziel = [g.von[0] + g.zu[0] * k * 0.5, g.von[1] + g.zu[1] * k];
+        }
+        for (const z of Z) {
+          z.ox = z.x; z.oy = z.y; z.onx = z.nx; z.ony = z.ny;
+          z.vy += ERDE * h; z.nvy += ERDE * 0.3 * h;
+          const b = Math.exp(-h * 2.1), bn = Math.exp(-h * 5);
+          z.vx *= b; z.vy *= b; z.nvx *= bn; z.nvy *= bn;
+          z.x += z.vx * h; z.y += z.vy * h; z.nx += z.nvx * h; z.ny += z.nvy * h;
+          if (g && g.z === z) { z.x = misch(z.ox, ziel[0], 0.16); z.y = misch(z.oy, ziel[1], 0.16); }
+        }
+        for (let r = 0; r < 26; r++) {
+          // Fäden: Zahl schwer, Knoten leicht
+          for (const z of Z) { const dx = z.x - z.nx, dy = z.y - z.ny, l = Math.hypot(dx, dy) || 1; if (l > faden) { const q = (l - faden) / l, s = g && g.z === z ? 0 : 0.14; z.x -= dx * q * s; z.y -= dy * q * s; z.nx += dx * q * (1 - s); z.ny += dy * q * (1 - s); } }
+          for (let i = 0; i < 4; i++) {
+            const a = Z[i - 1], b = Z[i], ax = a ? a.nx : -10, ay = a ? a.ny : y0, bx = b ? b.nx : W + 10, by = b ? b.ny : y0;
+            const soll = laengen[i] + extra[i] * (1 - m), dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1;
+            if (l <= soll) continue;
+            const q = (l - soll) / l / (a && b ? 2 : 1);
+            if (a) { a.nx += dx * q; a.ny += dy * q; }
+            if (b) { b.nx -= dx * q; b.ny -= dy * q; }
           }
-          if (ganz) L += ((halb / (N - 1)) * 1.03 - L) * Math.min(1, dt * 3);
-          A.forEach((s, n) => {
-            const rand = n ? W + 10 : -10;
-            const zu = Array.from({ length: 16 }, (_, i) => { const u = i / 15; return [misch(rand, nagel[n], u), y0 + Math.sin(u * Math.PI) * 10]; });
-            seil([...zu, ...s.map((k) => [k.x, k.y])], { dick: DICK() * 1.3 });
-            c.fillStyle = '#eaeaea'; c.beginPath(); c.arc(nagel[n], y0, DICK() * 1.9, 0, 7); c.fill();
-          });
-          const [a, b] = enden();
-          if (ganz) { c.fillStyle = LIME; c.beginPath(); c.arc(a.x, a.y, 9, 0, 7); c.fill(); }
-          else [[a, A[0][N - 2]], [b, A[1][N - 2]]].forEach(([e, v]) => { const w = Math.atan2(e.y - v.y, e.x - v.x); c.strokeStyle = LIME; c.lineWidth = 1.5; for (const f of [-0.6, -0.25, 0.1, 0.45, 0.7]) { c.beginPath(); c.moveTo(e.x, e.y); c.quadraticCurveTo(e.x + Math.cos(w) * 9, e.y + Math.sin(w) * 9, e.x + Math.cos(w + f) * 20, e.y + Math.sin(w + f) * 20); c.stroke(); } });
+          // Die Zahlen schieben sich an, statt sich zu durchdringen
+          for (let i = 0; i < 2; i++) { const a = Z[i], b = Z[i + 1], nah = (a.links + a.breit - b.links) + EM * 0.03 - (b.x - a.x); if (nah > 0 && Math.abs(a.y - b.y) < a.hoch) { const s = g && g.z === a ? 0 : g && g.z === b ? 1 : 0.5; a.x -= nah * s; b.x += nah * (1 - s); } }
+        }
+        for (const z of Z) { z.ny = Math.max(z.ny, y0 - 6); z.y = Math.max(z.y, z.ny + faden * 0.45); } // Nichts fliegt über die Schnur
+        for (const z of Z) {
+          const vx = (z.x - z.ox) / h, vy = (z.y - z.oy) / h, stoss = klemme((vx - z.vx) / h, -9000, 9000);
+          z.vx = klemme(vx, -2400, 2400); z.vy = klemme(vy, -EM * 2.2, 2400);
+          z.nvx = klemme((z.nx - z.onx) / h, -2400, 2400); z.nvy = klemme((z.ny - z.ony) / h, -EM * 3, 2400);
+          z.wv += ((z.neigung * (1 - m) - z.w) * 62 - z.wv * 2.6 + (stoss / EM) * 0.35) * h;
+          z.w = klemme(z.w + z.wv * h, -0.7, 0.7);
+        }
+      }
+
+      return {
+        miss() {
+          const kopf = document.querySelector('.kopf'), oben = Math.max(kopf ? kopf.offsetHeight : 0, 40), unten = knopf && knopf.offsetTop < h1.offsetTop ? knopf.offsetTop : h1.offsetTop, platz = Math.max(120, unten - oben);
+          const O = ['4', '0', '4'].map(oese), luecke = 0.12;
+          const weite = O.reduce((s, o) => s + o.breit, 0) + luecke * 2;
+          const hoch = Math.max(...O.map((o) => o.hoch));
+          EM = Math.min((W - Math.max(64, W * 0.1)) / weite, (platz * 0.6) / hoch);
+          faden = klemme(platz * 0.09, 16, 60);
+          y0 = oben + platz * 0.07 + Math.max(0, platz * 0.71 - faden - hoch * EM) * 0.35; // Bleibt am Handy viel Platz, hängt alles etwas tiefer
+          let x = W / 2 - (weite * EM) / 2;
+          Z = O.map((o, i) => { const mitte = x - o.links * EM; x += (o.breit + luecke) * EM; return { zeichen: '404'[i], mitte, links: o.links * EM, breit: o.breit * EM, hoch: o.hoch * EM, ox0: o.x * EM, oy0: o.y * EM, neigung: NEIGUNG[i] }; });
+          const p = [-10, ...Z.map((z) => z.mitte), W + 10], D = W + 20, sack = platz * 0.13;
+          laengen = [0, 1, 2, 3].map((i) => (p[i + 1] - p[i]) * 1.0004);
+          extra = ZUGABE.map((q) => q * D * 2.6 * (sack / D) ** 2 + 0.2);
+          ort.classList.toggle('sitzt', fest || ruhig);
+          stelle();
+        },
+        lauf(p, dt) {
+          if (!ruhig) {
+            const g = griff;
+            if (g && !g.ab) { g.selbst += dt; const q = klemme(g.selbst / 0.34); g.zu = [0, 150 * q * (2 - q)]; g.weit = g.zu[1]; if (q === 1) lasse(); }
+            const n = Math.max(1, Math.round(dt * 240));
+            for (let i = 0; i < n; i++) takt(dt / n);
+          }
+          // Schnur: Stücke unter Zug sind fast gerade, lose hängen sie leicht durch
+          const P = [[-10, y0], ...Z.map((z) => [z.nx, z.ny]), [W + 10, y0]], L = [];
+          for (let i = 0; i < 4; i++) {
+            const [a, b] = [P[i], P[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), soll = laengen[i] + extra[i] * (1 - m), lose = Math.sqrt(Math.max(0, soll - l) * l * 0.375) + l * 0.012 * (1 - klemme(m));
+            for (let k = i ? 1 : 0; k <= 16; k++) { const u = k / 16; L.push([misch(a[0], b[0], u), misch(a[1], b[1], u) + 4 * lose * u * (1 - u)]); }
+          }
+          for (const z of Z) seil([[z.nx, z.ny], [z.x, z.y]], { dick: DICK() * 0.8 });
+          seil(L, { dick: DICK() * 1.2 });
+          const hell = klemme(m), ton = `rgb(${misch(234, 204, hell) | 0},${misch(234, 255, hell) | 0},${misch(234, 0, hell) | 0})`;
+          c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.font = `700 ${EM}px Outfit, sans-serif`;
+          for (const z of Z) {
+            c.save(); c.translate(z.x, z.y); c.rotate(z.w);
+            c.fillStyle = ton; c.fillText(z.zeichen, -z.ox0, -z.oy0);
+            c.fillStyle = NACHT; c.beginPath(); c.arc(0, 0, klemme(EM * 0.022, 4, 9), 0, 7); c.fill();
+            c.restore();
+            // Der Faden geht durch die Öse, oben sitzt ein Knoten
+            seil([[misch(z.nx, z.x, 0.6), misch(z.ny, z.y, 0.6)], [z.x, z.y]], { dick: DICK() * 0.8 });
+            c.fillStyle = LIME;
+            for (const [x, y, r] of [[z.nx, z.ny, 1.5], [z.x, z.y, 0.9]]) { c.beginPath(); c.arc(x, y, DICK() * r, 0, 7); c.fill(); }
+          }
+          staub = staub.filter((s) => (s.t -= dt) > 0);
+          c.fillStyle = LIME;
+          for (const s of staub) { s.vy += 260 * dt; s.x += s.vx * dt; s.y += s.vy * dt; c.globalAlpha = klemme(s.t * 1.6); c.beginPath(); c.arc(s.x, s.y, s.r, 0, 7); c.fill(); }
+          c.globalAlpha = 1;
         },
       };
     },
