@@ -1,5 +1,5 @@
 /* ki.js
-   Der Rest der KI-Seite: Kabel, die Programme verbinden, der Ablauf mit der Walze (Wir, Ich, Sie, Ich),
+   Der Rest der KI-Seite: der Ablauf mit der Walze (Wir, Ich, Sie, Ich),
    die Software, die Platz macht, und der Rechner. Alles hängt am Scrollen und läuft rückwärts mit. */
 (function () {
   'use strict';
@@ -45,34 +45,6 @@
     const m = c.measureText(t).width, k = Math.min(1, max / m);
     if (k < 0.12) return;
     c.save(); c.translate(x, y + g * 0.04); c.scale(k, 1); c.fillText(t, 0, 0); c.restore();
-  };
-
-  /* ---------- Programme verbinden ---------- */
-  LQ.teile.Kabel = function () {
-    const ort = $('#kabel');
-    rolle(ort, 0.86, 0.4, (c, b, h, q) => {
-      const g = klemme(b / 34, 13, 21), kb = Math.min(b * 0.31, 190), kh = h * 0.2, tx = b * 0.5, tb = Math.min(b * 0.2, 130);
-      const quellen = ['WhatsApp', 'Kartendaten', 'Preisliste'], ty = h * 0.5, th = h * 0.56;
-      const kabel = (x0, y0, x1, y1, k) => {
-        if (k <= 0) return;
-        const haenge = h * 0.2 * (1 - k * 0.82), n = 24;
-        const ort = (u) => [misch(x0, misch(x0 + 18, x1, k), u), misch(y0, misch(y0 + h * 0.16, y1, k), u) + Math.sin(u * Math.PI) * haenge];
-        c.beginPath(); for (let i = 0; i <= n; i++) { const p = ort(i / n); i ? c.lineTo(...p) : c.moveTo(...p); }
-        c.strokeStyle = TINTE; c.lineWidth = 4; c.stroke();
-        const e = ort(1); feld(c, e[0] - 9, e[1] - 7, 12, 14, k > 0.98 ? LIME : TINTE, TINTE);
-      };
-      const an = [0, 1, 2].map((i) => weich(stufe(q, 0.04 + i * 0.16, 0.36 + i * 0.16))), raus = weich(stufe(q, 0.72, 0.98));
-      quellen.forEach((n, i) => { const y = h * (0.16 + i * 0.34); kabel(kb, y, tx - 2, ty + (i - 1) * th * 0.3, an[i]); });
-      quellen.forEach((n, i) => { const y = h * (0.16 + i * 0.34); feld(c, 1.5, y - kh / 2, kb, kh, '#fcfcf6', TINTE); satz(c, n, 1.5 + kb / 2, y, g, TINTE, kb - 16); });
-      const voll = (an[0] + an[1] + an[2]) / 3;
-      kabel(tx + tb, ty, b - kb * 0.86 - 2, ty, raus);
-      feld(c, tx, ty - th / 2, tb, th, TINTE, TINTE);
-      feld(c, tx, ty + th / 2 - th * voll, tb, th * voll, LIME, TINTE);
-      satz(c, 'Ihr', tx + tb / 2, ty - g * 0.75, g * 1.25, voll > 0.62 ? TINTE : LIME, tb - 14); satz(c, 'Tool', tx + tb / 2, ty + g * 0.75, g * 1.25, voll > 0.5 ? TINTE : LIME, tb - 14);
-      const y0 = ty - h * 0.19; feld(c, b - kb * 0.86, y0, kb * 0.86 - 2, h * 0.38, raus > 0.98 ? LIME : '#fcfcf6', TINTE);
-      satz(c, 'Angebot', b - kb * 0.43 - 1, y0 + h * 0.075, g, TINTE, kb * 0.86 - 18);
-      for (let i = 0; i < 4; i++) { const w = (kb * 0.86 - 26) * [1, 0.86, 0.94, 0.5][i] * klemme(raus * 4 - i); if (w > 0) { c.fillStyle = TINTE; c.fillRect(b - kb * 0.86 + 12, y0 + h * (0.15 + i * 0.052), w, 3); } }
-    });
   };
 
   /* ---------- Ablauf: Wir, Ich, Sie, Ich ---------- */

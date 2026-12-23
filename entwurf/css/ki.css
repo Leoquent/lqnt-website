@@ -231,9 +231,14 @@
 .anweisung .klein { color: var(--tinte-leise); font-size: .9375rem; }
 .anweisung .klein:empty { display: none; }
 #zettel { justify-self: stretch; background: #fcfcf6; color: #14180f; padding: clamp(18px, 2vw, 32px); border-top: 10px solid var(--lime); font: 400 clamp(1rem, .95rem + .2vw, 1.125rem)/1.5 Outfit, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 18px 40px -18px rgb(40 48 30 / .5); }
-.kabel { justify-self: stretch; }
-.kabel canvas { display: block; width: 100%; height: clamp(250px, 27vw, 430px); }
-@media (min-width: 1000px) { .anweisung { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); } .lk-kopf { grid-column: 1 / -1; } }
+.zopf { justify-self: stretch; margin: 10px calc(-1 * var(--rand)) 0; } /* bis an den Bildschirmrand, damit kein Schatten abgeschnitten wird */
+.zopf canvas { display: block; width: 100%; height: clamp(560px, 90svh, 620px); }
+@media (min-width: 600px) { .zopf canvas { height: clamp(620px, 88svh, 700px); } }
+@media (min-width: 1000px) {
+  .anweisung { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); } .lk-kopf { grid-column: 1 / -1; }
+  .zopf { margin-inline: -20px; } .zopf canvas { height: clamp(580px, 88svh, 740px); }
+  .anweisung > .a-leicht { align-self: start; position: sticky; } /* bleibt stehen, während rechts das Angebot herunterkommt (zopf.js) */
+}
 
 /* ---------- So läuft es ab: ein Schritt nach dem anderen ---------- */
 .ki-weg { padding: 0; position: relative; }
