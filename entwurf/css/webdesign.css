@@ -476,15 +476,16 @@
 
 /* ---------- Warum ich das mache ---------- */
 .mission { background: var(--vanta); color: var(--bone); padding-bottom: var(--abschnitt); }
-.js .ms-bahn { height: 190svh; }
-.ms-buehne { position: sticky; top: 0; height: 100svh; min-height: 460px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; padding: clamp(84px, 15svh, 150px) 0 0; }
+.js .ms-bahn { height: 230svh; }
+.ms-buehne { position: sticky; top: 0; height: 100svh; min-height: 330px; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 78vw); align-content: center; padding: clamp(64px, 12svh, 130px) 0 clamp(16px, 5svh, 56px); }
 .ms-buehne h2 { padding: 0 var(--rand); max-width: 11.5em; font-size: clamp(2.6rem, 1.2rem + 5.6vw, 7rem); line-height: .98; letter-spacing: -.05em; text-wrap: balance; }
 .ms-hoehe { position: relative; min-height: 0; font-weight: 700; letter-spacing: -.05em; line-height: .92; white-space: pre; }
-.ms-hoehe span { position: absolute; left: 0; top: 0; transform-origin: 0 0; font-size: 100px; }
+.ms-hoehe span { position: absolute; left: 0; top: 0; font-size: 100px; }
+.ms-hoehe i { position: absolute; left: 0; top: 0; font-style: normal; transform-origin: 0 0; }
 .ms-gross { color: #6d6e65; }
 .ms-klein { color: var(--bone); }
-.ms-hoehe svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.ms-hoehe path { fill: none; stroke: var(--lime); stroke-width: 3; stroke-linejoin: round; }
+.ms-hoehe canvas { position: absolute; left: 0; top: -60px; width: 100%; height: calc(100% + 220px); pointer-events: none; }
+@media (max-height: 500px) { .ms-buehne h2 { max-width: none; font-size: min(5.6vw, 13svh); } .ms-buehne br { display: none; } }
 .ms-text { display: grid; gap: clamp(36px, 5vw, 96px); padding: clamp(48px, 7vw, 120px) var(--rand) 0; }
 .ms-text .gross { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.6rem); font-weight: 500; line-height: 1.2; letter-spacing: -.025em; }
 .ms-dafuer { display: grid; gap: 14px; align-content: start; }

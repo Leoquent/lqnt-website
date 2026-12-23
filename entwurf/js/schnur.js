@@ -184,7 +184,7 @@
     }
 
     // koerner: je sieben Werte (Ziel x und y, Beginn, vier Zufallszahlen) · weit: So breit streut die Herkunft
-    schreibe(zeit, koerner, dauer, weit, seil) {
+    schreibe(zeit, koerner, dauer, weit, seil, tempo) {
       const gl = this.gl;
       if (!gl) return;
       if (!this.satz) {
@@ -201,7 +201,7 @@
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, this.vboSatz);
       gl.bufferData(gl.ARRAY_BUFFER, koerner, gl.STATIC_DRAW);
-      this.schrift = { zeit, dauer, weit, zahl: koerner.length / 7, seil: Float32Array.from(seil), weg: 0 };
+      this.schrift = { zeit, dauer, weit, tempo, zahl: koerner.length / 7, seil: Float32Array.from(seil), weg: 0 };
     }
 
     // Solange am Satz noch etwas rieselt, muss weitergezeichnet werden
@@ -216,7 +216,7 @@
       if (!s) return;
       const gl = this.gl;
       const u = this.satz.u;
-      const t = jetzt - s.zeit;
+      const t = (jetzt - s.zeit) * s.tempo;
       gl.useProgram(this.satz.p);
       gl.bindVertexArray(this.vaoSatz);
       gl.uniform2f(u.feld, this.w, this.h);
@@ -1036,7 +1036,7 @@
 
     /* Der Satz in el wird aus Kreidestaub geschrieben, Zeile für Zeile. Dafür wird er einmal unsichtbar gemalt
        und Punkt für Punkt abgelesen. Ohne WebGL tauchen die Wörter einfach nacheinander auf. */
-    schreibe(el) {
+    schreibe(el, tempo = 1) {
       const o = this.ort.getBoundingClientRect();
       const stil = getComputedStyle(el);
       const groesse = parseFloat(stil.fontSize);
@@ -1058,7 +1058,7 @@
       const zeilen = [...new Set(zellen.map((z) => Math.round(z.y)))].sort((a, b) => a - b);
       const wann = (x, y) => zeilen.reduce((n, z, i) => (y >= z - 2 ? i : n), 0) * 0.42 + ((x - links) / weit) * 0.55;
       // Jedes Wort taucht auf, sobald sein Staub liegt
-      this.satz = { seit: this.zeit, worte: [...el.children].map((wort) => { const z = zellen.find((q) => q.wort === wort); return { wort, wann: wann(z.x + wort.offsetWidth / 2, z.y) + 1.05 }; }) };
+      this.satz = { seit: this.zeit, tempo, fertig: 0, worte: [...el.children].map((wort) => { const z = zellen.find((q) => q.wort === wort); return { wort, wann: wann(z.x + wort.offsetWidth / 2, z.y) + 1.05 }; }) };
       this.wecke();
       if (!this.bild.gl) return;
       const fein = 2;
@@ -1081,7 +1081,7 @@
         const y = oben + (Math.floor(p / c.width) + Math.random()) / fein;
         koerner.set([x, y, wann(x, y - groesse * 0.1), Math.random(), Math.random(), Math.random(), Math.random()], i * 7);
       }
-      this.bild.schreibe(this.zeit, koerner, (zeilen.length - 1) * 0.42 + 2.1, Math.max(120, weit * 0.4), this.y);
+      this.bild.schreibe(this.zeit, koerner, (zeilen.length - 1) * 0.42 + 2.1, Math.max(120, weit * 0.4), this.y, tempo);
       this.zupfe(links + weit * 0.5, 420);
       this.bild.stoss(this.zeit, 15, links + weit * 0.5, 0.2, this.y, -1);
       LQ.klang && LQ.klang.schnur(0.3);
@@ -1092,10 +1092,11 @@
       if (!s || s.steht) return;
       s.steht = true;
       for (const { wort, wann } of s.worte) {
-        const a = LQ.stufe(this.zeit - s.seit, wann, wann + 0.6);
+        const a = LQ.stufe((this.zeit - s.seit) * s.tempo, wann, wann + 0.6);
         wort.style.opacity = a.toFixed(2);
         if (a < 1) s.steht = false;
       }
+      if (s.steht) s.fertig = performance.now(); // ab jetzt ist er ganz zu lesen
     }
 
     verwische() {

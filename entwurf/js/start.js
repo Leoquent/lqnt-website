@@ -1,11 +1,13 @@
 /* start.js
    Die Startseite ist ein einziges Fenster: ein Satz auf der Schnur und zwei Karten daran.
    Fährt man über eine Karte, rollt sie sich aus, und oben steht ihre Zeile. Die Schnur bleibt dabei, wie sie ist.
-   Straff wird sie nur, wenn jemand zieht (an der Schnur, an einer Karte, am Knopf), auf eine Karte tippt oder
+   Straff wird sie nur, wenn jemand zieht (an der Schnur, an einer Karte, am Knopf), auf eine Karte klickt oder
    scrollt. Dann wird aus „hängt?“ ein „sitzt!“, und danach wechselt auch dort die Zeile mit der Karte.
    Sobald sie straff ist, setzt sich aus dem Kreidestaub des Rucks der letzte Satz zusammen.
    Hängt sie wieder durch, verweht er. Auf niedrigen Handys steht er zwischen Karten und Vorstellung. Dort macht
    er einer offenen Karte Platz, und wer nur an der Schnur zieht, bekommt erst den Satz.
+   Durch eine Karte geht es erst, wenn der letzte Satz zu lesen war: Der Klick spannt die Schnur, aus „hängt?“ wird
+   „sitzt!“, der Satz schreibt sich, und dann geht die Tür auf. Ein zweiter Klick geht sofort hinein.
 
    Stand der Szene
    frage     Welche Zeile oben steht, solange keine Karte offen ist und die Schnur durchhängt: 0 Website, 1 Ablauf
@@ -18,6 +20,8 @@
   const { stufe } = LQ;
   const $ = (s, w = document) => w.querySelector(s);
   const $$ = (s, w = document) => [...w.querySelectorAll(s)];
+
+  const LESEN = 850;            // So lange steht der fertige Satz mindestens, bevor die Tür aufgeht, in Millisekunden
 
   LQ.einstieg = function (istStart) {
     const ort = $('#einstieg');
@@ -40,6 +44,10 @@
     let bleibt = 0;             // von Hand ausgezogen: So lange bleibt die Karte offen, auch ohne Maus darauf
     let regung = 0;             // wann sich zuletzt eine Maus, ein Finger oder eine Taste gerührt hat
     let uhr = 0, uhrSatz = 0, uhrFrage = 0, uhrMaus = 0, uhrZu = 0;
+    let gewaehlt = null;        // angeklickte Karte, durch die es gleich hineingeht
+    let gelesen = false;        // Der letzte Satz stand schon einmal lange genug da
+    let hinein = false;         // Dieser Klick darf durch
+    let uhrTuer = 0;
     let schnur = null;
     const niedrig = matchMedia('(max-width: 639.98px) and (max-height: 740px)');
 
@@ -77,10 +85,44 @@
       if (sitzt !== geschrieben) {
         geschrieben = sitzt;
         clearTimeout(uhrSatz);
-        if (sitzt) uhrSatz = setTimeout(() => schnur.schreibe(fazit), 300);
-        else schnur.verwische();
+        const eilig = !!gewaehlt; // Wer schon geklickt hat, soll nicht lange warten
+        if (sitzt) uhrSatz = setTimeout(() => schnur.schreibe(fazit, eilig ? 1.6 : 1), eilig ? 160 : 300);
+        else { gelesen = gelesen || lasSatz(); schnur.verwische(); }
       }
       schnur.wecke();
+    }
+
+    const lasSatz = () => !!schnur.satz && schnur.satz.fertig > 0 && performance.now() - schnur.satz.fertig > LESEN;
+
+    /* Klick auf eine Karte. Steht der letzte Satz schon da, geht es sofort hinein (seite.js macht die Tür auf).
+       Sonst kommt erst er: Die Schnur schnappt hoch, der Satz schreibt sich, und danach klickt die Karte noch einmal. */
+    function waehle(k, i, e) {
+      if (hinein || LQ.ruhig.matches || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (gewaehlt) { lassSein(); return; } // zweiter Klick: ohne zu warten
+      if (finger && !auf(i)) { e.preventDefault(); oeffne(i, 0.24); return; } // Finger: Der erste Tipp rollt die Karte aus
+      const versperrt = niedrig.matches && Math.max(...stand) > 0.55; // auf niedrigen Handys ist dann kein Platz für den Satz
+      if (!locker() && (versperrt || (geschrieben ? lasSatz() : gelesen))) return;
+      e.preventDefault();
+      gewaehlt = k;
+      ort.classList.add('waehlt');
+      k.classList.add('hindurch');
+      if (niedrig.matches) offen[0] = offen[1] = false;
+      if (locker()) oeffne(i, 0.28); else richte();
+      const y = window.scrollY, spaetestens = performance.now() + 5500;
+      uhrTuer = setInterval(() => {
+        if (!istStart() || Math.abs(window.scrollY - y) > 60 || (schnur.griff && !schnur.automat)) { lassSein(); return; } // hat es sich anders überlegt
+        if (!lasSatz() && performance.now() < spaetestens) return;
+        lassSein();
+        hinein = true;
+        k.click();
+        hinein = false;
+      }, 50);
+    }
+    function lassSein() {
+      clearInterval(uhrTuer);
+      if (gewaehlt) gewaehlt.classList.remove('hindurch');
+      ort.classList.remove('waehlt');
+      gewaehlt = null;
     }
 
     /* Eine Karte ausrollen. Mit ruck zieht sie die durchhängende Schnur dabei straff. */
@@ -105,7 +147,7 @@
     function schliesse(ms = 260, danach) {
       clearTimeout(uhrZu);
       uhrZu = setTimeout(() => {
-        if (schnur.griff || schnur.karte || performance.now() < bleibt) { schliesse(400, danach); return; }
+        if (gewaehlt || schnur.griff || schnur.karte || performance.now() < bleibt) { schliesse(400, danach); return; }
         naechste = null;
         offen[0] = offen[1] = false;
         richte();
@@ -173,7 +215,7 @@
         if (gewendet) {
           // Der Ruck reißt die Karten hoch, und die passende rollt sich dabei ab
           const i = naechste !== null ? naechste : frage;
-          if (naechste !== null || !(niedrig.matches || vomScrollen || auf(0) || auf(1))) offen[i] = true;
+          if (gewaehlt ? !niedrig.matches : naechste !== null || !(niedrig.matches || vomScrollen || auf(0) || auf(1))) offen[i] = true;
           antwort = i;
           naechste = null;
           schnur.schilder[i].kv -= 1.6;
@@ -183,7 +225,7 @@
         // Wer an der Schnur gezogen hat und nicht auf der Karte steht, sieht sie kurz und dann rollt sie sich ein
         const nurGezeigt = vorgefuehrt;
         vorgefuehrt = false;
-        if (vomScrollen || finger || karten.some((k) => k.matches(':hover, :focus-visible'))) return;
+        if (gewaehlt || vomScrollen || finger || karten.some((k) => k.matches(':hover, :focus-visible'))) return;
         warte(5200, () => schliesse(0, () => { if (nurGezeigt && !vomScrollen) setTimeout(() => { if (!auf(0) && !auf(1) && !schnur.griff) { schnur.lockere(); richte(); } }, 900); }));
       },
       // Jemand hat eine Karte losgelassen. War der Zug zu schwach für die Schnur, spannt sie sich von selbst.
@@ -203,6 +245,7 @@
 
     wink.addEventListener('click', () => {
       if (LQ.ruhig.matches || schnur.griff) return;
+      lassSein();
       if (locker()) schnur.zieheSelbst(); else zurueck();
     });
 
@@ -212,18 +255,17 @@
         if (e.pointerType !== 'mouse') return;
         clearTimeout(uhrMaus);
         clearTimeout(uhrZu);
-        uhrMaus = setTimeout(() => { if (!schnur.griff) oeffne(i); }, 90);
+        uhrMaus = setTimeout(() => { if (!schnur.griff && !gewaehlt) oeffne(i); }, 90);
       });
       k.addEventListener('pointerleave', (e) => {
         if (e.pointerType !== 'mouse') return;
         clearTimeout(uhrMaus);
         schliesse();
       });
-      k.addEventListener('focus', () => { if (k.matches(':focus-visible')) oeffne(i); });
+      k.addEventListener('focus', () => { if (k.matches(':focus-visible') && !gewaehlt) oeffne(i); });
       k.addEventListener('blur', () => { if (offen[i] && !finger) schliesse(); });
-      // Finger: Der erste Tipp rollt die Karte aus, der zweite geht hinein.
       k.addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; });
-      k.addEventListener('click', (e) => { if (finger && !auf(i) && !LQ.ruhig.matches) { e.preventDefault(); oeffne(i, 0.24); } });
+      k.addEventListener('click', (e) => waehle(k, i, e));
     });
     // Ein Tipp daneben rollt die Karte wieder ein
     ort.addEventListener('click', (e) => { if (finger && (offen[0] || offen[1]) && !e.target.closest('.schild, .wink')) schliesse(0); });

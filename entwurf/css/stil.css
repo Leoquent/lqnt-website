@@ -279,6 +279,10 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 .fazit { grid-area: 2 / 1; font-weight: 600; letter-spacing: -.025em; line-height: 1.1; color: var(--lime); font-size: min(4.62vw, 1.6rem); white-space: nowrap; }
 .wo { display: inline-block; opacity: 0; transition: opacity .15s; }
 .fazit.da .wo { opacity: 1; }
+/* Karte angeklickt: Der Satz bekommt die Bühne, alles andere tritt zurück, bis die Tür aufgeht */
+.schilder .schild, .wink { transition: opacity .45s; }
+.waehlt .wink, .waehlt .schild:not(.hindurch), .waehlt:not(.offen) .wer { opacity: .2; }
+@media (min-width: 1000px) { .waehlt .wer { opacity: .2; } }
 @media (max-width: 639.98px) { .fazit { margin-top: 14px; } }
 @media (max-width: 639.98px) and (max-height: 740px) { .fazit { grid-area: 1 / 1; align-self: end; margin: 0 0 calc(var(--wer, 170px) + clamp(12px, 2.6svh, 20px)); } }
 @media (max-width: 999.98px) { .zug { transition: opacity .3s; } .auf .zug { opacity: 0; } .offen .wer { opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity .2s, transform .3s, visibility 0s .2s; } }

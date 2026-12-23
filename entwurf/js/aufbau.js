@@ -209,47 +209,6 @@
     });
   };
 
-  /* ---------- Warum ich das mache: Zwei Namen kommen auf dieselbe Höhe, die Schnur darüber wird gerade ---------- */
-  LQ.teile.Mission = function () {
-    const bahn = $('#ms-bahn'), feld = $('.ms-hoehe', bahn), schnur = $('path', feld);
-    const a = $('.ms-gross', feld), b = $('.ms-klein', feld);
-    const ZEILE = 0.92, KAPPE = 0.7; // Zeilenabstand und Großbuchstabe im Verhältnis zur Schriftgröße
-    let W = 0, H = 0, la = 0, lb = 0, rand = 0, schmal = false;
-    const miss = () => {
-      W = feld.clientWidth; H = feld.clientHeight;
-      if (!W) return;
-      schmal = W < 700 || innerHeight > innerWidth * 1.1; // Hochkant stehen beide Namen zweizeilig, sonst wären sie am Ende winzig
-      rand = parseFloat(getComputedStyle($('h2', bahn)).paddingLeft);
-      a.textContent = schmal ? 'Die\nGroßen' : 'Die Großen';
-      b.textContent = schmal ? 'Ihr\nBetrieb' : LQ.betrieb || b.dataset.name;
-      if (b.offsetWidth > 900) b.textContent = b.dataset.name; // Sehr lange Namen würden beide zu klein machen
-      la = a.offsetWidth / 100; lb = b.offsetWidth / 100;
-    };
-    const setze = (p) => {
-      if (W !== feld.clientWidth || H !== feld.clientHeight || !la) miss();
-      if (!W || !la) return;
-      const q = stufe(p, 0.12, 0.8), nutz = W - 2 * rand, luft = nutz * 0.055;
-      const mehr = schmal ? ZEILE : 0, fuss = 0.82 + mehr, kappe = KAPPE + mehr; // von oben bis zur letzten Grundlinie, von dort bis zur Schnur
-      const gleich = Math.min((nutz - luft) / (la + lb), (H * 0.62) / kappe);
-      const klein = gleich * 0.2;
-      const gross = Math.min((nutz - luft - klein * lb) / la, (H * 0.8) / kappe);
-      const ga = misch(gross, gleich, q), gb = misch(klein, gleich, q);
-      const grund = schmal ? Math.min(H * 0.9, H * 0.16 + gross * kappe) : misch(H * 0.86, H * 0.74, q);
-      const xb = Math.min(W - rand - gb * lb, rand + ga * la + luft);
-      a.style.transform = `translate(${rand}px, ${grund - ga * fuss}px) scale(${ga / 100})`;
-      b.style.transform = `translate(${xb}px, ${grund - gb * fuss}px) scale(${gb / 100})`;
-      const ya = grund - ga * kappe - misch(10, 14, q), yb = grund - gb * kappe - misch(6, 14, q);
-      const xa = rand + ga * la;
-      schnur.setAttribute('d', `M-10 ${ya}L${xa} ${ya}L${xb} ${yb}L${W + 10} ${yb}`);
-    };
-    const akt = LQ.akt(bahn, setze);
-    const neu = () => { W = 0; setze(LQ.ruhig.matches ? 1 : akt.p); };
-    document.addEventListener('betrieb', () => requestAnimationFrame(neu));
-    document.addEventListener('welt', () => requestAnimationFrame(neu));
-    document.fonts && document.fonts.ready.then(neu);
-    addEventListener('resize', neu);
-  };
-
   /* ---------- Pakete: Die Kachel neigt sich zur Maus, und ein Licht folgt ihr ---------- */
   LQ.teile.Kacheln = function () {
     for (const k of $$('.paket')) {
