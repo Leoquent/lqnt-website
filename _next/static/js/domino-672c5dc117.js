@@ -4,7 +4,11 @@
 
    Die Bühne bleibt stehen, solange man scrollt. Jedes Stück Weg lässt die Kette bis zum nächsten grünen Stein fallen,
    dann ist Ruhe, und darüber steht groß, was gerade passiert ist. Wer schnell wischt, sieht trotzdem jeden Schritt:
-   Das Scrollen sagt nur, wie weit es geht, nicht wie schnell. Hochscrollen stellt alles wieder auf, auch nach dem Ja. */
+   Das Scrollen sagt nur, wie weit es geht, nicht wie schnell. Hochscrollen stellt alles wieder auf.
+   Mit dem Ja ist entschieden: Dann bleibt alles liegen, und die Bühne scrollt wie jeder andere Abschnitt.
+
+   Wer „Anstoßen“ drückt, sieht die ganze Kette von selbst bis zum Ja. Die Seite rollt dabei unsichtbar mit, darum kann man
+   jederzeit selbst weiterscrollen: Weg und Kette sind immer am selben Punkt.                                         */
 (function () {
   'use strict';
   const LQ = window.LQ;
@@ -31,6 +35,8 @@
     let ja = false, gesagt = false, vorbei = false; // Ist er gefallen? Hat jemand schon einmal Ja gesagt? Ist man schon weitergescrollt?
     let fertigeS = -1, pause = 0, geruht = 9; // erledigte Schritte, Lesepause, Zeit seit dem Halt
     let W = 0, H = 0, sichtbar = false, laeuft = false, t0 = 0, blick = 0, dreh = 0, still = 0;
+    let gefaltet = false, uhr = 0, finger = false; // Ist der Weg der Bühne nach dem Ja wieder weg?
+    let selbst = false, zurueck = false, weit = 0, gesetzt = 0; // Läuft sie von selbst? Erst noch zurück an den Anfang? Wo steht die Seite dabei?
     let tempo = 1, wackelt = 9; // Wer weiterscrollen will, bekommt die Kette schneller zu Ende und den letzten Stein ins Wackeln (halt.js)
 
     /* ---------- Steine werden zum Ende hin größer ---------- */
@@ -92,7 +98,7 @@
     // Hier ruht die Kette: Ein grüner Stein ist gefallen und lehnt am nächsten, der noch steht
     const HALTE = [0, ...STATIONEN.slice(0, 4).map((i) => steine[i].t + steine[i].dauer), DAUER + 0.02];
     const AB = [0.05, 0.25, 0.45, 0.65, 0.85]; // ab diesem Anteil des Wegs fällt der nächste Abschnitt
-    const TEMPO = 0.6, ZURUECK = 0.95, LESEZEIT = 0.55, FALL = 0.62;
+    const TEMPO = 0.6, ZURUECK = 0.95, LESEZEIT = 0.55, RUHE = 1.05, FALL = 0.62; // RUHE: Lesezeit, wenn sie von selbst läuft
 
     function winkel() {
       const letzter = steine[ZAHL - 1], k0 = klemme(fall / FALL), auf = Math.max(0, fall - FALL);
@@ -125,12 +131,15 @@
     }
     function melde() {
       const p = ja ? (fall >= FALL ? 'fertig' : 'ja') : q >= HALTE[5] && soll === 5 ? 'wartet' : q <= 0 && !soll ? 'steht' : 'laeuft';
+      const w = selbst && p === 'laeuft' ? 'Läuft …' : { steht: 'Anstoßen', laeuft: 'Anstoßen', wartet: 'Ja, abschicken', ja: 'Ja, abschicken', fertig: 'Noch mal ansehen' }[p];
+      if (aufKnopf.textContent !== w) aufKnopf.textContent = w;
       if (p === phase) return;
       phase = p;
       if (p !== 'laeuft') tempo = 1;
-      aufKnopf.textContent = { steht: 'Anstoßen', laeuft: 'Weiter', wartet: 'Ja, abschicken', ja: 'Ja, abschicken', fertig: 'Noch mal' }[p];
       knopf.classList.toggle('leise', p === 'laeuft' || p === 'fertig');
+      knopf.classList.toggle('kaum', p === 'fertig');
       document.dispatchEvent(new CustomEvent('kette', { detail: p }));
+      if (p === 'fertig') falteBald();
     }
 
     /* ---------- Der Weg: Scrollen sagt, wie weit die Kette fallen darf ---------- */
@@ -138,21 +147,78 @@
     const weg = () => Math.max(1, bahn.offsetHeight - buehne.offsetHeight);
     const wo = () => (fest ? 1 : -bahn.getBoundingClientRect().top / weg());
     function lies(h) {
+      if (gefaltet) return;
       const u = wo();
       dreh = klemme(u);
+      if (selbst || ja) return;
       let n = soll;
       while (n < 5 && u >= AB[n]) n++;
       while (n > 0 && u < AB[n - 1] - 0.025) n--;
       vorbei = gesagt && bahn.getBoundingClientRect().bottom < h - buehne.offsetHeight * 0.24;
-      if (n !== soll) { soll = n; if (soll < 5) ja = false; pause = 0; }
+      if (n !== soll) { soll = n; pause = 0; }
       starte();
     }
-    const rolle = (u) => window.scrollTo({ top: window.scrollY + bahn.getBoundingClientRect().top + u * weg() + 2, behavior: LQ.ruhig.matches ? 'instant' : 'smooth' });
+
+    /* ---------- Von selbst: Die Seite rollt mit, damit Weg und Kette zusammenpassen ---------- */
+    const oben = () => window.scrollY + bahn.getBoundingClientRect().top;
+    function vonSelbst(vomAnfang) {
+      selbst = true;
+      zurueck = vomAnfang;
+      soll = vomAnfang ? 0 : 5;
+      ja = vorbei = false;
+      pause = 0;
+      weit = wo();
+      gesetzt = window.scrollY;
+      starte();
+      melde();
+    }
+    /* Nach dem Ja passiert beim Scrollen nichts mehr, also braucht die Bühne auch keinen Weg mehr. Er verschwindet, sobald die Seite ruht, im Bild bewegt sich dabei nichts. */
+    const falte = () => {
+      if (gefaltet || fest || finger || phase !== 'fertig') return;
+      const y = window.scrollY, d = klemme(wo()) * weg();
+      gefaltet = true;
+      bahn.classList.add('gefaltet');
+      window.scrollTo({ top: y - d, behavior: 'instant' });
+      document.dispatchEvent(new CustomEvent('versetzt', { detail: -d }));
+      LQ.neuMessen();
+    };
+    const falteBald = () => { clearTimeout(uhr); if (!gefaltet && phase === 'fertig') uhr = setTimeout(falte, 260); };
+    addEventListener('scroll', falteBald, { passive: true });
+    addEventListener('touchstart', () => { finger = true; }, { passive: true });
+    for (const was of ['touchend', 'touchcancel']) addEventListener(was, (e) => { finger = e.touches.length > 0; falteBald(); }, { passive: true });
+    function nochMal() {
+      const d = Math.max(0, -bahn.getBoundingClientRect().top);
+      if (gefaltet) {
+        gefaltet = false;
+        bahn.classList.remove('gefaltet');
+        if (d > 1) buehne.animate([{ transform: `translateY(${-Math.min(d, buehne.offsetHeight)}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 0, .2, 1)' });
+      }
+      vonSelbst(true);
+    }
+    const vonHand = () => { if (!selbst) return; selbst = zurueck = false; lies(window.innerHeight); melde(); };
+    function rolleMit(dt) {
+      if (Math.abs(window.scrollY - gesetzt) > 40) { vonHand(); return; } // jemand anderes hat gescrollt
+      let ziel = 0;
+      if (zurueck) {
+        if (q <= 0 && !fall && weit < 0.02) { zurueck = false; soll = 5; pause = 0.5; }
+      } else {
+        const n = HALTE.filter((z) => z <= q + 1e-6).length - 1, bald = AB[n + 1] || 1;
+        const ende = document.documentElement.classList.contains('halt') ? (document.documentElement.scrollHeight - window.innerHeight - oben()) / weg() : 1;
+        ziel = n === 5 ? ende : pause > 0 ? AB[n] - 0.02 : misch(AB[n] + 0.012, bald - 0.03, (q - HALTE[n]) / (HALTE[n + 1] - HALTE[n]));
+        ziel = Math.max(ziel, weit); // nie rückwärts
+        if (n === 5 && ziel - weit < 0.002) { selbst = false; return; }
+      }
+      weit += (ziel - weit) * (1 - Math.exp(-dt * (zurueck ? 3 : 7)));
+      gesetzt = Math.round(oben() + weit * weg());
+      window.scrollTo({ top: gesetzt, behavior: 'instant' });
+    }
+    for (const was of ['wheel', 'touchmove']) addEventListener(was, vonHand, { passive: true });
+    addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', 'Tab'].includes(e.key) || (e.key === ' ' && e.target !== knopf)) vonHand(); });
+
     knopf.addEventListener('click', () => {
-      if (phase === 'wartet') { ja = gesagt = true; starte(); melde(); }
-      else if (phase === 'fertig') { if (fest) { ja = false; fall = 0; melde(); schreibe(); starte(); } else rolle(0); }
-      else if (soll < 5) rolle(AB[soll] + 0.03);
-      else tempo = 2;
+      if (phase === 'wartet') { selbst = false; ja = gesagt = true; starte(); melde(); }
+      else if (phase === 'fertig') { if (fest) { ja = false; fall = 0; melde(); schreibe(); starte(); } else nochMal(); }
+      else if (!selbst && !fest) vonSelbst(false);
     });
 
     // Rollt die Seite am iPhone noch aus, verschluckt es den Klick. Der Finger auf dem Knopf zählt trotzdem.
@@ -217,6 +283,7 @@
       wackelt += dt;
       geruht += dt;
       const vorher = q;
+      if (selbst) rolleMit(dt);
       // Der letzte Stein
       if (vorbei && phase === 'wartet') ja = true;
       if (ja) {
@@ -235,9 +302,9 @@
         else {
           const halt = HALTE.find((z) => z > q + 1e-6);
           q = Math.min(halt, q + dt * TEMPO * tempo);
-          if (q === halt) { geruht = 0; pause = LESEZEIT; }
+          if (q === halt) { geruht = 0; pause = selbst ? RUHE : LESEZEIT; }
         }
-      } else if (q > HALTE[soll] && fall < 0.25) { q = Math.max(HALTE[soll], q - dt * ZURUECK); pause = 0; }
+      } else if (q > HALTE[soll] && fall < 0.25) { q = Math.max(HALTE[soll], q - dt * ZURUECK * (zurueck ? 1.8 : 1)); if (!selbst) pause = 0; }
       for (const [i, st] of steine.entries()) {
         const z = st.t + st.dauer * 0.55;
         if (i === ZAHL - 1 || vorher > z || q <= z) continue;
@@ -249,7 +316,7 @@
       winkel();
       if (b) zeichne(tt, dt);
       // In Ruhe wird nicht weiter gezeichnet
-      const ruhe = q === HALTE[soll] && (ja ? fall > 1.8 : !fall) && geruht > 1 && wackelt > 1.2;
+      const ruhe = !selbst && q === HALTE[soll] && (ja ? fall > 1.8 : !fall) && geruht > 1 && wackelt > 1.2;
       still = ruhe && (!b || (!b.stoesse.length && Math.abs(blick - q) < 0.002)) ? still + 1 : 0;
       if (still > 3) { laeuft = false; return; }
       requestAnimationFrame(lauf);
