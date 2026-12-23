@@ -18,6 +18,10 @@
   };
   const SPRECHZEITEN = { 1: [11, 20], 2: [11, 20], 3: [11, 20], 4: [11, 20], 5: [11, 15] }; // je Wochentag (1 = Montag), von und bis
   const FEIERTAGE = ['1.1.', '1.5.', '3.10.', '1.11.', '24.12.', '25.12.', '26.12.', '31.12.'];
+  // Tage ab Ostersonntag: Karfreitag, Ostermontag, Himmelfahrt, Pfingstmontag, Fronleichnam (NRW). Die Osterformel gilt bis 2048.
+  const UM_OSTERN = [-2, 1, 39, 50, 60];
+  const ostern = (j) => { const d = (19 * (j % 19) + 24) % 30; return new Date(j, 2, 22 + d + (2 * (j % 4) + 4 * (j % 7) + 6 * d + 5) % 7); };
+  const feiertag = (t) => FEIERTAGE.includes(`${t.getDate()}.${t.getMonth() + 1}.`) || UM_OSTERN.includes(Math.round((t - ostern(t.getFullYear())) / 864e5));
   const WOCHEN = 4; // So weit im Voraus kann man buchen
   const zwei = (n) => String(n).padStart(2, '0');
   const iso = (tag) => `${tag.getFullYear()}-${zwei(tag.getMonth() + 1)}-${zwei(tag.getDate())}`;
@@ -26,7 +30,7 @@
   const frei = (tag) => {
     if (laedt) return [];
     if (kalender) return kalender[iso(tag)] || [];
-    const [von, bis] = (!FEIERTAGE.includes(`${tag.getDate()}.${tag.getMonth() + 1}.`) && SPRECHZEITEN[tag.getDay()]) || [0, 0];
+    const [von, bis] = (!feiertag(tag) && SPRECHZEITEN[tag.getDay()]) || [0, 0];
     return Array.from({ length: (bis - von) * 2 }, (_, i) => `${von + Math.floor(i / 2)}:${i % 2 ? '30' : '00'}`);
   };
   const plus = (tag, n) => new Date(tag.getFullYear(), tag.getMonth(), tag.getDate() + n);
@@ -84,11 +88,15 @@
     const kurz = (t, was) => t.toLocaleDateString('de-DE', was).replace('.', '');
     const neu = (art, text) => { const e = document.createElement(art); e.textContent = text; return e; };
     const termin = () => (tag && zeit ? `${lang(tag)}, um ${zeit} Uhr` : '');
+    const wie = $('#wie');
+    const meet = () => $('#wie-meet').checked;
     const melde = () => {
-      const mail = $('#kontakt-mail').value.trim();
-      satz.textContent = !termin() ? '' : kalender ? `Ich rufe Sie am ${termin()} an. ${mail ? 'Die Einladung kommt per E-Mail.' : 'Mit E-Mail-Adresse bekommen Sie dazu eine Einladung.'}`
-        : `Ihr Wunschtermin: ${termin()}. Ich melde mich kurz und bestätige ihn.`;
+      const wann = termin();
+      wie.hidden = !wann;
+      satz.textContent = !wann ? '' : !kalender ? `Ihr Wunschtermin: ${wann}. Ich melde mich kurz und bestätige ihn.`
+        : meet() ? `Wir sprechen am ${wann} über Google Meet. Der Link kommt per E-Mail, eine Kamera brauchen Sie nicht.` : `Ich rufe Sie am ${wann} an. Die Einladung kommt per E-Mail.`;
     };
+    wie.addEventListener('change', () => { melde(); LQ.neuMessen(); });
 
     const zeigeZeiten = () => {
       const da = tag && +montag(tag) === +plus(start, woche * 7);
@@ -183,7 +191,8 @@
       if (!wert('tel') && !wert('mail')) return fehlt($('#kontakt-tel'), 'Bitte noch Telefon oder E-Mail eintragen, damit ich Sie erreiche.');
       if (wert('mail') && !/^\S+@\S+\.\S+$/.test(wert('mail'))) return fehlt($('#kontakt-mail'), 'Bei der E-Mail-Adresse fehlt noch etwas. Schauen Sie kurz drüber?');
       if (tag && !zeit) return fehlt($('button', zeiten), 'Den Tag habe ich. Welche Uhrzeit passt Ihnen?');
-      if (zeit && !wert('tel')) return fehlt($('#kontakt-tel'), 'Für den Anruf brauche ich noch Ihre Telefonnummer.');
+      if (zeit && !wert('mail')) return fehlt($('#kontakt-mail'), `Wohin darf ich die Einladung${meet() ? ' mit dem Link' : ''} schicken? Bitte noch Ihre E-Mail-Adresse eintragen.`);
+      if (zeit && !meet() && !wert('tel')) return fehlt($('#kontakt-tel'), 'Für den Anruf brauche ich noch Ihre Telefonnummer.');
       if (unterwegs) return;
       antwort.classList.remove('fehlt');
       const name = wert('name');
@@ -197,11 +206,11 @@
     async function schicke({ name, tel, mail, satz: nachricht, firma: betrieb, web: seite }) {
       setzeKnopf('Einen Moment');
       sage();
-      const wann = termin();
+      const wann = termin(), video = meet();
       let steht = !!wann && gebucht === wann; // fest eingetragen, kein Wunsch mehr
       if (wann && kalender && !steht) {
         try {
-          const r = await hole(LQ.termine, { tag: iso(tag), zeit, name, tel, mail });
+          const r = await hole(LQ.termine, { tag: iso(tag), zeit, art: video ? 'meet' : 'telefon', name, tel, mail });
           if (r.status === 409) {
             await ladeKalender();
             setzeKnopf(sonst);
@@ -218,6 +227,7 @@
         Betrieb: betrieb, // „firma“ wäre beim Dienst die Falle für Werbe-Roboter
         Angekreuzt: $$('input:checked', wahl).map((e) => e.value).join(', '),
         [steht ? 'Termin, steht im Kalender' : 'Wunschtermin, bitte bestätigen']: wann,
+        ...(wann ? { 'Gespräch': video ? 'Google Meet' : 'Telefon' } : {}),
         ...(wann && !steht ? { 'Mit einem Klick in den Kalender': einladung(name || betrieb, tel, mail) } : {}),
       };
       try {
@@ -227,7 +237,7 @@
         knopf.disabled = true;
         form.classList.add('raus');
         aufschrift.textContent = 'Ist angekommen';
-        sage(`Danke${name ? ', ' + name : ''}. ${steht ? `Ich rufe Sie am ${wann} an.` : wann ? 'Ihre Anfrage ist bei mir. Ich melde mich und bestätige den Termin.' : 'Ihre Anfrage ist bei mir. Ich melde mich.'}`);
+        sage(`Danke${name ? ', ' + name : ''}. ${steht ? (video ? `Wir sprechen am ${wann}. Die Einladung mit dem Link ist unterwegs.` : `Ich rufe Sie am ${wann} an. Die Einladung ist unterwegs.`) : wann ? 'Ihre Anfrage ist bei mir. Ich melde mich und bestätige den Termin.' : 'Ihre Anfrage ist bei mir. Ich melde mich.'}`);
       } catch (e) {
         setzeKnopf(sonst);
         antwort.classList.add('fehlt');
@@ -240,7 +250,7 @@
     // Solange der Kalender nicht verbunden ist: ein fertig ausgefüllter Termin, den Leonid nur noch speichert. Google verschickt dann die Einladung.
     function einladung(wer, tel, mail) {
       const [h, m] = zeit.split(':').map(Number), am = iso(tag).replaceAll('-', '');
-      const q = new URLSearchParams({ action: 'TEMPLATE', text: 'Erstgespräch' + (wer ? ' mit ' + wer : ''), dates: `${am}T${zwei(h)}${zwei(m)}00/${am}T${zwei(m ? h + 1 : h)}${m ? '00' : '30'}00`, ctz: 'Europe/Berlin', details: 'Ich rufe an unter ' + tel });
+      const q = new URLSearchParams({ action: 'TEMPLATE', text: 'Erstgespräch' + (wer ? ' mit ' + wer : ''), dates: `${am}T${zwei(h)}${zwei(m)}00/${am}T${zwei(m ? h + 1 : h)}${m ? '00' : '30'}00`, ctz: 'Europe/Berlin', details: meet() ? 'Wir sprechen über Google Meet.' : 'Ich rufe Sie an unter ' + tel });
       if (mail) q.set('add', mail);
       return 'https://calendar.google.com/calendar/render?' + q;
     }

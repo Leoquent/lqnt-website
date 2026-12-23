@@ -56,11 +56,11 @@
 .vorschau a:hover b, .vorschau a:focus-visible b { transform: scale(1.14); }
 .v-maler { background: #c8402a; color: #ece5d8; font-family: Pinsel; }
 .v-maler b { font-size: clamp(1.6rem, 6.6vw, 2.5rem); font-weight: 700; letter-spacing: -.04em; line-height: .94; }
-.v-elektro { background: #ffc21a; color: #0a0b0d; font-family: Schild; }
+.v-elektro { --o: 84% 34%; background: radial-gradient(circle at var(--o), #fffdf4 12px, #ffe9ae 14px, #ffd36a00 58px), linear-gradient(#3b2508, #3b2508) 84% 0 / 1.5px 34% no-repeat, radial-gradient(circle at var(--o), #f8c14a, #d08d2c 52%, #9c6322); color: #0f0a02; font-family: Schild; }
 .v-elektro b { font-size: clamp(1.7rem, min(8.8vw, 4.6svh), 3.4rem); font-weight: 900; text-transform: uppercase; line-height: .84; }
 .v-elektro i { font-size: 1.125rem; font-weight: 800; }
-.v-heizung { background: radial-gradient(130% 120% at 50% 120%, #ffd166, #ff8a2a 48%, #e2491c); color: #3a0d04; font-family: Rohr; }
-.v-heizung b { font-family: Dehnung; font-weight: 1000; font-stretch: 151%; font-size: clamp(2rem, 9.6vw, 3.9rem); letter-spacing: -.03em; margin-left: -.03em; }
+.v-heizung { background: radial-gradient(120% 118% at 50% 118%, #ffb52e, #ee6410 34%, #a32107 68%, #4a0b05); color: #fff1da; font-family: Rohr; }
+.v-heizung b { text-shadow: 0 0 .4em rgb(255 150 50 / .55); font-family: Dehnung; font-weight: 1000; font-stretch: 151%; font-size: clamp(2rem, 9.6vw, 3.9rem); letter-spacing: -.03em; margin-left: -.03em; }
 .v-zimmerei { background: #d9c9ab; color: #2a1a0e; font-family: Rohr; }
 .v-zimmerei b { font-family: Klotz; font-size: clamp(2.3rem, 11vw, 4.4rem); letter-spacing: -.02em; line-height: .86; }
 
@@ -87,8 +87,7 @@
 .ideen { overflow-anchor: none; --leiste: 66px; --spiel: calc(100lvh - 100svh); --unten: calc(var(--leiste) + var(--spiel)); --mehr: 0px; position: relative; }
 /* Fährt das Handy seine Browserleiste ein, wird der Bildschirm um --mehr höher. Verschoben wird nur, neu gerechnet nichts. */
 @supports (height: 100dvh) { .ideen { --mehr: calc(100dvh - 100svh); } }
-.idee :is(.i-fuss, .schalter), .zimmerei :is(canvas, .brett) { translate: 0 var(--mehr); transition: translate .3s var(--sanft); }
-.laut, .elektro .lage > :is(h2, p, .leitung) { translate: 0 calc(var(--mehr) / 2); transition: translate .3s var(--sanft); }
+.idee .i-fuss, .zimmerei :is(canvas, .brett) { translate: 0 var(--mehr); transition: translate .3s var(--sanft); }
 .akt { position: relative; height: 340lvh; }
 .akt + .akt { margin-top: -100lvh; }
 .ideen [data-idee=maler] { height: 370lvh; } /* 140 zum Spielen, 30 für das fertige Bild, dann kommt die nächste */
@@ -547,97 +546,71 @@
 .fragen details p a { color: var(--lime); text-underline-offset: .2em; }
 @media (min-width: 1000px) { .fragen { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } .fragen:has(.zwei) { grid-template-columns: minmax(0, 1fr); } .fragen .zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 72px); align-items: start; } .fragen .zwei > div + div { border-top: 1px solid #55564e; } }
 
-/* 2. Elektro: Dasselbe Bild liegt zweimal da, einmal dunkel, einmal hell. Die Lampe schneidet das Helle aus. */
-/* Hauchdünn durchscheinend: Deckt eine Seite die vorige ganz zu, verschiebt mancher Browser sonst deren Bild */
-.elektro { --w: 0rad; --birne: 0; background: rgb(7 8 10 / .996); font-family: Schild, Impact, sans-serif; touch-action: pan-y; }
-.lage { position: absolute; inset: 0; display: flex; flex-direction: column; padding-bottom: var(--unten); }
-.lage.hell { background: #ffc21a; color: #0a0b0d; clip-path: circle(var(--r, 0px) at var(--x, 50%) var(--y, 50%)); }
-.lage.dunkel { color: #16181d; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgb(255 194 26 / .20) 0, rgb(255 194 26 / .20) var(--r, 0px), rgb(255 194 26 / .07) calc(var(--r, 0px) * 1.5), transparent calc(var(--r, 0px) * 2.6)); }
-.elektro .i-kopf { font-size: 1.25rem; font-weight: 700; }
-.elektro .i-kopf b { font-weight: 900; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); }
-.elektro h2 { position: relative; z-index: 2; margin-top: auto; padding: 0 var(--rand); font-size: min(31vw, 23svh); font-weight: 900; line-height: .83; white-space: nowrap; letter-spacing: -.012em; text-transform: uppercase; }
-.dose { width: .72em; height: .72em; margin: 0 .035em; vertical-align: -.005em; fill: none; stroke: currentColor; stroke-width: 11; overflow: visible; }
-.dose .loch { fill: currentColor; stroke: none; }
-.dose circle:nth-child(2) { stroke-width: 6; }
-.elektro .lage > p { position: relative; z-index: 2; padding: clamp(14px, 2.4svh, 26px) var(--rand) clamp(16px, 3svh, 30px); font-size: clamp(1.3rem, 1rem + 1vw, 2rem); font-weight: 700; line-height: 1.12; }
-.lampe { position: absolute; z-index: 1; top: 0; left: 49%; height: calc(100% - var(--unten)); aspect-ratio: 400 / 900; overflow: visible; transform: rotate(var(--w)); transform-origin: 50% 0; }
-.elektro .i-kopf a { background: #ffc21a; } .lage.dunkel .i-kopf a { background: #07080a; }
-/* Leuchtschild mit dem Namen des Besuchers, angeschlossen an der Dose in „STROM“ */
-.elektro .lage { isolation: isolate; }
-.elektro { --links: max(48vw, calc(var(--rand) + min(89vw, 66svh) + 22px)); } /* erst hinter dem M von „STROM“ */
-.elektro .lage > .leucht { position: absolute; z-index: 2; left: var(--links); right: var(--rand); top: 42%; height: min(24%, calc((100vw - var(--links) - var(--rand)) * .44)); margin: 0; padding: 0; display: grid; place-items: center; background: #0a0b0d; }
-.leucht::before { content: ''; position: absolute; inset: clamp(6px, .7vw, 11px); border: clamp(2px, .28vw, 4px) solid #32363e; }
-.leucht b { font-weight: 800; letter-spacing: .012em; line-height: .94; text-align: center; text-transform: uppercase; white-space: nowrap; color: #444952; }
-.lage.dunkel .leucht { background: #0e1014; } .lage.dunkel .leucht::before { border-color: #1a1d23; } .lage.dunkel .leucht b { color: #1f2229; }
-.elektro.brennt .lage .leucht b { color: #fff9e6; text-shadow: 0 0 .05em #ffedb8, 0 0 .2em #ffb52e, 0 0 .62em #ff8a00; }
-.elektro.brennt .lage .leucht::before { border-color: #d9ff3d; box-shadow: 0 0 16px rgb(204 255 0 / .8), inset 0 0 16px rgb(204 255 0 / .55); }
-.brennt .lage.dunkel .leucht { box-shadow: 0 0 110px 20px rgb(255 160 40 / .26); }
-.leitung { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.leitung path { fill: none; stroke-linecap: round; }
-.leitung .mantel { stroke: #0a0b0d; stroke-width: calc(var(--dick, 8px) + 6px); }
-.leitung .ader { stroke: #fffaf0; stroke-width: var(--dick, 8px); }
-.leitung .strom { stroke: #7fb800; stroke-width: var(--dick, 8px); stroke-dasharray: .2 2; stroke-dashoffset: .2; opacity: 0; }
-.lage.dunkel .strom { stroke: #e4ff78; filter: drop-shadow(0 0 7px #ccff00) drop-shadow(0 0 16px #ccff00); }
-.stecker circle { fill: #fffaf0; stroke: #0a0b0d; stroke-width: 6; }
-.stecker .griff { fill: #0a0b0d; stroke: none; }
-.lage.dunkel .leitung .mantel { stroke: #07080a; } .lage.dunkel .leitung .ader { stroke: #1b1e24; }
-.lage.dunkel .stecker circle { fill: #1b1e24; stroke: #07080a; } .lage.dunkel .stecker .griff { fill: #07080a; }
-.lampe .kabel { fill: none; stroke: currentColor; stroke-width: 6; }
-.lampe .schirm, .lampe .fassung { fill: currentColor; }
-.lampe .kegel { fill: #ffde73; opacity: var(--birne); }
-.lampe .birne { fill: #fff8df; opacity: calc(.25 + .75 * var(--birne)); }
-.lage.dunkel .kegel { display: none; }
-.lage.dunkel .birne { fill: #fff3c4; opacity: calc(.05 + .95 * var(--birne)); }
-.schalter {
-  position: absolute; z-index: 4; right: var(--rand); bottom: calc(var(--unten) + clamp(14px, 3svh, 34px)); width: clamp(84px, 9vw, 132px); aspect-ratio: 1; padding: 11%;
-  background: var(--lime); border: 0; cursor: pointer; box-shadow: 0 0 0 1px rgb(5 5 5 / .35); background-origin: border-box;
-}
-.schalter { padding: clamp(10px, 1.1vw, 15px); }
-.schalter span { display: block; height: 100%; background: linear-gradient(#e4ff78 0 49%, #8fb300 51% 100%); box-shadow: 0 0 0 2px rgb(40 55 0 / .5); transition: background .1s; }
-.elektro.an .schalter span { background: linear-gradient(#7e9e00 0 49%, #d8ff3d 51% 100%); }
-.schalter:active span { transform: scale(.97); }
-/* Hochkant und fast quadratisch: Das Leuchtschild ist zugleich der Firmenname oben links, die Lampe hängt daneben */
+/* 2. Elektro: Wand, Schrift, Lampe und Schalter malt die Grafikkarte (js/elektro.js), hier stehen nur die Texte davor.
+   --hoch sagt dem Skript, ob der Name neben oder unter dem Spruch sitzt. --nx und --fuss kommen von dort zurück. */
+.elektro { --hoch: 0; padding-bottom: var(--unten); background: rgb(7 8 10 / .996); color: #f6ecd8; font-family: Schild, Impact, sans-serif; touch-action: pan-y; }
+.elektro .rohbau { height: calc(100% - var(--unten) + var(--spiel)); }
+.elektro .i-kopf { font-size: 1.25rem; font-weight: 700; letter-spacing: .01em; }
+.elektro .i-kopf b { padding-bottom: 0; clip-path: inset(0 0 .1em); font-weight: 900; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); text-transform: uppercase; letter-spacing: 0; }
+.elektro .i-kopf a { border-color: rgb(246 236 216 / .55); transition: background-color .5s, border-color .5s, color .5s; }
+.elektro.an .i-kopf a { background: #0b0a08; border-color: #0b0a08; color: #ffcf6b; }
+.elektro .i-fuss { position: absolute; left: var(--nx, 54%); right: var(--rand); bottom: calc(var(--unten) + var(--fuss, 5vh)); align-items: flex-end; }
+.elektro .i-fuss p { white-space: nowrap; font-size: clamp(1.3rem, .85rem + 1.05vw, 2rem); font-weight: 700; line-height: 1.12; letter-spacing: .01em; text-shadow: 0 1px 10px rgb(20 10 0 / .55); transition: color .3s, text-shadow .3s; }
+.elektro.an .i-fuss p { color: #140d02; text-shadow: none; transition-delay: .85s; } /* erst, wenn die Lampe wirklich brennt */
+.schalter { flex: none; width: clamp(84px, 7.6vw, 124px); aspect-ratio: 1; padding: 0; background: none; border: 0; cursor: pointer; }
+.e-satz { display: none; }
 @media (max-width: 759.98px), (max-aspect-ratio: 6/5) {
-  .lampe { left: 79%; translate: -50% 0; height: 84%; }
-  .elektro .lage > .leucht { left: var(--rand); right: auto; width: 52vw; top: calc(var(--kopf) + 8px); height: clamp(88px, 15.5svh, 190px); } /* bleibt auch unter der Kopfzeile ganz zu sehen */
-  .elektro .i-kopf :is(b, span) { display: none; } .elektro .i-kopf a { margin-left: auto; }
-  .elektro h2 { font-size: min(31vw, 23svh, calc(40svh - 128px)); } /* auf kleinen Handys nur so groß, dass das Leuchtschild frei bleibt */
+  .elektro { --hoch: 1; }
+  .elektro .i-fuss { left: var(--rand); bottom: calc(var(--unten) + clamp(14px, 2.6svh, 34px)); align-items: center; }
+  .elektro.an .i-fuss p { color: inherit; text-shadow: 0 1px 10px rgb(20 10 0 / .55); }
 }
+@media (max-width: 759.98px) { .schalter { width: 72px; } }
+@media (min-width: 760px) and (max-width: 899.98px) { .elektro .i-fuss p { white-space: normal; } }
 /* Handy im Querformat */
 @media (max-height: 480px) and (orientation: landscape) {
-  .elektro .lage > .leucht { top: 30%; height: 26%; }
-  .elektro .lage > p, .elektro .i-kopf span, .zimmerei .i-kopf span, .zimmerei .i-fuss { display: none; } .elektro h2 { margin-bottom: 14px; }
-  .elektro .schalter { width: 68px; bottom: calc(var(--unten) + 12px); }
+  .elektro .i-fuss p, .elektro .i-kopf span, .zimmerei .i-kopf span, .zimmerei .i-fuss { display: none; }
+  .elektro .i-fuss { justify-content: flex-end; bottom: calc(var(--unten) + 12px); } .elektro .schalter { width: 72px; }
 }
-@media (max-width: 759.98px) { .schalter { width: 62px; bottom: calc(var(--unten) + 14px); } }
+/* Ohne Grafikkarte: dieselbe Idee als Fläche */
+.elektro.ohne-gl .rohbau { display: none; }
+.elektro.ohne-gl { background: #0f1115; transition: background-color .25s; } .elektro.ohne-gl.an { background: radial-gradient(circle at 33% 52%, #ffd772, #e79a1f 30%, #7a4708 78%, #4a2904) #7a4708; }
+.ohne-gl .e-satz { position: absolute; left: var(--rand); bottom: calc(var(--unten) + 5vh); display: block; font-size: min(29vw, 21svh); font-weight: 900; line-height: .83; letter-spacing: -.012em; text-transform: uppercase; white-space: nowrap; color: #20242c; }
+.ohne-gl.an .e-satz { color: #0a0b0d; }
+.e-satz i { display: inline-block; width: .76em; height: .76em; margin: 0 .03em; vertical-align: -.02em; border-radius: 50%; background: #2a2f38; } .an .e-satz i { background: #fff6df; box-shadow: 0 0 .3em #ffd98a; }
+.ohne-gl .schalter { background: linear-gradient(#ccff00 0 49%, #7e9e00 51%); box-shadow: 0 0 0 5px #0b0a08; } .ohne-gl.an .schalter { background: linear-gradient(#7e9e00 0 49%, #ccff00 51%); }
+@media (max-width: 759.98px), (max-aspect-ratio: 6/5) { .ohne-gl .e-satz { top: 96px; bottom: auto; } }
 
-/* 3. Heizung */
-.heizung { --ton: #0f3350; display: flex; flex-direction: column; padding-bottom: var(--unten); background: #cfe0ea; color: var(--ton); font-family: Rohr, sans-serif; transition: color .8s; }
-.heizung.warm { --ton: #420b03; }
-.heizung.ohne-gl { transition: color .8s, background-color 1.1s; } .heizung.ohne-gl.warm { background: #ffa23f; }
-.heizung .i-kopf, .heizung .i-fuss > p { font-weight: 600; }
-.heizung .i-kopf { background: rgb(238 246 251 / .985); transition: background-color .8s; }
-.heizung.warm .i-kopf { background: rgb(255 227 176 / .985); }
-.h-name { position: relative; z-index: 2; margin: clamp(18px, 3.6svh, 36px) var(--rand) 0; height: .74em; text-align: center; font-family: Dehnung, sans-serif; line-height: .74; white-space: nowrap; text-transform: uppercase; }
-.h-name b { display: inline-block; font-weight: inherit; }
-.h-name.zwei { height: 1.7em; line-height: .96; } .h-name.zwei b { margin-top: -.11em; }
-.heizung .i-kopf b { font-weight: 700; }
+/* 3. Heizung: Fenster, Eisblumen, Wort und Regler malt die Grafikkarte (js/heizung.js). --r ist der Radius des Reglers. */
+.heizung { --r: min(17vw, 27svh); --w: 0; display: flex; flex-direction: column; padding-bottom: var(--unten); background: #0a2440; color: #eaf6ff; font-family: Rohr, sans-serif; transition: color .8s; }
+.heizung.warm { color: #fff3dd; }
 .heizung .luft { height: calc(100% - var(--unten) + var(--spiel)); }
-.laut { position: relative; z-index: 2; flex: 1; min-height: 0; margin: 0 var(--rand); display: flex; justify-content: center; align-items: center; font-family: Dehnung, sans-serif; line-height: .8; white-space: nowrap; user-select: none; -webkit-user-select: none; }
-.laut span { display: inline-block; transform-origin: 50% 56%; will-change: transform; }
-.laut i { display: inline-block; font-style: normal; transform-origin: 50% 82%; }
+.heizung .i-kopf, .heizung .i-fuss > p { font-weight: 600; }
+.heizung .i-kopf b { font-weight: 700; }
+.heizung .i-kopf a { border-color: rgb(234 246 255 / .6); }
+.h-name { position: relative; z-index: 2; margin: clamp(10px, 2.4svh, 26px) var(--rand) 0; height: .74em; text-align: center; font-family: Dehnung, sans-serif; line-height: .74; white-space: nowrap; text-transform: uppercase; text-shadow: 0 0 .5em rgb(4 20 40 / .5); transition: text-shadow .8s; }
+.h-name b { display: inline-block; font-weight: inherit; }
+.warm .h-name { text-shadow: 0 0 .45em rgb(255 120 40 / .38); }
+.h-name.zwei { height: 1.7em; line-height: .96; } .h-name.zwei b { margin-top: -.11em; }
+.laut { position: relative; z-index: 2; flex: 1; min-height: 0; margin: clamp(8px, 2svh, 22px) var(--rand); pointer-events: none; }
 .probe { position: absolute; left: 0; top: 0; visibility: hidden; font: 100px/1 Dehnung; white-space: nowrap; }
-.heizung .i-fuss { position: relative; padding: 6px var(--rand) clamp(14px, 3svh, 30px); }
-.regler { display: flex; align-items: center; gap: 16px; flex: 0 1 460px; }
-.grad { font-family: Dehnung; font-variation-settings: "wght" 800, "wdth" 100; font-size: clamp(1.9rem, 1.4rem + 1.6vw, 3.2rem); line-height: 1; min-width: 1.9em; text-align: right; font-variant-numeric: tabular-nums; }
-.regler input { --w: 0; flex: 1; width: 100%; min-width: 96px; height: 48px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; touch-action: pan-y; }
-.regler input:active { cursor: grabbing; }
-.regler input::-webkit-slider-runnable-track { height: 6px; background: currentColor; }
-.regler input::-moz-range-track { height: 6px; background: currentColor; }
-.regler input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 46px; margin-top: -20px; background: var(--lime); border: 3px solid var(--ton); border-radius: 0; }
-.regler input::-moz-range-thumb { width: 24px; height: 40px; background: var(--lime); border: 3px solid var(--ton); border-radius: 0; }
-.regler input:focus-visible { outline-color: var(--ton); }
-@media (max-width: 419px) { .heizung .i-fuss p { font-size: .9375rem; } .regler { gap: 10px; } }
+.heizung .i-fuss { position: relative; height: calc(var(--r) * .9); padding: 0 var(--rand) clamp(18px, 3.4svh, 34px); align-items: flex-end; }
+.heizung .i-fuss p { white-space: nowrap; text-shadow: 0 1px 3px rgb(4 16 32 / .7), 0 0 22px rgb(4 16 32 / .9); }
+.regler { position: absolute; left: calc(50% - var(--r)); bottom: 0; width: calc(var(--r) * 2); height: calc(var(--r) * .9); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.regler.dreht { cursor: grabbing; }
+.regler input { position: absolute; left: 22%; bottom: 0; width: 56%; height: 60%; margin: 0; opacity: 0; pointer-events: none; }
+.regler:has(input:focus-visible) { outline: 3px solid var(--lime); outline-offset: 6px; border-radius: 999px 999px 0 0; }
+.grad { position: absolute; left: 0; right: 0; bottom: calc(var(--r) * .05); text-align: center; text-indent: .28em; font-family: Dehnung; font-variation-settings: "wght" calc(320 + 560 * var(--w)), "wdth" calc(70 + 45 * var(--w)); font-size: calc(var(--r) * .29); line-height: 1; font-variant-numeric: tabular-nums; pointer-events: none; }
+@media (max-width: 759.98px), (max-aspect-ratio: 6/5) {
+  .heizung { --r: min(41vw, 25svh); }
+  .heizung .i-fuss { display: block; height: auto; padding: 0 var(--rand) calc(var(--r) * .9 + 14px); text-align: center; }
+}
+/* Handy im Querformat */
+@media (max-height: 480px) and (orientation: landscape) { .heizung { --r: min(24vw, 36svh); } .heizung .i-fuss p { display: none; } .h-name { margin-top: 0; } }
+/* Ohne Grafikkarte: dieselbe Idee als Fläche */
+.heizung.ohne-gl { transition: color .8s, background-color 1.1s; } .heizung.ohne-gl.warm { background: #b9440e; }
+.ohne-gl .laut { display: grid; place-items: center; font-family: Dehnung; font-variation-settings: "wght" 300, "wdth" 25; } .ohne-gl .laut::after { content: 'Brrr.'; } .ohne-gl.warm .laut { font-variation-settings: "wght" 1000, "wdth" 110; } .ohne-gl.warm .laut::after { content: 'Ahhh.'; }
+.ohne-gl .regler { background: #0c1218; border: 3px solid currentColor; border-bottom: 0; border-radius: 999px 999px 0 0; } .ohne-gl .luft { display: none; }
+.ohne-gl .regler::before { content: ''; position: absolute; left: calc(50% - 4px); top: 8px; width: 8px; height: calc(var(--r) - 8px); background: linear-gradient(var(--lime) 0 24%, transparent 24%); transform: rotate(calc((var(--w) * 15 - 8) * 8.25deg)); transform-origin: 50% 100%; }
 
 /* 4. Zimmerei */
 .zimmerei { background: rgb(220 207 180 / .996); color: #2b1a0d; font-family: Rohr, sans-serif; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }

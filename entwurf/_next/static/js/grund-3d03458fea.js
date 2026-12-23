@@ -285,6 +285,75 @@
     return f;
   };
 
+  /* Mehrere Szenen, eine Grafikfläche: Mehr als acht nimmt ein Android-Browser auf einer Seite nicht an.
+     Gerechnet wird neben der Seite, auf der Leinwand einer Szene landet nur ihr fertiges Bild.
+     Wer malt, bindet Programm und Bilder jedes Mal neu, denn die andere Szene war vielleicht dazwischen.       */
+  const FORMATE = { RGBA8: ['RGBA', 'UNSIGNED_BYTE'], RGBA16F: ['RGBA', 'FLOAT'], R8: ['RED', 'UNSIGNED_BYTE'] };
+  let werk = null;
+  LQ.werk = () => {
+    if (werk !== null) return werk;
+    const wahl = { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' };
+    let flaeche = window.OffscreenCanvas ? new OffscreenCanvas(2, 2) : null;
+    let gl = flaeche && flaeche.transferToImageBitmap && window.ImageBitmapRenderingContext ? flaeche.getContext('webgl2', wahl) : null;
+    const direkt = !!gl; // fertige Bilder werden übergeben, nicht kopiert
+    if (!gl) { flaeche = document.createElement('canvas'); gl = flaeche.getContext('webgl2', wahl); }
+    if (!gl) return (werk = false);
+    // Außerhalb der Seite erreicht das Ereignis niemanden, seite.js wartet aber darauf
+    flaeche.addEventListener('webglcontextlost', () => document.dispatchEvent(new Event('webglcontextlost')));
+    gl.bindVertexArray(gl.createVertexArray());
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    werk = { gl };
+    werk.programm = (fs, vs = LQ.VS_FLAECHE) => LQ.programm(gl, vs, fs);
+    // Ein Bild aus Zahlen, aus einer Leinwand oder leer, dann kann man hineinmalen
+    werk.bild = (art, w, h, daten = null, { kachel = false, stufen = false, alt = null } = {}) => {
+      const t = alt || gl.createTexture(), [form, typ] = FORMATE[art];
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      if (daten && daten.getContext) gl.texImage2D(gl.TEXTURE_2D, 0, gl[art], gl[form], gl[typ], daten);
+      else gl.texImage2D(gl.TEXTURE_2D, 0, gl[art], w, h, 0, gl[form], gl[typ], daten);
+      if (stufen) gl.generateMipmap(gl.TEXTURE_2D);
+      const rand = kachel ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, stufen ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, rand], [gl.TEXTURE_WRAP_T, rand]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      return t;
+    };
+    let rauschen = null;
+    werk.rauschen = () => rauschen || (rauschen = werk.bild('RGBA8', 256, 256, rauschbild || (rauschbild = maleRauschen(256)), { kachel: true, stufen: true }));
+    werk.binde = (prog, bilder) => {
+      gl.useProgram(prog.p);
+      Object.entries(bilder).forEach(([name, t], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(prog.u[name], i); });
+      gl.activeTexture(gl.TEXTURE0 + 15); // hier darf jeder etwas ablegen, ohne ein gebundenes Bild zu verlieren
+    };
+    werk.setze = (prog, werte) => { for (const [name, v] of Object.entries(werte)) if (prog.u[name]) { if (typeof v === 'number') gl.uniform1f(prog.u[name], v); else gl[`uniform${v.length}fv`](prog.u[name], v); } };
+    // Malt in ein Bild statt auf die Fläche
+    let rahmen = null;
+    werk.inBild = (t, w, h, tu) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, rahmen || (rahmen = gl.createFramebuffer()));
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      gl.viewport(0, 0, w, h);
+      tu();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    };
+    werk.flaeche = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // Die sichtbare Leinwand einer Szene
+    werk.leinwand = (canvas, hell) => {
+      const ziel = canvas.getContext(direkt ? 'bitmaprenderer' : '2d');
+      const f = { w: 2, h: 2, guete: 0 };
+      f.groesse = () => {
+        f.guete = LQ.guete;
+        f.dichte = Math.min(window.devicePixelRatio || 1, hell) * LQ.guete;
+        f.w = Math.max(2, Math.round(canvas.clientWidth * f.dichte));
+        f.h = Math.max(2, Math.round(canvas.clientHeight * f.dichte));
+        if (canvas.width !== f.w || canvas.height !== f.h) { canvas.width = f.w; canvas.height = f.h; }
+      };
+      f.beginne = () => {
+        if (flaeche.width !== f.w || flaeche.height !== f.h) { flaeche.width = f.w; flaeche.height = f.h; }
+        gl.viewport(0, 0, f.w, f.h);
+      };
+      f.zeige = () => { if (direkt) ziel.transferFromImageBitmap(flaeche.transferToImageBitmap()); else ziel.drawImage(flaeche, 0, 0); };
+      return f;
+    };
+    return werk;
+  };
+
   /* ---------- Aufbau der Unterseiten ----------
      Eine Grafikkarte braucht für die Programme der Szenen manchmal über eine Sekunde, und wer darauf wartet, hält
      die ganze Seite an. Deshalb übersetzt der Browser sie einmal vorab nebenher, während noch die Startseite zu sehen

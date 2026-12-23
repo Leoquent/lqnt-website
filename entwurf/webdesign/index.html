@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-welt="webdesign" data-fassung="bfc4da0ed6">
+<html lang="de" data-welt="webdesign" data-fassung="2fcbf4e110">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#050505">
 <link rel="preload" href="/entwurf/_next/static/fonts/outfit-00b56869b5.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/entwurf/_next/static/css/stil-e5aa85217a.css">
-<link rel="stylesheet" href="/entwurf/_next/static/css/webdesign-abef24f287.css">
+<link rel="stylesheet" href="/entwurf/_next/static/css/stil-fe5ca107cc.css">
+<link rel="stylesheet" href="/entwurf/_next/static/css/webdesign-009af62c83.css">
 <link rel="stylesheet" href="/entwurf/_next/static/css/ki-660a0be230.css">
 <script>window.LQ = {"adressen":{"start":"/entwurf/","webdesign":"/entwurf/webdesign/","ki":"/entwurf/ki/"}};
 (function () { var z = {"ueber-mich":"#leo","leistungen":"#texte"}[location.hash.slice(1)]; if (z) location.replace(z); })();</script>
@@ -103,16 +103,13 @@
 
     <div class="akt" id="idee-elektro" data-idee="elektro">
       <section class="idee elektro" data-grund="idee" aria-label="Idee für einen Elektrobetrieb: Da ist Strom drauf.">
-        <div class="lage dunkel" aria-hidden="true"></div>
-        <div class="lage hell">
-          <svg class="lampe" viewBox="0 0 400 900" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><path class="kegel" d="M108 262h184l330 700H-222z"/><path class="kabel" d="M200-20v170"/><path class="schirm" d="M96 262a104 104 0 0 1 208 0z"/><path class="fassung" d="M182 138h36v26h-36z"/><path class="birne" d="M160 262a40 40 0 0 0 80 0z"/></svg>
-          <p class="leucht" aria-hidden="true"><b>Ihr Betrieb</b></p>
-          <svg class="leitung" aria-hidden="true"><path class="mantel"/><path class="ader"/><path class="strom" pathLength="1"/><g class="stecker"><circle r="32"/><circle class="griff" r="15"/></g></svg>
-          <div class="i-kopf"><b data-name="Ihr Betrieb" aria-hidden="true">Ihr Betrieb</b><span aria-hidden="true">Licht</span><span aria-hidden="true">Leitungen</span><span aria-hidden="true">Zählerschrank</span><a href="#kontakt" data-anliegen="Website">Anfragen</a></div>
-          <h2><span class="nur-vorlesen">Da ist Strom drauf.</span><span aria-hidden="true">Da ist<br>Str<svg class="dose" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="27"/><circle class="loch" cx="38" cy="50" r="5.500"/><circle class="loch" cx="62" cy="50" r="5.500"/><path d="M50 23v7M50 70v7"/></svg>m<br>drauf.</span></h2>
+        <canvas class="rohbau" aria-hidden="true"></canvas>
+        <div class="i-kopf"><b data-name="Ihr Betrieb" aria-hidden="true">Ihr Betrieb</b><span aria-hidden="true">Licht</span><span aria-hidden="true">Leitungen</span><span aria-hidden="true">Zählerschrank</span><a href="#kontakt" data-anliegen="Website">Anfragen</a></div>
+        <h2><span class="nur-vorlesen">Da ist Strom drauf.</span><span class="e-satz" aria-hidden="true">Da ist<br>Str<i></i>m<br>drauf.</span></h2>
+        <div class="i-fuss">
           <p>Neue Leitung, neues Licht, <br>neuer Zählerschrank.</p>
+          <button class="schalter" type="button" aria-pressed="false" aria-label="Licht einschalten"></button>
         </div>
-        <button class="schalter" type="button" aria-pressed="false" aria-label="Licht einschalten"><span></span></button>
       </section>
     </div>
 
@@ -125,7 +122,7 @@
         <p class="laut" aria-hidden="true"></p>
         <div class="i-fuss">
           <p>Heizung, Bad und Sanitär. <br>Auch im Januar.</p>
-          <label class="regler"><span class="nur-vorlesen">Temperatur</span><output class="grad">8°</output><input id="temperatur" type="range" min="8" max="24" step="0.1" value="8"></label>
+          <div class="regler"><label class="nur-vorlesen" for="temperatur">Temperatur</label><output class="grad" for="temperatur">8°</output><input id="temperatur" type="range" min="8" max="24" step="0.1" value="8"></div>
         </div>
       </section>
     </div>
@@ -365,10 +362,14 @@
     </div>
     <label class="zeile">In einem Satz: Was brauchen Sie?<input id="kontakt-satz" type="text" autocomplete="off"></label>
     <fieldset class="mehr" id="mehr"><legend><b id="mehr-frage"></b> <small>Freiwillig, hilft mir beim Vorbereiten.</small></legend><div id="mehr-wahl"></div></fieldset>
-    <fieldset class="termin-wahl" id="termin-wahl"><legend>Wann darf ich Sie anrufen? <small>Freiwillig. Ohne Termin melde ich mich einfach.</small></legend>
+    <fieldset class="termin-wahl" id="termin-wahl"><legend>Wann sprechen wir? <small>Freiwillig. Ohne Termin melde ich mich einfach.</small></legend>
       <div class="wochen" id="wochen" role="group" aria-label="Woche"></div>
       <div class="tage" id="tage" role="group" aria-label="Tag"></div>
       <div class="zeiten" id="zeiten" role="group" aria-label="Uhrzeit"></div>
+      <div class="wie" id="wie" role="radiogroup" aria-label="Wie möchten Sie sprechen?" hidden>
+        <label><input type="radio" name="wie" id="wie-telefon" value="telefon" checked><span>Am Telefon</span></label>
+        <label><input type="radio" name="wie" id="wie-meet" value="meet"><span>Am Computer</span></label>
+      </div>
       <p class="termin-satz" id="termin-satz" role="status"></p>
     </fieldset>
     <button class="knopf" type="submit"><span>Erstgespräch vereinbaren</span></button>
@@ -386,14 +387,16 @@
 
 <div class="tor" id="tor" aria-hidden="true"><i></i><i></i><p class="lader"><b class="lader-blass"></b><span class="lader-voll"><b></b></span><u></u><u class="lader-stand"></u></p></div>
 
-<script src="/entwurf/_next/static/js/grund-40c2fe47a4.js" defer></script>
-<script src="/entwurf/_next/static/js/ton-e2abf371f0.js" defer></script>
+<script src="/entwurf/_next/static/js/grund-3d03458fea.js" defer></script>
+<script src="/entwurf/_next/static/js/ton-64225b992f.js" defer></script>
 <script src="/entwurf/_next/static/js/rollo-080899fa00.js" defer></script>
 <script src="/entwurf/_next/static/js/schnur-1ed2de0c22.js" defer></script>
 <script src="/entwurf/_next/static/js/start-e9080530d0.js" defer></script>
 <script src="/entwurf/_next/static/js/bau3d-ebd1b1f304.js" defer></script>
 <script src="/entwurf/_next/static/js/maler-938d70a361.js" defer></script>
-<script src="/entwurf/_next/static/js/ideen-d0ad0a4e2f.js" defer></script>
+<script src="/entwurf/_next/static/js/elektro-52132faf43.js" defer></script>
+<script src="/entwurf/_next/static/js/heizung-5dd4664597.js" defer></script>
+<script src="/entwurf/_next/static/js/ideen-c827cde71f.js" defer></script>
 <script src="/entwurf/_next/static/js/skizzen-c2c598305e.js" defer></script>
 <script src="/entwurf/_next/static/js/lehrling-8f2662d27f.js" defer></script>
 <script src="/entwurf/_next/static/js/domino-b8324749ae.js" defer></script>
@@ -403,7 +406,7 @@
 <script src="/entwurf/_next/static/js/faden-3817f95445.js" defer></script>
 <script src="/entwurf/_next/static/js/aufbau-b4c8e14b07.js" defer></script>
 <script src="/entwurf/_next/static/js/hoehe-3e46af0601.js" defer></script>
-<script src="/entwurf/_next/static/js/kontakt-3cbd415884.js" defer></script>
+<script src="/entwurf/_next/static/js/kontakt-a580adf246.js" defer></script>
 <script src="/entwurf/_next/static/js/seite-b57657de01.js" defer></script>
 </body>
 </html>

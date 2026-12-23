@@ -77,6 +77,13 @@
       klopf('square', ein ? 180 : 140, 0.2, 0.03, t);
       zisch(ein ? 3600 : 2700, 3, 0.5, 0.018, t + 0.045);
     },
+    // Regler: eine Raste je Grad
+    raste(ton = 1) {
+      if (!bereit(0.03)) return;
+      const t = c.currentTime + 0.002;
+      zisch(4300 * ton, 3.2, 0.34, 0.014, t);
+      klopf('triangle', 620 * ton, 0.09, 0.022, t, 0.8);
+    },
     // Krepp abziehen
     ratsch() {
       if (!bereit(0.05)) return;
