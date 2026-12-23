@@ -40,6 +40,10 @@
       const ast = $('.u-ast', s); // Was am Ast hängt, kommt mit dem Ast
       const haengt = $$('.u-haengt, .u-schieber', s).filter((t) => !ast || !ast.contains(t));
       let astY = 0;
+      // Im letzten Abschnitt endet der Faden am Knopf des Formulars
+      const ziel = s.matches('.u-ziel') ? $('form .knopf', s) : null, haken = ziel && f.appendChild(document.createElement('i'));
+      if (ziel) haken.className = 'haken';
+      let ende = 0, zx = 0, zy = 0;
       let W = 0, H = 0, e = 0, lang = 1, x0 = 0, x1 = 0;
       const miss = () => {
         W = s.clientWidth; H = s.clientHeight;
@@ -47,6 +51,15 @@
         const li = s.dataset.von === 'links', rand = li ? ein.offsetLeft + 1.5 : W - ein.offsetLeft - 1.5, r = Math.min(26, W * 0.04), bauch = s.dataset.art === 'locker' ? klemme(W * 0.05, 14, 58) : 0;
         const anfang = 'anfang' in s.dataset;
         x0 = li ? rand : W - rand; x1 = W - x0;
+        ende = H;
+        if (ziel) {
+          const o = s.getBoundingClientRect(), k = ziel.getBoundingClientRect(), links = $('form', s).getBoundingClientRect().left - o.left - 32;
+          if (!li && links > W * 0.25) { x1 = links; aus.style.left = x1 - 1.5 + 'px'; } else aus.style.left = '';
+          zx = (li ? k.right : k.left) - o.left; zy = k.top - o.top + k.height / 2;
+          ende = zy - 24;
+          aus.style.bottom = H - ende + 'px';
+          haken.style.cssText = `top:${ende - 1}px;height:26.5px;left:${Math.min(x1 - 1.5, zx)}px;width:${Math.abs(x1 - zx) + 1.5}px`;
+        }
         const v = li ? 1 : -1;
         const auf = anfang ? `M${li ? -10 : W + 10} ${r}` : `M${x0} 0Q${x0} ${r} ${x0 + v * r} ${r}`;
         const quer = bauch ? `C${x0 + (x1 - x0) * 0.33} ${r + bauch * 1.33} ${x0 + (x1 - x0) * 0.67} ${r + bauch * 1.33} ${x1 - v * r} ${r}` : `L${x1 - v * r} ${r}`;
@@ -63,14 +76,21 @@
       const zeige = (h) => {
         const q0 = LQ.ruhig.matches ? 1e5 : h * 0.76 - s.getBoundingClientRect().top;
         const weite = Math.min(h * 0.24, (H - e) * 0.4);
-        const a = klemme(q0 / Math.max(1, e)), b = klemme((q0 - e) / weite), c = klemme((q0 - e - weite) / Math.max(1, H - e - weite));
+        const a = klemme(q0 / Math.max(1, e)), b = klemme((q0 - e) / weite), c = klemme((q0 - e - weite) / Math.max(1, ende - e - weite)), d = ziel ? klemme((q0 - ende) / (h * 0.11)) : 0;
         ein.style.transform = `scaleY(${a.toFixed(4)})`;
         pfad.style.strokeDashoffset = (1 - b).toFixed(4);
         svg.style.visibility = b > 0 ? 'visible' : 'hidden';
         aus.style.transform = `scaleY(${c.toFixed(4)})`;
-        const lebt = a > 0 && c < 1;
+        const lebt = a > 0 && (ziel || c < 1);
         punkt.style.opacity = lebt ? 1 : 0;
-        if (lebt) {
+        if (ziel) {
+          haken.style.clipPath = s.dataset.von === 'links' ? `inset(-1px 0 -1px ${(100 - d * 100).toFixed(2)}%)` : `inset(-1px ${(100 - d * 100).toFixed(2)}% -1px 0)`;
+          ziel.classList.toggle('dran', d === 1);
+        }
+        if (lebt && d > 0) {
+          const x = x1 + (zx - x1) * d, u = 1 - klemme(Math.abs(x - x1) / 24);
+          punkt.style.transform = `translate(${x.toFixed(1)}px, ${(ende + 24 * Math.sqrt(1 - u * u)).toFixed(1)}px)`;
+        } else if (lebt) {
           const p = b <= 0 ? { x: x0, y: a * e } : b < 1 ? pfad.getPointAtLength(b * lang) : { x: x1, y: aus.offsetTop + c * aus.offsetHeight };
           punkt.style.transform = `translate(${p.x.toFixed(1)}px, ${(b > 0 && b < 1 ? p.y + e : p.y).toFixed(1)}px)`;
         }
@@ -173,6 +193,49 @@
       });
     });
   }
+  /* ---------- Zum Formular: Aus der Nähe gleitet die Seite hin, aus der Ferne deckt eine grüne Fläche den Weg ab ---------- */
+  function gleiten() {
+    const titel = $('#kontakt-titel');
+    if (!titel) return;
+    titel.tabIndex = -1;
+    const wohin = () => Math.max(0, titel.getBoundingClientRect().top + scrollY - Math.max(96, innerHeight * 0.14));
+    const setze = (y) => scrollTo({ top: y, behavior: 'instant' });
+    const da = () => titel.focus({ preventScroll: true });
+    let lauf = 0;
+    for (const n of ['wheel', 'touchstart', 'keydown']) addEventListener(n, () => { lauf++; }, { passive: true }); // Wer selbst scrollt, hat Vorrang
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href="#kontakt"]');
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (LQ.ruhig.matches) { setze(wohin()); return da(); }
+      const y0 = scrollY, nr = ++lauf;
+      if (Math.abs(wohin() - y0) < innerHeight * 2.2) {
+        const t0 = performance.now(), dauer = 1100;
+        const schritt = (t) => {
+          if (nr !== lauf) return;
+          const q = klemme((t - t0) / dauer);
+          setze(y0 + (wohin() - y0) * stufe(q));
+          if (q < 1) requestAnimationFrame(schritt); else da();
+        };
+        return requestAnimationFrame(schritt);
+      }
+      const r = a.getBoundingClientRect(), b = document.createElement('div');
+      b.className = 'u-blende';
+      document.body.append(b);
+      const ganz = 'inset(0 0 0 0)';
+      const auf = () => {
+        setze(wohin());
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          setze(wohin()); da();
+          const weg = () => b.remove();
+          b.animate([{ clipPath: ganz }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 620, delay: 60, easing: 'cubic-bezier(.75, 0, .2, 1)', fill: 'both' }).finished.then(weg, weg);
+        }));
+      };
+      b.animate([{ clipPath: `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)` }, { clipPath: ganz }], { duration: 430, easing: 'cubic-bezier(.7, 0, .15, 1)', fill: 'both' }).finished.then(auf, auf);
+    });
+  }
+  if ($('#anfrage')) jedes('Kontakt', LQ.teile.Kontakt);
+  jedes('Gleiten', gleiten);
   jedes('Schwingen', schwingen);
   jedes('Abseilen', abseilen);
   jedes('Faden', faden);

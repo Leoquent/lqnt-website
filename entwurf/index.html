@@ -9,13 +9,15 @@
 <meta name="description" content="Entwurf: Ich baue Ihnen eine Website, die zeigt, was Sie können, und richte KI so ein, dass Ihr Team sie selbst beherrscht.">
 <meta name="theme-color" content="#050505">
 <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/stil.css?21fec0c0">
+<link rel="stylesheet" href="css/stil.css?1dd75b37">
 <link rel="stylesheet" href="css/webdesign.css?438fadfd">
-<link rel="stylesheet" href="css/ki.css?62efcc6b">
+<link rel="stylesheet" href="css/ki.css?a8bb6b7a">
 <script>
   // Nur wenn Skripte laufen, wird der Auftritt vorbereitet. Ohne Skript steht alles sofort da.
   document.documentElement.classList.add('js');
-  setTimeout(function () { document.documentElement.classList.add('bereit'); }, 2500);
+  // Wer an eine bestimmte Stelle will, sieht die Seite erst, wenn sie dort steht, und nicht vorher den Anfang
+  if ((location.hash.length > 1 && location.hash !== '#start') || (history.state && history.state.y > 80)) document.documentElement.classList.add('sucht');
+  setTimeout(function () { document.documentElement.classList.add('bereit'); document.documentElement.classList.remove('sucht'); }, 2500);
 </script>
 <script src="seiten/tuer.js?2ef5ddd2"></script>
 </head>
@@ -599,13 +601,13 @@
 <script src="js/maler.js?1f225873" defer></script>
 <script src="js/ideen.js?dbfab131" defer></script>
 <script src="js/skizzen.js?c2c59830" defer></script>
-<script src="js/lehrling.js?6eaef60f" defer></script>
+<script src="js/lehrling.js?0c98e999" defer></script>
 <script src="js/domino.js?b8a0bcba" defer></script>
 <script src="js/ki.js?5bca2eba" defer></script>
 <script src="js/faden.js?3817f954" defer></script>
 <script src="js/aufbau.js?9f624f83" defer></script>
 <script src="js/hoehe.js?f42ce16a" defer></script>
 <script src="js/kontakt.js?78630d39" defer></script>
-<script src="js/seite.js?33dcd871" defer></script>
+<script src="js/seite.js?18712a71" defer></script>
 </body>
 </html>

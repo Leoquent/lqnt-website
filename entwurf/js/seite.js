@@ -191,6 +191,11 @@
     zeigeWelt(weltVon(ziel) || 'start');
     if (y > 0) anStelle(y); // neu geladen: wieder an derselben Stelle
     else if (ziel && !ziel.classList.contains('welt')) requestAnimationFrame(() => springe(ziel, 'instant'));
+    const wurzel = document.documentElement;
+    if (wurzel.classList.contains('sucht')) requestAnimationFrame(() => requestAnimationFrame(() => {
+      wurzel.classList.remove('sucht');
+      if (!LQ.ruhig.matches && document.body.animate) document.body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+    }));
     erinnere();
   }
 

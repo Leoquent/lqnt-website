@@ -47,16 +47,16 @@
       heute: 'Der Kunde möchte noch schnell die Kellertür gestrichen haben. Der Geselle macht es, im Büro erfährt es keiner, und auf der Rechnung fehlt sie.',
       sagt: ['So reden meine Leute auf der Baustelle.', 'Hier liegen unsere Angebote.', 'Das sind unsere Preise.', FREI],
       zettel: ['dran denken, im Büro melden', 'altes Angebot suchen', 'Nachtrag schreiben', 'steht das auf der Rechnung?'],
-      fertig: ['Hört die Nachricht ab: Kellertür, etwa 3 Stunden, Lack von uns.', 'Merkt: Die Kellertür steht nicht im Angebot.', 'Schreibt ein kleines Zusatzangebot.', 'Sie sagen Ja, der Kunde sagt Ja, dann wird gestrichen.'],
+      fertig: ['Hört die Nachricht vom Gesellen ab: Kellertür extra, etwa 3 Stunden, Lack von uns.', 'Merkt: Die Kellertür steht nicht im Angebot.', 'Schreibt dem Kunden eine kurze Nachricht mit dem Preis.', 'Sie geben sie frei, der Kunde antwortet mit Ja, und die Kellertür kommt auf die Rechnung.'],
       nachher: 'Eine Sprachnachricht, einmal freigeben.',
-      gewinn: 'Was extra war, steht auch auf der Rechnung.', wer: LERNT },
+      gewinn: 'Was extra war, steht auch auf der Rechnung.', wer: BAUE },
     { name: 'Dach', bild: 'dach', frage: 'Wer schreibt nach dem Sturm den Bericht?',
       heute: 'Oben auf dem Dach entstehen 60 Fotos. Abends weiß keiner mehr genau, welches Bild wo war. Die Versicherung wartet auf Fotos und Kostenvoranschlag.',
       sagt: ['Ich sage zu jedem Schaden einen Satz.', 'Hier stehen unsere Preise.', 'So sehen unsere Berichte aus.', 'Raus geht nur, was ich geprüft habe.'],
       zettel: ['60 Fotos sortieren. Wo war das?', 'Kosten rechnen', 'Bericht tippen', 'Versicherung wartet!!'],
       fertig: ['„Nordseite, drei Ziegel gebrochen“: Schreibt mit und ordnet den Satz dem Foto zu.', 'Findet, was Ziegel und Arbeit kosten.', 'Schreibt Bericht und Kostenvoranschlag, mit Fotos.', 'Legt Ihnen jede Stelle zum Abhaken vor.'],
       nachher: 'Beim Fotografieren sprechen, einmal prüfen.',
-      gewinn: 'Aus 60 Fotos wird ein Bericht, den die Versicherung versteht.', wer: LERNT },
+      gewinn: 'Aus 60 Fotos wird ein Bericht, den die Versicherung versteht.', wer: BAUE },
     { name: 'Bau', bild: 'bau', frage: 'Wer war heute wie lange auf welcher Baustelle?',
       heute: 'Die Stunden stehen auf Zetteln oder nur im Kopf. Am Freitag überlegt jeder, wo er am Dienstag war. Und im Büro tippt es jemand ab.',
       sagt: ['So melden sich unsere Leute nach Feierabend.', 'Hier stehen unsere Baustellen und Mitarbeiter.', 'So sehen Stundenzettel und Tagesbericht aus.', 'Es zählt nur, was der Mitarbeiter bestätigt.'],
@@ -364,7 +364,7 @@
     // Wer mit der Tab-Taste bei den Regeln ankommt, wird an den Arbeitsplatz gebracht
     buehneEl.addEventListener('focusin', () => {
       if (LQ.ruhig.matches || buehneEl.classList.contains('dabei')) return;
-      scrollTo({ top: scrollY + akt.getBoundingClientRect().top + 2.16 * buehneEl.offsetHeight, behavior: 'instant' });
+      scrollTo({ top: scrollY + akt.getBoundingClientRect().top + (Z.erst - 0.08) * buehneEl.offsetHeight, behavior: 'instant' });
     });
     fuelle();
     addEventListener('resize', () => { passe(); wach = true; });
@@ -440,29 +440,41 @@
       }
     }
     document.fonts.ready.then(() => { W = 0; }); // mit der fertigen Schrift noch einmal messen
-    const TAKTE = [2.3, 2.68, 3.06, 3.44, 3.8]; // bei welcher Scrolltiefe (in Bildschirmen) welche Regel kommt, zuletzt das Ergebnis
+    // Wann was kommt, in Bildschirmen Scrolltiefe. Alles hängt daran, wann der zweite Text oben aus dem Bild ist (raus):
+    // Der Rahmen macht sich auf den Weg, solange der Text noch geht, und das Blatt kommt von unten nach. So ist nie eine Hälfte leer.
+    const Z = { rahmen: [0, 0], blatt: [0, 0], erst: 0 };
+    const TAKTE = [0, 0.38, 0.76, 1.14, 1.5]; // ab erst: die vier Regeln, zuletzt das Ergebnis
+    function zeiten() {
+      const raus = klemme(($('#lektion p').getBoundingClientRect().bottom - akt.getBoundingClientRect().top) / Ho, 1.2, 1.6);
+      const [r0, r1, b0, b1, e] = quer() ? [-0.42, 0.28, -0.19, 0.47, 0.62] : [-0.38, 0.24, -0.27, 0.38, 0.6];
+      Z.rahmen = [raus + r0, raus + r1];
+      Z.blatt = [raus + b0, raus + b1];
+      Z.erst = raus + e;
+    }
     const szene = LQ.akt(akt, (p, dt, t) => {
       if (W !== cv.clientWidth || Ho !== cv.clientHeight || (b && b.guete !== LQ.guete)) {
         W = cv.clientWidth;
         Ho = cv.clientHeight;
         passe();
+        zeiten();
         if (b) { b.groesse(); stelle(!quer()); } else messeWort();
         wach = true;
       }
-      const weg = LQ.ruhig.matches ? 4.1 : p * (akt.offsetHeight / buehneEl.offsetHeight - 1);
+      const weg = LQ.ruhig.matches ? 9 : p * (akt.offsetHeight / buehneEl.offsetHeight - 1);
 
       // Beim Scrollen kommt eine Regel nach der anderen, rückwärts gehen sie wieder
       if (!LQ.ruhig.matches) {
-        const soll = TAKTE.filter((x, i) => i < 4 && weg >= x).length;
+        const soll = TAKTE.filter((x, i) => i < 4 && weg >= Z.erst + x).length;
         if (zone !== soll && spielt && zone > soll) halt();
         while (zone < soll) regel(zone++, true);
         while (zone > soll) regel(--zone, false);
-        const k = soll + (weg >= TAKTE[4]);
+        const k = soll + (weg >= Z.erst + TAKTE[4]);
         if (k !== karte) { karte = k; if (!spielt) zeige(k); }
       }
-      const tisch = stufe(weg, 1.72, 2.08);
+      const reise = stufe(weg, ...Z.rahmen), tisch = stufe(weg, ...Z.blatt); // der Rahmen auf dem Weg zum Arbeitsplatz, das Blatt auf dem Weg nach oben
       buehneEl.style.setProperty('--tisch', tisch.toFixed(4));
-      buehneEl.style.setProperty('--da', klemme(tisch * 2.4 - 1.4).toFixed(3));
+      buehneEl.style.setProperty('--wort', stufe(reise, 0.62, 0.94).toFixed(3));
+      buehneEl.style.setProperty('--da', stufe(reise, 0.9, 1).toFixed(3));
       buehneEl.classList.toggle('dabei', tisch > 0.5);
 
       // Wackeln: ohne Streben weich und schief, mit acht Streben steif
@@ -470,7 +482,7 @@
       const k = [8, 17, 42, 105, 620][n], c = [0.55, 0.9, 1.7, 3.8, 15][n];
       const wind = LQ.ruhig.matches ? 0 : [1.5, 0.95, 0.5, 0.2, 0][n];
       // Neben dem Brief kippt er zur anderen Seite, damit alles lesbar bleibt
-      const lx = [0.34, 0.21, 0.11, 0.045, 0][n] * (quer() ? 1 - 1.7 * stufe(tisch, 0.2, 0.9) : 1), lz = [0.14, 0.08, 0.04, 0.02, 0][n];
+      const lx = [0.34, 0.21, 0.11, 0.045, 0][n] * (quer() ? 1 - 1.7 * stufe(reise, 0.2, 0.9) : 1), lz = [0.14, 0.08, 0.04, 0.02, 0][n];
       const teil = Math.max(1, Math.ceil(dt / 0.006));
       for (let i = 0; i < teil; i++) {
         const h = dt / teil;
@@ -490,7 +502,7 @@
         buehneEl.style.setProperty('--neben', neben.toFixed(1) + 'px');
         if (y) buehneEl.style.setProperty('--balken', y.toFixed(1) + 'px');
       };
-      if (!b) { if (tisch > 0) setzeWort(W * (quer() ? 0.275 : 0.5)); return; }
+      if (!b) { if (reise > 0) setzeWort(W * (quer() ? 0.275 : 0.5)); return; }
 
       let fliegt = false;
       const hy = Math.sqrt(H * H - lage.x * lage.x - lage.z * lage.z);
@@ -543,9 +555,9 @@
 
       // Der Rahmen steht erst neben der Überschrift und rückt dann an den Arbeitsplatz
       const a = stufe(weg, 0.2, 1);
-      const v = (q) => misch(misch(start[q], mitte[q], a), platz[q], tisch);
+      const v = (q) => misch(misch(start[q], mitte[q], a), platz[q], reise);
       b.zeichne({
-        auge: auge(v('g'), 0.62 - 0.5 * tisch + 0.14 * Math.sin(weg * 0.9)),
+        auge: auge(v('g'), 0.62 - 0.5 * reise + 0.14 * Math.sin(weg * 0.9)),
         ziel: ZIEL,
         fov: FOV, versatz: [v('x'), v('y')], zeit: t,
         sonne: [-0.62, 0.95, 0.55], schattenMitte: [0, 0.9, 0],
@@ -553,7 +565,7 @@
         dunkel: 0.5,
         fuesse: [[0, Q, L, S * 0.5], [0, -Q, L, S * 0.5], [L, 0, S * 0.5, Q], [-L, 0, S * 0.5, Q]],
       });
-      if (tisch > 0) setzeWort(...b.wo([lage.x, hy + S * 2, -Q + lage.z]));
+      if (reise > 0) setzeWort(...b.wo([lage.x, hy + S * 2, -Q + lage.z]));
     }, buehneEl);
   };
 })();

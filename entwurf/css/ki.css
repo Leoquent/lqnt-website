@@ -4,9 +4,9 @@
 @font-face { font-family: Zettel; src: url(../fonts/zettel.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 
 #ki { background: var(--beton); color: var(--tinte); }
-.lehre { position: relative; height: 510lvh; }
+.lehre { position: relative; height: 490lvh; }
 
-.werkstatt { --kante: 38svh; --tischoben: calc(var(--kante) + 12px); --balken: 90px; --neben: 0px; --tisch: 0; --da: 0; --schief: 0rad; --blase: 0; --rest: calc(100lvh - 100svh); position: sticky; top: 0; height: 100lvh; overflow: hidden; }
+.werkstatt { --kante: 38svh; --tischoben: calc(var(--kante) + 12px); --balken: 90px; --neben: 0px; --tisch: 0; --wort: 0; --da: 0; --schief: 0rad; --blase: 0; --rest: calc(100lvh - 100svh); --tief: 68lvh; position: sticky; top: 0; height: 100lvh; overflow: hidden; }
 #rahmen { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 #rahmen:active { cursor: grabbing; }
 
@@ -15,7 +15,7 @@
   position: absolute; left: 0; right: 0; top: 0; text-align: center; white-space: nowrap; pointer-events: none;
   --gross: min(23vw, 11.5svh);
   font-weight: 700; letter-spacing: -.055em; line-height: .9; font-size: calc(var(--gross) * var(--klein, 1)); color: #c6ccb6;
-  opacity: var(--da); transform: translate(var(--neben), calc(var(--balken) - .81em)) skewX(var(--schief)); transform-origin: 50% 90%;
+  opacity: var(--wort); transform: translate(var(--neben), calc(var(--balken) - .81em)) skewX(var(--schief)); transform-origin: 50% 90%;
   transition: color .3s;
 }
 .fest .stand { color: var(--tinte); }
@@ -25,13 +25,13 @@
 .waage::after { left: calc(50% + 13px); }
 .waage i { position: absolute; left: calc(50% - 10px); top: 4px; width: 20px; height: 12px; border-radius: 6px; background: var(--lime); transform: translateX(calc(var(--blase) * 48px)); }
 .schubs { position: absolute; z-index: 3; right: calc(var(--rand) - 6px); top: calc(var(--kante) - 34px); min-height: 44px; padding: 0 6px; background: none; border: 0; font-size: .875rem; font-weight: 500; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; opacity: var(--da); }
-/* Mit der Tab-Taste schon erreichbar, zu sehen erst am Arbeitsplatz */
-.werkstatt:not(.dabei) .schubs, .werkstatt:not(.dabei) .regeln, .werkstatt:not(.dabei) .schreibtisch, .werkstatt:not(.dabei) .betriebswahl { opacity: 0; pointer-events: none; }
+/* Mit der Tab-Taste schon erreichbar, zu bedienen erst am Arbeitsplatz */
+.werkstatt:not(.dabei) :is(.schubs, .regeln, .schreibtisch, .betriebswahl, .zeitleiste) { pointer-events: none; }
 /* Ohne 3D steht das Wort allein, es wackelt aber genauso */
 .werkstatt.flach { --balken: calc(var(--kante) - 40px); } .flach #rahmen { visibility: hidden; }
 
 /* Bei wem lernt er? Die Auswahl steht im Bild, damit jeder Klick sofort zu sehen ist */
-.betriebswahl { position: absolute; z-index: 5; left: 0; right: 0; top: calc(var(--kopf) + 4px); opacity: var(--da); }
+.betriebswahl { position: absolute; z-index: 5; left: 0; right: 0; top: calc(var(--kopf) + 4px); opacity: var(--wort); }
 .betriebswahl p { position: absolute; left: var(--rand); bottom: calc(100% + 8px); font-weight: 600; font-size: 1.1875rem; letter-spacing: -.015em; }
 .auswahl { display: flex; gap: 6px; padding: 0 var(--rand); overflow-x: auto; scrollbar-width: none; }
 .auswahl::-webkit-scrollbar { display: none; }
@@ -42,7 +42,7 @@
 
 .schreibtisch {
   position: absolute; z-index: 2; left: var(--rand); right: var(--rand); top: calc(var(--kante) + 14px); bottom: calc(var(--rest) + var(--regelhoch, 116px) + 22px);
-  transform: translateY(calc((1 - var(--tisch)) * 40svh)); opacity: var(--da);
+  transform: translateY(calc((1 - var(--tisch)) * var(--tief)));
 }
 .fallkopf { padding: 0 0 10px; line-height: 1.3; }
 .fallkopf h3 { font-size: 1.1875rem; font-weight: 600; letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
@@ -74,7 +74,7 @@
 /* Unsichtbares Doppel zum Ausmessen */
 .brief.mass { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; } .brief.mass .gut .neu { animation: none; }
 
-.regeln { position: absolute; z-index: 3; left: var(--rand); right: var(--rand); bottom: calc(var(--rest) + 12px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; transform: translateY(calc((1 - var(--tisch)) * 40svh)); }
+.regeln { position: absolute; z-index: 3; left: var(--rand); right: var(--rand); bottom: calc(var(--rest) + 12px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; transform: translateY(calc((1 - var(--tisch)) * var(--tief))); }
 .regeln button {
   position: relative; min-height: 54px; padding: 6px 8px; background: var(--beton); border: 2px solid var(--tinte); color: var(--tinte);
   font-weight: 600; font-size: clamp(.875rem, 3.9vw, 1.125rem); line-height: 1.15; cursor: pointer; overflow: hidden; z-index: 0;
@@ -133,7 +133,7 @@
 }
 @media (max-width: 389.98px) { .schubs .weit { display: none; } }
 @media (min-width: 560px) and (orientation: landscape) {
-  .werkstatt { --tischoben: calc(var(--kopf) + 44px); }
+  .werkstatt { --tischoben: calc(var(--kopf) + 44px); --tief: 92lvh; }
   .stand { right: 45%; --gross: min(14.5vw, 24svh); }
   .werkstatt.flach { --balken: 52svh; }
   .waage { left: 27.5%; top: auto; bottom: calc(var(--rest) + clamp(128px, 19svh, 190px)); width: 210px; height: 26px; margin-left: -105px; }
@@ -194,7 +194,7 @@
 .knapp .brief .gut .alt { display: none; }
 .knapp .brief .gut .neu { width: fit-content; font-weight: 600; font-size: 1.06em; line-height: 1.3; padding: .15em .45em .25em; background: var(--lime); }
 .knapp .w-nachher { font-size: 1.06em; } .knapp .w-gewinn { font-size: 1.12em; line-height: 1.2; margin-top: .3em; } .knapp .w-wer { font-size: .92em; margin-top: .35em; }
-.knapp .zeitleiste { position: absolute; z-index: 3; left: var(--rand); right: var(--rand); bottom: calc(var(--rest) + 12px); display: grid; grid-template-columns: auto repeat(4, minmax(0, auto)) auto; transform: translateY(calc((1 - var(--tisch)) * 40svh)); }
+.knapp .zeitleiste { position: absolute; z-index: 3; left: var(--rand); right: var(--rand); bottom: calc(var(--rest) + 12px); display: grid; grid-template-columns: auto repeat(4, minmax(0, auto)) auto; transform: translateY(calc((1 - var(--tisch)) * var(--tief))); }
 .zeitleiste button { min-height: 46px; padding: 0 11px; margin-left: -2px; background: var(--beton); border: 2px solid var(--tinte); color: var(--tinte); font: inherit; font-size: .9375rem; font-weight: 600; cursor: pointer; transition: background .25s, color .25s; }
 .zeitleiste button:first-child { margin-left: 0; }
 .zeitleiste span { display: none; }
@@ -204,7 +204,6 @@
 }
 .zeitleiste button.durch { background: var(--tinte); color: var(--lime); }
 .zeitleiste button[aria-pressed=true] { background: var(--lime); color: var(--tinte); }
-.werkstatt:not(.dabei) .zeitleiste { opacity: 0; pointer-events: none; }
 
 /* Ohne Bewegung: erst der Text, darunter der fertige Rahmen. Nichts liegt übereinander. */
 @media (prefers-reduced-motion: reduce) {

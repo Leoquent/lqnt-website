@@ -13,8 +13,8 @@
 <meta name="theme-color" content="#050505">
 <link rel="icon" type="image/svg+xml" href="https://lqnt.de/icon.svg">
 <link rel="preload" href="../../fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../css/stil.css?21fec0c0">
-<link rel="stylesheet" href="../../seiten/seiten.css?f9118c04">
+<link rel="stylesheet" href="../../css/stil.css?1dd75b37">
+<link rel="stylesheet" href="../../seiten/seiten.css?4ba0dac0">
 <script>document.documentElement.classList.add('js');</script>
 <script src="../../seiten/tuer.js?2ef5ddd2"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://lqnt.de/"},{"@type":"ListItem","position":2,"name":"Webdesign","item":"https://lqnt.de/webdesign/"},{"@type":"ListItem","position":3,"name":"Andreas Moll","item":"https://lqnt.de/referenzen/andreas-moll/"}]}</script>
@@ -28,11 +28,11 @@
     <a href="../../#ki">KI im Betrieb</a>
     <a href="../../#preise">Preise</a>
     <a href="../../#leo">Über mich</a>
-    <a class="termin" href="../../#kontakt">Erstgespräch vereinbaren</a>
+    <a class="termin" href="#kontakt">Erstgespräch vereinbaren</a>
     <a class="anruf" href="tel:+4917647177623"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500 4 5c0 8.500 6.500 15 15 15l1.500-3-4-2.500-2 1.500c-2.500-1.200-4.300-3-5.500-5.500l1.500-2Z"/></svg>0176 47 177 623</a>
   </nav>
   <a class="ruf" href="tel:+4917647177623" aria-label="Anrufen: 0176 47 177 623"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500 4 5c0 8.500 6.500 15 15 15l1.500-3-4-2.500-2 1.500c-2.500-1.200-4.300-3-5.500-5.500l1.500-2Z"/></svg><span>0176 47 177 623</span></a>
-  <a class="termin" href="../../#kontakt">Erstgespräch vereinbaren</a>
+  <a class="termin" href="#kontakt">Erstgespräch vereinbaren</a>
   <button class="menue" id="menue" type="button" aria-expanded="false" aria-controls="wege"><span class="auf">Menü</span><span class="zu">Schließen</span></button>
 </header>
 <main id="inhalt">
@@ -142,10 +142,52 @@
   <p class="u-alle"><a href="../../#arbeiten">Alle Arbeiten</a></p>
 </section>
 
-<section class="u-schluss" data-grund="hell">
+<section class="u-teil u-schluss" data-grund="hell" data-von="rechts" data-art="locker">
+  <div class="u-faden" aria-hidden="true"><i class="ein"></i><svg><path pathLength="1"/></svg><i class="aus"></i><b></b></div>
   <h2 data-baut="worte">Ein neuer Auftritt. <br>Mit Ihrem Unternehmen als Ausgangspunkt.</h2>
   <p>Ich bringe vorhandene Inhalte, Gestaltung und Technik zusammen. Damit Ihre Website verständlich zeigt, was Sie tun.</p>
-  <p><a class="knopf" href="../../#kontakt"><span>Über Ihre Website sprechen</span></a></p>
+  <p><a class="knopf" href="#kontakt"><span>Über Ihre Website sprechen</span></a></p>
+</section>
+
+<section class="u-teil kontakt u-ziel" data-grund="dunkel" data-von="links" data-art="locker" id="kontakt" aria-labelledby="kontakt-titel">
+  <div class="u-faden" aria-hidden="true"><i class="ein"></i><svg><path pathLength="1"/></svg><i class="aus"></i><b></b></div>
+  <div class="ko-ruf"><div class="ko-halt">
+    <h2 id="kontakt-titel">Erzählen Sie mir, was Sie vorhaben.</h2>
+    <p>Ich höre mir an, was Sie brauchen, und sage Ihnen ehrlich, was ich dafür tun kann. Das Erstgespräch ist kostenlos und unverbindlich.</p>
+    <a class="nummer" href="tel:+4917647177623">0176 47 177 623</a>
+    <a class="mail" href="mailto:hi@lqnt.de">hi@lqnt.de</a>
+  </div></div>
+  <form class="anfrage" id="anfrage" novalidate>
+    <fieldset><legend>Worum geht es?</legend>
+      <label><input type="radio" name="anliegen" id="an-website" value="Website" checked><span>Website oder Marke</span></label>
+      <label><input type="radio" name="anliegen" id="an-ki" value="KI im Betrieb"><span>KI im Betrieb</span></label>
+      <label><input type="radio" name="anliegen" id="an-ablauf" value="Automatisierung"><span>Automatisierung</span></label>
+      <label><input type="radio" name="anliegen" id="an-offen" value="Weiß ich noch nicht"><span>Weiß ich noch nicht</span></label>
+    </fieldset>
+    <p class="gewaehlt" id="gewaehlt" hidden></p>
+    <div class="web">
+      <label for="kontakt-web">Ihre aktuelle Website</label>
+      <div class="web-feld"><input id="kontakt-web" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="www."></div>
+      <label class="wahl-k"><input type="checkbox" id="kontakt-keine"><span>Ich habe noch keine</span></label>
+    </div>
+    <div class="paarweise">
+      <label class="zeile">Ihr Name<input id="kontakt-name" type="text" autocomplete="name"></label>
+      <label class="zeile">Firma<input id="kontakt-firma" type="text" autocomplete="organization"></label>
+      <label class="zeile">Telefon<input id="kontakt-tel" type="tel" autocomplete="tel"></label>
+      <label class="zeile">E-Mail<input id="kontakt-mail" type="email" autocomplete="email"></label>
+    </div>
+    <label class="zeile">In einem Satz: Was brauchen Sie?<input id="kontakt-satz" type="text" autocomplete="off"></label>
+    <fieldset class="mehr" id="mehr"><legend><b id="mehr-frage"></b> <small>Freiwillig, hilft mir beim Vorbereiten.</small></legend><div id="mehr-wahl"></div></fieldset>
+    <fieldset class="termin-wahl" id="termin-wahl"><legend>Wann darf ich Sie anrufen? <small>Freiwillig. Ohne Termin melde ich mich einfach.</small></legend>
+      <div class="wochen" id="wochen" role="group" aria-label="Woche"></div>
+      <div class="tage" id="tage" role="group" aria-label="Tag"></div>
+      <div class="zeiten" id="zeiten" role="group" aria-label="Uhrzeit"></div>
+      <p class="termin-satz" id="termin-satz" role="status"></p>
+    </fieldset>
+    <button class="knopf" type="submit"><span>Erstgespräch vereinbaren</span></button>
+    <p class="klein" id="anfrage-antwort" role="status">Entwurf: Dieses Formular verschickt noch nichts, und die Zeiten sind Beispiele. Später stehen hier meine freien Termine.</p>
+    <p class="klein">Was mit Ihren Angaben passiert, steht in der <a href="../../datenschutz/">Datenschutzerklärung</a>.</p>
+  </form>
 </section>
 </main>
 <footer class="fuss" data-grund="dunkel">
@@ -155,7 +197,8 @@
 </footer>
 <script src="../../js/grund.js?44d211a6" defer></script>
 <script src="../../js/aufbau.js?9f624f83" defer></script>
-<script src="../../seiten/seiten.js?0d07a6a7" defer></script>
+<script src="../../js/kontakt.js?78630d39" defer></script>
+<script src="../../seiten/seiten.js?63c9d320" defer></script>
 <script src="../../seiten/buehnen.js?c3214f0e" defer></script>
 </body>
 </html>

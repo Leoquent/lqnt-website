@@ -211,11 +211,22 @@ html:not(.js) .u-buehne { padding-bottom: clamp(26px, 6svh, 60px); }
 @media (min-width: 900px) { .u-naechstes .u-haengt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 40px; } }
 .u-alle { margin-top: 34px; text-align: center; }
 .u-alle a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lime); font-weight: 600; text-underline-offset: .3em; }
-.u-schluss { padding: var(--abschnitt) var(--rand); background: var(--lime); color: var(--vanta); }
+.u-schluss { --strich: var(--vanta); padding: calc(var(--abschnitt) * .3 + 150px) var(--rand) var(--abschnitt); background: var(--lime); color: var(--vanta); }
 .u-schluss h2 { font-size: clamp(2.4rem, 1rem + 6vw, 7rem); max-width: 12em; }
 .u-schluss p { margin-top: 24px; max-width: 30em; font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem); line-height: 1.36; }
 .u-schluss .knopf { margin-top: 10px; background: var(--vanta); border-color: var(--vanta); color: var(--lime); }
 .u-schluss :focus-visible { outline-color: var(--vanta); }
+
+/* Der Faden endet am Knopf des Formulars. .haken ist das letzte Stück, seiten.js misst es. */
+.u-ziel { border-top: 0; }
+.u-ziel .u-faden .haken { position: absolute; border: 0 solid currentColor; border-bottom-width: 3px; }
+.u-ziel[data-von=rechts] .haken { border-left-width: 3px; border-bottom-left-radius: 24px; }
+.u-ziel[data-von=links] .haken { border-right-width: 3px; border-bottom-right-radius: 24px; }
+.u-ziel form .knopf { position: relative; }
+.u-ziel form .knopf.dran { animation: u-dran .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes u-dran { 35% { transform: scale(1.06); } }
+#kontakt-titel:focus { outline: 0; }
+.u-blende { position: fixed; inset: 0; z-index: 90; background: var(--lime); }
 
 /* ---------- SEO und KI-Suche ---------- */
 .u-verfasser { display: flex; align-items: center; gap: 16px; padding: 34px var(--rand) 0; color: var(--stein); position: relative; }
