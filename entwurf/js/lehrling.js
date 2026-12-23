@@ -515,7 +515,7 @@
           s.ab += dt * 1.6;
           fliegt = true;
           if (s.ab >= 1) { s.ab = 0; s.k = 0; b.setze(NR.strebe[i], m, 0); return; }
-          b.setze(NR.strebe[i], dreh(m, mi, [Math.sin(i), 0.4, Math.cos(i)], s.ab * 1.7, [Math.sign(e[0]) * s.ab * 0.6, -s.ab * s.ab * mi[1], Math.sign(e[2]) * s.ab * 0.6]), 1);
+          b.setze(NR.strebe[i], LQ.gekippt(m, mi, [Math.sin(i), 0.4, Math.cos(i)], s.ab * 1.7, [Math.sign(e[0]) * s.ab * 0.6, -s.ab * s.ab * mi[1], Math.sign(e[2]) * s.ab * 0.6]), 1);
           return;
         }
         if (s.k < 1) {
@@ -523,7 +523,7 @@
           if (s.warte > 0) { s.warte -= dt; b.setze(NR.strebe[i], m, 0); return; }
           s.k = Math.min(1, s.k + dt * 2.7);
           const r = 1 - s.k * s.k;
-          b.setze(NR.strebe[i], dreh(m, mi, [Math.sin(i * 2.1), 0.7, Math.cos(i * 1.7)], r * 2.6, [Math.sign(e[0]) * r * 2.1, r * 0.9, Math.sign(e[2]) * r * 1.7]), 1);
+          b.setze(NR.strebe[i], LQ.gekippt(m, mi, [Math.sin(i * 2.1), 0.7, Math.cos(i * 1.7)], r * 2.6, [Math.sign(e[0]) * r * 2.1, r * 0.9, Math.sign(e[2]) * r * 1.7]), 1);
           if (s.k >= 1) {
             if (!LQ.ruhig.matches) for (const q of [unten, dran]) b.stoss(q, { wucht: 1.5, spreiz: [0.06, 0.06, 0.06], ton: [0.66, 0.84, 0] }, t);
             lage.vx += Math.sign(e[0]) * -0.42;
@@ -555,10 +555,5 @@
       });
       if (tisch > 0) setzeWort(...b.wo([lage.x, hy + S * 2, -Q + lage.z]));
     }, buehneEl);
-    const dreh = (m, mi, achse, winkel, weg) => {
-      const m0 = m.slice();
-      m0[3] = m0[7] = m0[11] = 0;
-      return LQ.versetzt(m0, achse, winkel, [mi[0] + weg[0], mi[1] + weg[1], mi[2] + weg[2]]);
-    };
   };
 })();

@@ -234,16 +234,20 @@
   LQ.bereiteVor = () => vorbereitet || (vorbereitet = new Promise((fertig) => {
     for (const f of document.fonts || []) if (f.status === 'unloaded') f.load().catch(() => {});
     const gl = document.createElement('canvas').getContext('webgl2');
-    const neben = gl && gl.getExtension('KHR_parallel_shader_compile');
-    if (!neben) { fertig(); return; } // geht hier nicht nebenher: Dann übersetzt jede Szene selbst, hinter der Tür
+    if (!gl) { fertig(); return; }
+    const schluss = () => { // Die Fläche zählt zu den acht erlaubten, also gleich wieder hergeben
+      const frei = gl.getExtension('WEBGL_lose_context');
+      if (frei) frei.loseContext();
+      fertig();
+    };
+    const neben = gl.getExtension('KHR_parallel_shader_compile');
+    if (!neben) { schluss(); return; } // geht hier nicht nebenher: Dann übersetzt jede Szene selbst, hinter der Tür
     const alle = LQ.vorab.map(([vs, fs]) => uebersetze(gl, vs, fs));
     gl.flush();
     const bis = performance.now() + 8000;
     const schau = () => {
-      if (performance.now() < bis && !gl.isContextLost() && !alle.every((p) => gl.getProgramParameter(p, neben.COMPLETION_STATUS_KHR))) { setTimeout(schau, 30); return; }
-      const frei = gl.getExtension('WEBGL_lose_context');
-      if (frei) frei.loseContext();
-      fertig();
+      if (performance.now() < bis && !gl.isContextLost() && !alle.every((p) => gl.getProgramParameter(p, neben.COMPLETION_STATUS_KHR))) setTimeout(schau, 30);
+      else schluss();
     };
     schau();
   }));

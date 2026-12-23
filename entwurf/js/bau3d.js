@@ -45,6 +45,13 @@
     return o;
   }
 
+  // Dasselbe, aber um die eigene Mitte gedreht: So wandern Balken beim Einsetzen und Fallen nicht weg
+  function gekippt(m, mitte, achse, winkel, weg) {
+    const m0 = m.slice();
+    m0[3] = m0[7] = m0[11] = 0;
+    return versetzt(m0, achse, winkel, V.plus(mitte, weg));
+  }
+
   function mal4(a, b) {
     const o = new Float32Array(16);
     for (let s = 0; s < 4; s++) for (let z = 0; z < 4; z++) o[s * 4 + z] = a[z] * b[s * 4] + a[4 + z] * b[s * 4 + 1] + a[8 + z] * b[s * 4 + 2] + a[12 + z] * b[s * 4 + 3];
@@ -273,7 +280,6 @@
   in vec3 vW; in vec4 vS;
   uniform vec4 fuss[10]; uniform int fuesse;
   uniform vec4 riss[10]; uniform vec2 rissStand[10]; uniform int risse;
-  uniform vec4 pfosten[12]; uniform int pfostenZahl;
   uniform float dunkel, buehne; uniform vec3 lampe, lampeFarbe, buehneFarbe, kreideFarbe;
   out vec4 farbe;
   ${RAUSCHEN}
@@ -304,25 +310,15 @@
     float a = clamp(schatt, 0., .92) * (1. - smoothstep(4.5, 9., weg));
     vec3 licht = buehneFarbe * buehne * exp(-weg * weg * .035) * (.35 + .65 * s) * ao;
 
-    // Lampe im Inneren: Ständer werfen lange Schatten nach außen
+    // Lampe im Inneren
     float lk = lampeFarbe.r + lampeFarbe.g + lampeFarbe.b;
     if (lk > .01) {
-      vec2 l = lampe.xz, zu = vW.xz - l; float dz = length(zu); vec2 dir = zu / max(dz, .001);
-      float frei = 1.;
-      for (int i = 0; i < pfostenZahl; i++) {
-        vec2 p = pfosten[i].xy - l; float laengs = dot(p, dir);
-        if (laengs > 0. && laengs < dz) {
-          float ab = abs(dot(p, vec2(-dir.y, dir.x)));
-          float breit = pfosten[i].z * (dz / max(laengs, .05)) * .5 / (dz / max(laengs, .05));
-          float unscharf = .02 + .05 * (dz - laengs);
-          frei *= smoothstep(breit - unscharf, breit + unscharf, ab);
-        }
-      }
+      float dz = length(vW.xz - lampe.xz);
       float h = lampe.y;
-      licht += lampeFarbe * (.10 + .90 * frei) * ao * h / pow(h * h + dz * dz, 1.18) * .30;
+      licht += lampeFarbe * ao * h / pow(h * h + dz * dz, 1.18) * .30;
     }
 
-    vec3 kreide = vec3(0.); float ka = 0.;
+    float ka = 0.;
     for (int i = 0; i < risse; i++) {
       vec2 p = riss[i].xy, q = riss[i].zw, r = q - p; float len = length(r); r /= len;
       float t = dot(vW.xz - p, r), n = abs(dot(vW.xz - p, vec2(-r.y, r.x)));
@@ -334,7 +330,7 @@
     }
     float sichtig = 1. - smoothstep(6., 9.5, weg);
     ka *= sichtig;
-    kreide = kreideFarbe * (.45 + .55 * s);
+    vec3 kreide = kreideFarbe * (.45 + .55 * s);
     vec3 o = 1. - exp(-licht * 1.45); o = pow(o, vec3(1. / 2.2)) * (1. - smoothstep(5., 9.5, weg));
     vec4 grundton = vec4(o, a);
     farbe = mix(grundton, vec4(kreide, 1.), ka);
@@ -606,25 +602,22 @@
       gl.depthMask(false);
       gl.disable(gl.CULL_FACE);
       if (bild.boden !== false) {
-      s = gemeinsam(this.pBoden);
-      gl.uniform1f(s.weit, 10);
-      gl.uniform1f(s.dunkel, bild.dunkel ?? 0.5);
-      gl.uniform1f(s.buehne, bild.buehne ?? 0);
-      gl.uniform3fv(s.buehneFarbe, bild.buehneFarbe || [0.02, 0.022, 0.017]);
-      gl.uniform3fv(s.kreideFarbe, bild.kreide || [0.8, 1, 0]);
-      const felder = (ort, liste, n) => { if (ort && liste.length) gl['uniform' + n + 'fv'](ort, liste.flat()); };
-      const f = bild.fuesse || [];
-      gl.uniform1i(s.fuesse, f.length);
-      felder(s.fuss, f, 4);
-      const r = bild.risse || [];
-      gl.uniform1i(s.risse, r.length);
-      felder(s.riss, r.map((x) => x.linie), 4);
-      felder(s.rissStand, r.map((x) => [x.bis, x.staerke ?? 1]), 2);
-      const p = bild.pfosten || [];
-      gl.uniform1i(s.pfostenZahl, p.length);
-      felder(s.pfosten, p, 4);
-      gl.bindVertexArray(this.vaoBoden);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        s = gemeinsam(this.pBoden);
+        gl.uniform1f(s.weit, 10);
+        gl.uniform1f(s.dunkel, bild.dunkel ?? 0.5);
+        gl.uniform1f(s.buehne, bild.buehne ?? 0);
+        gl.uniform3fv(s.buehneFarbe, bild.buehneFarbe || [0.02, 0.022, 0.017]);
+        gl.uniform3fv(s.kreideFarbe, bild.kreide || [0.8, 1, 0]);
+        const felder = (ort, liste, n) => { if (ort && liste.length) gl['uniform' + n + 'fv'](ort, liste.flat()); };
+        const f = bild.fuesse || [];
+        gl.uniform1i(s.fuesse, f.length);
+        felder(s.fuss, f, 4);
+        const r = bild.risse || [];
+        gl.uniform1i(s.risse, r.length);
+        felder(s.riss, r.map((x) => x.linie), 4);
+        felder(s.rissStand, r.map((x) => [x.bis, x.staerke ?? 1]), 2);
+        gl.bindVertexArray(this.vaoBoden);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
 
       this.stoesse = this.stoesse.filter((x) => zeit - x.zeit < 1.7);
@@ -652,7 +645,7 @@
 
   LQ.V = V;
   LQ.strecke = strecke;
-  LQ.versetzt = versetzt;
+  LQ.gekippt = gekippt;
   LQ.Buehne = Buehne;
   LQ.vorab.push([VS_BALKEN, FS_BALKEN], [VS_TIEFE, FS_TIEFE], [VS_BODEN, FS_BODEN], [VS_SPLITTER, FS_SPLITTER]);
 })();

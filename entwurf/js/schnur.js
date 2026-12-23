@@ -326,7 +326,7 @@
       this.text = text;
       this.gerissen = gerissen || (() => {});
       this.gezogenesSchild = gezogen || (() => {});
-      this.anhang = anhang && { el: anhang, kabel: 0, x: 0, tief: 0 };
+      this.anhang = anhang && { el: anhang, x: 0, tief: 0, hub: 0 };
       this.eins = eins || (() => {});
       this.bund = null;
       this.schilder = schilder.map((el, i) => ({ el, i, rutsch: 0, zu: 0, w: 0, wv: 0, d: 0, dv: 0, k: 0, kv: 0, rollo: el.querySelector('.bogen') ? new LQ.Rollo(el) : null }));
@@ -712,12 +712,11 @@
         q.el.style.marginLeft = (this.breit(l + t) - this.breit(l) - this.breit(t)).toFixed(4) + 'em';
       });
       this.zeichen.forEach((q, i) => { q.dx += vor[i] - mitte(q); });
-      const o = this.text.getBoundingClientRect().left - this.ort.getBoundingClientRect().left;
       const p = z.el.offsetParent.getBoundingClientRect().left - this.ort.getBoundingClientRect().left;
       for (const q of this.zeichen) {
         q.x = p + mitte(q);
         q.knoten = klemme(Math.round((q.x / this.breite) * (N - 1)), 1, N - 2);
-        q.g.style.setProperty('--kx', (-(q.x - q.el.offsetWidth / 2) - o * 0).toFixed(0) + 'px');
+        q.g.style.setProperty('--kx', (q.el.offsetWidth / 2 - q.x).toFixed(0) + 'px');
       }
     }
 
@@ -795,7 +794,7 @@
       a.t += dt;
       const t = klemme(a.t / a.dauer, 0, 1);
       this.ziehe(this.zugweg * 1.9 * t * t * (3 - 2 * t));
-      if (a.t > a.dauer + 0.1) { this.automat = null; this.lasse(true); }
+      if (a.t > a.dauer + 0.1) { this.automat = null; this.lasse(); }
     }
 
     haengen(dt) {
@@ -860,7 +859,7 @@
       b.da = true;
       b.xv = klemme(this.breite * 0.05, 26, 60);
       b.kv = 0.9;
-      b.fall = -this.anhang?.hub || 0;
+      b.fall = this.anhang ? -this.anhang.hub : 0;
       for (const s of this.schilder) s.w = s.wv = s.d = s.dv = s.k = s.kv = 0;
       this.zupfe(mitte, -520);
       this.bild.stoss(this.zeit, 15, mitte, 0.3, this.y);
@@ -946,6 +945,7 @@
 
     /* Ohne Bewegung: alles steht, wo es hingehört. Mit einem Endwort ist die Schnur schon gespannt. */
     stehend(endwort = this.endwort) {
+      const rastet = this.bund && !this.bund.da;
       if (this.bund) { Object.assign(this.bund, { weg: 1, da: true, x: 0, xv: 0, k: 0, kv: 0, fall: 0, fallV: 0 }); endwort = this.wende.straff; }
       this.endwort = endwort;
       this.auftritt = false;
@@ -962,6 +962,7 @@
       for (const s of this.schilder) { s.y = this.y[s.knoten]; s.w = s.wv = s.d = s.dv = s.k = s.kv = s.start = 0; s.el.style.opacity = ''; }
       this.bild.puder = 0.05;
       this.zeige();
+      if (rastet) this.eins();
     }
 
     zupfe(x, kraft) {
@@ -992,7 +993,7 @@
       this.wecke();
     }
 
-    lasse(vonSelbst = false) {
+    lasse() {
       if (!this.griff) return;
       const g = this.griff;
       this.griff = null;
@@ -1010,9 +1011,9 @@
         z.deckel = Math.min(this.schrift * (2.2 + 8.4 * kraft * (0.25 + 0.75 * n) * zufall(0.72, 1)), Math.sqrt(2 * this.schwere * (z.oben + this.schrift * 0.35)));
         z.frei = 0.2;
       }
-      if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { try { navigator.vibrate(Math.round(8 + 22 * kraft)); } catch (e) { /* nicht erlaubt */ } }
+      if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { try { navigator.vibrate(Math.round(8 + 22 * kraft)); } catch { /* nicht erlaubt */ } }
       LQ.klang && LQ.klang.schnur(kraft);
-      this.gerissen(kraft, gewendet, vonSelbst);
+      this.gerissen(kraft, gewendet);
       this.wecke();
     }
 
@@ -1159,7 +1160,6 @@
         if (!nah(p, 34)) { const s = schildAn(e); if (s) fasse(s, p); return; }
         e.preventDefault();
         this.ab = p;
-        this.gezogen = false;
         this.automat = null;
         this.greife(p.x);
         ort.setPointerCapture(e.pointerId);

@@ -10,16 +10,13 @@
   color-scheme: dark;
   --vanta: #050505;
   --pech: #0e0f0c;
-  --moos: #151610;
   --linie: #30312b;
   --lime: #ccff00;
   --bone: #eaeaea;
   --stein: #b4b4ac;
   --beton: #e3e6d9;
-  --beton-hell: #f0f2e8;
   --tinte: #192016;
   --tinte-leise: #4d5647;
-  --rotstift: #d8321c;
   --rand: clamp(18px, 4vw, 64px);
   --kopf: 64px;
   --sanft: cubic-bezier(.2, .7, .2, 1);
@@ -363,19 +360,23 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 .strang .pointe { position: relative; z-index: 2; height: auto; margin: 0; font-size: min(12.7vw, 9.6svh); line-height: 1.02; user-select: none; -webkit-user-select: none; }
 .bestaubt .z.oben .g { background: none; color: inherit; }
 .paar { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; align-items: start; padding-top: clamp(66px, 11svh, 104px); }
-.strang .schild { z-index: 2; height: var(--hoehe); cursor: pointer; }
+.strang .schild { z-index: 2; height: var(--hoehe); align-items: center; justify-content: center; text-align: center; cursor: pointer; }
 .strang .schild.haupt { z-index: 3; }
 .strang.eins .schild { cursor: default; }
 .strang .schild::before { transform: rotate(var(--lehn, 0rad)); transform-origin: 50% 100%; }
-.strang .schild strong { align-self: flex-start; font-size: clamp(1.45rem, 6.6vw, 2.4rem); line-height: 1; white-space: nowrap; }
-.strang .visite { padding-top: 28px; transition: border-color .3s; }
+.strang .schild strong { line-height: 1; white-space: nowrap; }
+/* Beide Namen und das Plus stehen auf einer Linie, damit man das gemeinsame Schild in einem Zug liest */
+.strang .visite { container-type: size; padding: 24px 12px 12px calc(var(--zapfen) + 10px); transition: border-color .3s; }
 .strang .visite:hover, .eins .visite { border-color: var(--lime); }
-.strang .visite .v-marke { display: flex; align-items: center; gap: .6em; margin: 0 0 auto; color: var(--bone); font-size: 1rem; }
-.visite .v-marke svg { flex: none; width: 2em; color: var(--lime); }
-.visite .v-marke b { font-weight: 500; letter-spacing: -.01em; line-height: 1.12; }
-.strang .visite strong { font-size: clamp(1.6rem, 7.2vw, 2.6rem); font-weight: 700; padding-bottom: .1em; margin-bottom: -.1em; }
+.strang .v-marke { display: flex; flex-direction: column; align-items: center; gap: .22em; font-size: min(24.4cqw, 28cqh); font-weight: 700; letter-spacing: -.045em; }
+.v-marke svg { width: 2.05em; color: var(--lime); }
+@container (min-aspect-ratio: 3/2) { /* genug Breite: wie oben links im Kopf */
+  .strang .v-marke { flex-direction: row; gap: .474em; font-size: min(16.8cqw, 56cqh); }
+  .v-marke svg { width: 1.336em; }
+  .v-marke span { padding-bottom: .13em; }
+}
 /* Der Zapfen links passt in die Nut rechts, wie bei zwei Balken */
-.zapfen, .nut { position: absolute; top: 40%; height: 21%; width: var(--zapfen); }
+.zapfen, .nut { position: absolute; top: 40%; height: 20%; width: var(--zapfen); }
 .zapfen { left: calc(100% - 1px); background: var(--lime); }
 .zapfen::before, .zapfen::after { content: ''; position: absolute; left: 50%; top: 50%; width: 58%; height: max(3px, 9%); background: var(--vanta); transform: translate(-50%, -50%) scale(0); transition: transform .5s .1s cubic-bezier(.3, 2.1, .5, 1); }
 .eins .zapfen::before { transform: translate(-50%, -50%) scale(1); }
@@ -394,14 +395,10 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 @media (min-width: 760px) {
   .strang { --hoehe: clamp(184px, 31svh, 330px); min-height: min(72svh, 860px); padding-bottom: clamp(48px, 9svh, 110px); }
   .strang .pointe { font-size: min(7.5vw, 17svh); } .strang .pointe br { display: none; }
-  .paar { grid-template-columns: minmax(0, 1.5fr) auto minmax(0, 1fr); column-gap: clamp(24px, 3.6vw, 68px); }
+  .paar { grid-template-columns: minmax(0, 1.12fr) auto minmax(0, 1fr); column-gap: clamp(24px, 3.6vw, 68px); }
   .mit { grid-column: 2; grid-row: 1; margin-top: 24px; flex-direction: column; align-self: start; font-size: 1.0625rem; }
   .strang .schild { padding: clamp(18px, 1.8vw, 28px); }
-  .strang .schild strong { font-size: clamp(2rem, 4vw, 5rem); }
-  .strang .visite { grid-column: 3; padding-top: clamp(32px, 2.8vw, 44px); }
-  .strang .visite .v-marke { font-size: clamp(1.0625rem, 1.35vw, 1.6rem); }
-  .strang .visite strong { font-size: clamp(2.3rem, 4.2vw, 5.2rem); }
-  .zapfen, .nut { top: 36%; height: 20%; }
+  .strang .visite { grid-column: 3; padding: 26px clamp(18px, 1.8vw, 28px) 26px calc(var(--zapfen) + clamp(14px, 1.5vw, 26px)); }
 }
 
 /* ---------- Kontakt ---------- */
@@ -521,7 +518,8 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 .lader u { display: block; height: clamp(4px, .55vw, 8px); background: currentColor; opacity: .2; }
 .lader .lader-stand { position: absolute; left: 0; right: 0; bottom: 0; opacity: 1; transform: scaleX(var(--p)); transform-origin: 0 0; }
 .lader-voll, .lader-voll b, .lader-stand { transition: transform var(--dauer) cubic-bezier(.3, .5, .3, 1); will-change: transform; }
-.tor.offen, .tor.auf { visibility: visible; }
+.tor.auf { visibility: visible; }
+.tor.zu { pointer-events: auto; } /* Klicks gehen nicht durch die geschlossene Tür */
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

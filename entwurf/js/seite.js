@@ -51,6 +51,7 @@
   const welten = $$('.welt');
   const farben = { start: ['#0e0f0c', '#eaeaea', ''], webdesign: ['#ccff00', '#050505', 'Können zeigen.'], ki: ['#e3e6d9', '#192016', 'Mehr können.'] };
   let jetzt = 'start';
+  let gang = 0; // zählt jeden Wechsel. Wer während der Tür „Zurück“ drückt, überholt sie damit.
 
   function zeigeWelt(id) {
     jetzt = id;
@@ -86,9 +87,9 @@
   };
 
   /* Die Zurück-Taste führt genau dorthin, wo man war */
-  const merke = () => { try { history.replaceState({ y: Math.round(window.scrollY) }, ''); } catch (e) { /* nicht erlaubt */ } };
+  const merke = () => { try { history.replaceState({ y: Math.round(window.scrollY) }, ''); } catch { /* nicht erlaubt */ } };
   function erinnere() {
-    try { history.scrollRestoration = 'manual'; } catch (e) { return; }
+    try { history.scrollRestoration = 'manual'; } catch { return; }
     let uhr = 0;
     addEventListener('scroll', () => { clearTimeout(uhr); uhr = setTimeout(merke, 400); }, { passive: true });
     addEventListener('popstate', () => clearTimeout(uhr));
@@ -110,6 +111,7 @@
     const ziel = document.getElementById(hash.slice(1) || 'start');
     if (!ziel) return;
     const welt = weltVon(ziel);
+    const meiner = ++gang;
     if (hoehe !== undefined) { // zurück oder vor im Verlauf
       if (welt && welt !== jetzt) { zeigeWelt(welt); fokus(ziel); offen(); }
       anStelle(hoehe);
@@ -132,7 +134,7 @@
     const fuelle = (p, ms) => { lader.style.setProperty('--dauer', ms + 'ms'); lader.style.setProperty('--p', p); };
     lader.hidden = !text;
     fuelle(0, 0);
-    tor.classList.add('auf');
+    tor.classList.add('auf', 'zu');
     lader.getBoundingClientRect();
     fuelle(0.3, 620);
     const W = innerWidth;
@@ -142,24 +144,23 @@
       { clipPath: `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - unterkante)}px ${Math.max(0, r.left)}px)` },
       { clipPath: 'inset(0px 0px 0px 0px)' },
     ], { duration: 460, easing: 'cubic-bezier(.7,0,.15,1)', fill: 'both' }).finished;
-    zeigeWelt(welt);
-    springe(ziel, 'instant');
-    fokus(ziel);
+    if (meiner === gang) { zeigeWelt(welt); springe(ziel, 'instant'); fokus(ziel); }
     const ruh = (ms) => new Promise((q) => setTimeout(q, ms));
-    if (text) {
+    if (text && meiner === gang) {
       let fertig = false;
       LQ.baue(welt).then(() => { fertig = true; });
-      for (const bis = performance.now() + 6000; !fertig && performance.now() < bis;) {
+      for (const bis = performance.now() + 6000; !fertig && meiner === gang && performance.now() < bis;) {
         fuelle(Math.min(0.94, 0.42 + 0.5 * LQ.gebaut(welt)), 700);
         await ruh(70);
       }
       fuelle(1, 300);
       await ruh(360);
     } else await ruh(160);
-    const takt2 = { duration: 620, easing: 'cubic-bezier(.75,0,.2,1)', fill: 'both' };
+    tor.classList.remove('zu');
+    const takt = { duration: 620, easing: 'cubic-bezier(.75,0,.2,1)', fill: 'both' };
     lader.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'both' });
-    const auf = oben.animate([{ transform: 'none' }, { transform: 'translateY(-101%)' }], takt2);
-    const zu = unten.animate([{ transform: 'none' }, { transform: 'translateY(101%)' }], takt2);
+    const auf = oben.animate([{ transform: 'none' }, { transform: 'translateY(-101%)' }], takt);
+    const zu = unten.animate([{ transform: 'none' }, { transform: 'translateY(101%)' }], takt);
     offen();
     await auf.finished;
     tor.classList.remove('auf');
@@ -171,6 +172,7 @@
       const a = e.target.closest('a[href^="#"]');
       if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.classList.contains('sprung')) return;
       e.preventDefault();
+      if ($('#tor').classList.contains('zu')) return; // Es geht schon eine Tür auf
       if (a.dataset.anliegen) waehleAnliegen(a.dataset.anliegen, a.dataset.paket);
       const gleich = location.hash === a.hash;
       if (!gleich) merke();
@@ -201,7 +203,7 @@
     const setze = () => {
       const s = name.parentNode, stil = getComputedStyle(s);
       const w = s.clientWidth - 2 * parseFloat(stil.paddingLeft);
-      LQ.setzeEin(name, LQ.betrieb || name.dataset.name, w, s.clientHeight * 0.6, { zeile: 1, max: Math.min(104, w * 0.3), vier: true });
+      LQ.setzeEin(name, LQ.betrieb || name.dataset.name, w, s.clientHeight * 0.62, { zeile: 1, max: Math.min(s.clientHeight * 0.46, w * 0.3), vier: true });
     };
     const eins = () => {
       ort.classList.add('eins');
@@ -226,7 +228,7 @@
       if (!schnur || schnur.griff || schnur.automat) return;
       clearTimeout(uhr);
       if (schnur.bund) schnur.zupfe(schnur.breite / 2, 900);
-      else if (LQ.ruhig.matches) { ort.classList.add('zieht-an'); schnur.verbinde(); schnur.stehend(); eins(); }
+      else if (LQ.ruhig.matches) { ort.classList.add('zieht-an'); schnur.verbinde(); schnur.stehend(); }
       else schnur.zieheSelbst(0.5);
     };
     // Der Satz fällt erst auf die Schnur, wenn man ihn auch sieht. Zieht dann niemand, zieht sie sich selbst.
@@ -243,7 +245,8 @@
       if (wo && wo.closest('.mit, .schild')) ziehe();
     });
     document.addEventListener('betrieb', () => { if (schnur) setze(); });
-    addEventListener('resize', () => { if (schnur) setze(); });
+    // Meldet auch, wenn die Seite nach einem Wechsel wieder zu sehen ist. Ausgeblendet gäbe es nichts zu messen.
+    new ResizeObserver(() => { if (schnur && ort.offsetWidth) setze(); }).observe(ort);
   }
 
   /* ---------- Name des Betriebs: einmal eintippen, überall eingesetzt ---------- */
@@ -322,9 +325,8 @@
     bahn.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); blaettere(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); blaettere(-1); } });
   }
 
-  /* ---------- Der gestrichene Satz ---------- */
+  /* ---------- Die Stufen auf der KI-Seite wachsen nacheinander mit ---------- */
   function stufen() {
-    // Die Stufen auf der KI-Seite wachsen nacheinander mit
     for (const l of $$('.stufen')) {
       const s = [...l.children];
       LQ.beimScrollen(l, (h) => s.forEach((e) => { const o = e.getBoundingClientRect().top; e.style.setProperty('--an', LQ.ruhig.matches ? 1 : stufe((h * 0.86 - o) / (h * 0.34), 0, 1).toFixed(3)); }));

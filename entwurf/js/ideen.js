@@ -535,7 +535,7 @@
         const r = [0, 0, 0], w = s.nr * 2.4;
         let achse = [0, 0, 1], winkel = 0;
         if (s.gruppe === 'schwelle') { r[1] = rest * 1.6; winkel = rest * 0.12; } else if (s.gruppe === 'staender') { r[1] = rest * 2.6; achse = [Math.sin(w), 0, Math.cos(w)]; winkel = rest * 0.5; } else if (s.gruppe === 'strebe') { r[0] = Math.sign(s.a[0]) * rest * 1.6; r[2] = Math.sign(s.a[2]) * rest * 1.6; achse = [Math.sin(w), 1, Math.cos(w)]; winkel = rest * 2.2; } else if (s.gruppe === 'latte') { r[0] = (s.nr % 2 ? 1 : -1) * rest * 7; r[1] = rest * 0.3; } else if (s.gruppe === 'baum') { r[1] = rest * 2; } else { r[1] = rest * 2.4; r[0] = Math.sin(w) * rest * 0.6; achse = [0, 0, 1]; winkel = Math.sin(w) * rest * 0.25; }
-        b.setze(i, k < 1 ? drehe(s, achse, winkel, r) : s.m, 1);
+        b.setze(i, k < 1 ? LQ.gekippt(s.m, V.misch(s.a, s.b, 0.5), achse, winkel, r) : s.m, 1);
         if (k >= 1 && !gelandet[i]) {
           gelandet[i] = true;
           if (vor && s.gruppe === 'strebe' && !LQ.ruhig.matches) b.stoss(s.a, { wucht: 1.1, spreiz: [0.05, 0.05, 0.05], ton: [0.68, 0.86, 0] }, t);
@@ -592,13 +592,6 @@
         risse: r4, kreide: [0.42, 0.60, 0],
       });
     });
-    // Drehung um die eigene Mitte, damit Balken beim Einsetzen nicht wegwandern
-    const drehe = (s, achse, winkel, weg) => {
-      const mi = V.misch(s.a, s.b, 0.5);
-      const m0 = s.m.slice();
-      m0[3] = 0; m0[7] = 0; m0[11] = 0;
-      return LQ.versetzt(m0, achse, winkel, [mi[0] + weg[0], mi[1] + weg[1], mi[2] + weg[2]]);
-    };
   };
 
   /* ---------- Leiste: welche Idee gerade läuft ---------- */

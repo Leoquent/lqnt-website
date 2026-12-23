@@ -34,16 +34,16 @@
 
   const BILD = `
     <div class="ab-rede"><p class="ab-notiz">So kann ein erstes Gespräch klingen.</p><p class="ab-worte"></p></div>
-    <div class="ab-satz"><p class="as-gross">Wir kommen auch für einen Ziegel</p><p class="as-klein"><span>Neu decken</span><span>Dämmen</span><span>Gauben</span><span class="as-wandel"><span class="as-alt">Mein Opa hat damit angefangen</span><span class="as-neu"><b>Ein Jahrhundert auf dem Dach.</b> <br>Familienbetrieb in dritter Generation.</span></span></p></div>
+    <div class="ab-satz"><p class="as-gross">Wir kommen auch für einen Ziegel</p><p class="as-klein"><span>Neu decken</span><span>Dämmen</span><span>Gauben</span><span class="as-wandel"><span class="as-alt">Mein Opa hat damit angefangen</span><span class="as-neu"><b>Ein Jahrhundert Erfahrung auf dem Dach.</b>Familienbetrieb in dritter Generation</span></span></p></div>
     <div class="ab-fenster">
       <div class="af-leiste"><i></i><i></i><i></i><b>Ihre Website</b></div>
       <div class="af-seite">
         <svg class="af-roh"><path/></svg>
         <div class="af-fertig">
-          <b class="af-logo">Dachdeckerei Muster</b>
+          <div><b class="af-logo">Dachdeckerei Muster</b><p class="af-unter">Familienbetrieb in dritter Generation</p></div>
           <p class="af-nav"><span>Neu decken</span><span>Dämmen</span><span>Gauben</span></p>
           <p class="af-titel">Wir kommen auch für einen Ziegel<span class="af-punkt">.</span></p>
-          <p class="af-zeile">Ein Jahrhundert auf dem Dach. <br>Familienbetrieb in dritter Generation.</p>
+          <p class="af-zeile">Ein Jahrhundert Erfahrung auf dem Dach.</p>
         </div>
       </div>
     </div>
@@ -133,7 +133,7 @@
       }
     }
     // Wo jedes gewählte Wort im Satz (B) und auf der Website (C) landet, nach Gruppen: decken, dämmen, gauben, opa, satz.
-    // Der Opa kommt nicht bis auf die Website: An seine Stelle tritt die Botschaft, die in seinem Satz steckt.
+    // Der Opa kommt nicht bis auf die Website: In seinem Satz stecken zwei Botschaften. Eine geht unter die Überschrift, eine unter den Namen.
     const inB = [...$$('.as-klein > span:not(.as-wandel)', bild), $('.as-alt', bild), $('.as-gross', bild)].map((e) => inWorte(e, 'z'));
     const inC = [...$$('.af-nav span', bild), null, $('.af-titel', bild)].map((e) => e && inWorte(e, 'z'));
     const fluegge = (text, mehr) => {
@@ -145,8 +145,8 @@
     const OPA = 3;
     const flieger = wort.filter((w) => w.wahl).map((w, nr) => { const [g, i] = w.wahl; return fluegge(w.el.textContent, { wort: w, g, i, nr, b: inB[g][i], c: inC[g] && inC[g][i] }); });
     const opa = flieger.filter((f) => f.g === OPA);
-    const neuC = inWorte($('.af-zeile', bild), 'z');
-    const botschaft = [...inWorte($('.as-neu b', bild), 'z'), ...inWorte($('.as-neu', bild), 'z')].map((b, i) => fluegge(b.textContent, { g: OPA, i, nr: OPA + i, b, c: neuC[i], neu: true }));
+    const neuC = ['.af-zeile', '.af-unter'].flatMap((q) => inWorte($(q, bild), 'z'));
+    const botschaft = ['.as-neu b', '.as-neu'].flatMap((q) => inWorte($(q, bild), 'z')).map((b, i) => fluegge(b.textContent, { g: OPA, i, nr: OPA + i, b, c: neuC[i], neu: true }));
     botschaft.forEach((f) => { f.el.className = 'ab-neu'; });
     const worteAlle = [...flieger, ...botschaft];
     const zettel = $$('.as-klein > span', bild);
