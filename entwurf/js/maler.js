@@ -324,6 +324,7 @@
       davor.getContext('2d').drawImage(wand, 0, 0);
       anstrich = { i, q: 0, davor };
       if (rolle.da < 0.05) { rolle.x = W / bahnen / 2; rolle.y = 0; }
+      warteAb.kuerzer((weg) => Math.max(0.4, Math.min(weg / 0.52, weg + 0.35))); // gestrichen ist schon: Beim nächsten Wischen fallen die Streifen
       faul = 0;
       LQ.klang && LQ.klang.klick();
     }

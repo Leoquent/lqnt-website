@@ -438,7 +438,10 @@
       }
     }
     function stelle(hochkant) {
+      if (!W || !Ho) return;
       const o = buehneEl.getBoundingClientRect().top;
+      Object.assign(start, { x: 0.46, y: -0.3, g: 6 }); // jedes Mal von vorn gesucht, nie vom letzten Ergebnis aus
+      Object.assign(mitte, { x: 0.47, y: -0.08, g: 8 });
       messeWort();
       const schrift = wort.h / (parseFloat(standEl.parentNode.style.getPropertyValue('--klein')) || 1);
       const oben = $('.betriebswahl', buehneEl).offsetTop + $('.betriebswahl', buehneEl).offsetHeight + (hochkant ? 4 : Ho * 0.02) + schrift * 0.72;

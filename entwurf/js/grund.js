@@ -90,7 +90,8 @@
     let t0 = 0, n = 0;
     const naechster = el.nextElementSibling && el.nextElementSibling.classList.contains('akt') ? el.nextElementSibling : null;
     const schritt = (t) => {
-      if (!s.sichtbar) { s.laeuft = false; return; }
+      // Nach einem Seitenwechsel ist die Bühne ausgeblendet und hat keine Größe. Wer dann noch misst, rechnet mit 0 und findet nie zurück.
+      if (!s.sichtbar || !buehne.offsetHeight) { s.sichtbar = s.laeuft = false; return; }
       const dt = klemme((t - t0) / 1000, 0.001, 0.05);
       if (++n > 12) messeTakt(t - t0);
       t0 = t;
@@ -145,32 +146,41 @@
   addEventListener('touchstart', () => { finger = true; }, { passive: true });
   for (const was of ['touchend', 'touchcancel']) addEventListener(was, (e) => { finger = e.touches.length > 0; }, { passive: true });
   LQ.abwarten = (szene, strecke, offen) => {
-    const RESERVE = 0.6, RUHE = 0.3; // in Bühnenhöhen: so weit bleibt die nächste Idee weg, so lange steht das fertige Bild
+    const RESERVE = 0.6; // so weit bleibt die nächste Idee weg, in Bühnenhöhen
+    let ruhe = 0.3; // so lange steht das fertige Bild, ebenso in Bühnenhöhen
     const { el } = szene, naechster = el.nextElementSibling;
-    let hoehe = 0;
+    let hoehe = 0, grund = 0; // grund: die übliche Höhe, 0 heißt wie im CSS
     const setze = (n) => { hoehe = n; el.style.height = n ? (n * 100).toFixed(1) + 'lvh' : ''; LQ.neuMessen(); };
     const pruefe = () => {
       if (LQ.ruhig.matches || springt) return;
       const h = window.innerHeight, oben = el.getBoundingClientRect().top;
-      if (oben >= h) { if (hoehe) { szene.strecke = strecke; setze(0); } return; }
+      if (oben >= h) { if (hoehe !== grund) { szene.strecke = strecke; setze(grund); } return; }
       if (naechster.getBoundingClientRect().top < h) return; // sie ist schon zu sehen, jetzt darf sich nichts mehr verschieben
       const b = el.firstElementChild.offsetHeight, weg = Math.max(0, -oben) / b;
       if (offen()) { if (el.offsetHeight / b < weg + 2 + RESERVE) setze(weg + 2.5 + RESERVE); }
-      else if (hoehe && hoehe !== szene.strecke + RUHE + 2) { szene.strecke = Math.max(szene.strecke, weg); setze(szene.strecke + RUHE + 2); }
+      else if (hoehe && hoehe !== szene.strecke + ruhe + 2) { szene.strecke = Math.max(szene.strecke, weg); setze(szene.strecke + ruhe + 2); }
     };
     const kuerze = () => {
-      if (!hoehe || finger || springt || !el.offsetHeight || naechster.getBoundingClientRect().top > 0) return;
+      if (hoehe === grund || finger || springt || !el.offsetHeight || naechster.getBoundingClientRect().top > 0) return;
       const y = window.scrollY, lang = el.getBoundingClientRect().height;
       szene.strecke = strecke;
-      setze(0);
+      setze(grund);
       const um = el.getBoundingClientRect().height - lang;
       window.scrollTo({ top: y + um, behavior: 'instant' });
       document.dispatchEvent(new CustomEvent('versetzt', { detail: um })); // das ist kein Hochscrollen
     };
-    let ruhe = 0;
-    addEventListener('scroll', () => { if (hoehe) { clearTimeout(ruhe); ruhe = setTimeout(kuerze, 240); } }, { passive: true });
+    let uhr = 0;
+    addEventListener('scroll', () => { if (hoehe !== grund) { clearTimeout(uhr); uhr = setTimeout(kuerze, 240); } }, { passive: true });
     szene.strecke = strecke;
     LQ.beimScrollen(el, pruefe);
+    // Von jetzt an genügt weniger Weg. Kürzer wird nur, was unter dem Bildschirm liegt, zu sehen ist davon nichts.
+    pruefe.kuerzer = (fuer) => {
+      const n = fuer(Math.max(0, -el.getBoundingClientRect().top) / el.firstElementChild.offsetHeight);
+      if (n >= szene.strecke || naechster.getBoundingClientRect().top < window.innerHeight) return;
+      szene.strecke = strecke = n;
+      ruhe = 0.1;
+      setze(grund = n + ruhe + 2);
+    };
     return pruefe;
   };
 
