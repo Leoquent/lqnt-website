@@ -236,14 +236,14 @@
     };
     function starte() { if (laeuft || !sichtbar) return; laeuft = true; t0 = performance.now(); requestAnimationFrame(lauf); }
 
-    new IntersectionObserver((e) => { sichtbar = e[0].isIntersecting; if (sichtbar) { still = 0; starte(); } }, { rootMargin: '80px' }).observe(cv);
+    new IntersectionObserver((e) => { sichtbar = e.at(-1).isIntersecting; if (sichtbar) { still = 0; starte(); } }, { rootMargin: '80px' }).observe(cv);
     if (LQ.ruhig.matches) { selbst = true; geheIn('wartet'); } // ohne Bewegung liegt die Antwort gleich bereit
     // Kommt die Kette ganz ins Bild, stößt sie sich einmal selbst an
     new IntersectionObserver((e) => {
-      if (!e[0].isIntersecting || selbst || LQ.ruhig.matches) return;
+      if (!e.at(-1).isIntersecting || selbst || LQ.ruhig.matches) return;
       setTimeout(() => { if (!selbst && phase === 'steht' && sichtbar) { selbst = true; geheIn('laeuft'); } }, 700);
     }, { threshold: [0.8] }).observe(blatt);
     addEventListener('resize', () => { still = 0; starte(); });
-    LQ.kette = { geheIn: (p) => geheIn(p), steine, get phase() { return phase; } };
+    LQ.kette = { geheIn, steine, get phase() { return phase; } };
   };
 })();

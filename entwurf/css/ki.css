@@ -16,8 +16,8 @@
   --gross: min(23vw, 11.5svh);
   font-weight: 700; letter-spacing: -.055em; line-height: .9; font-size: calc(var(--gross) * var(--klein, 1)); color: #c6ccb6;
   opacity: var(--da); transform: translate(var(--neben), calc(var(--balken) - .81em)) skewX(var(--schief)); transform-origin: 50% 90%;
+  transition: color .3s;
 }
-.stand { transition: color .3s; }
 .fest .stand { color: var(--tinte); }
 
 .waage { position: absolute; z-index: 2; left: 50%; top: calc(var(--kante) - 22px); width: 128px; height: 20px; margin-left: -64px; background: var(--tinte); opacity: var(--da); pointer-events: none; }
@@ -48,7 +48,7 @@
 .fallkopf h3 { font-size: 1.1875rem; font-weight: 600; letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
 .w-heute { margin-top: 5px; font-size: .9375rem; line-height: 1.32; text-wrap: pretty; }
 .w-heute b, .w-nachher b { font-weight: 600; }
-.arbeitsblatt { background: #fcfcf6; color: #14180f; box-shadow: 0 1px 0 #c5caB6, 0 18px 40px -18px rgb(40 48 30 / .5); }
+.arbeitsblatt { background: #fcfcf6; color: #14180f; box-shadow: 0 1px 0 #c5cab6, 0 18px 40px -18px rgb(40 48 30 / .5); }
 #skizze { display: block; width: 100%; height: var(--skizze, 100px); border-bottom: 1px solid #dfe2d3; padding: 0; }
 .brief { position: relative; padding: .7em .9em .8em; --zh: 1.28; font-size: 15px; line-height: var(--zh); }
 .brief p { position: relative; overflow: hidden; padding: .08em 0 .16em 1.35em; }
@@ -58,11 +58,10 @@
 .brief .alt { font-family: Zettel, Outfit, cursive; font-size: 1.32em; line-height: .97; color: #434a37; }
 .brief .neu { display: none; }
 .brief .gut .alt { display: none; }
-.brief .gut .neu { display: inline; font-weight: 500; animation: tippen .5s steps(18); }
+.brief .gut .neu { display: block; font-weight: 500; animation: tippen .5s steps(18); }
 @keyframes tippen { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.brief .gut .neu { display: block; }
-.brief .streich .alt { text-decoration: line-through 2px; animation: strich .4s ease-out; }
-@keyframes strich { from { color: #434a37; opacity: 1; } to { color: #434a37; opacity: .35; } }
+.brief .streich .alt { text-decoration: line-through 2px; animation: verblasst .4s ease-out; }
+@keyframes verblasst { from { color: #434a37; opacity: 1; } to { color: #434a37; opacity: .35; } }
 /* Das hat der Betrieb davon: steht da, sobald alle vier Schritte sitzen */
 .ergebnis { padding-top: 12px; line-height: 1.16; opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .5s var(--sanft); }
 .fest .ergebnis { opacity: 1; transform: none; transition-delay: .5s; }

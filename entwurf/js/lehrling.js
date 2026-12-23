@@ -165,7 +165,7 @@
       wahl.forEach((k, i) => k.setAttribute('aria-pressed', BETRIEBE[i] === g));
       const k = wahl[BETRIEBE.indexOf(g)];
       auswahl.scrollTo({ left: k.offsetLeft - (auswahl.clientWidth - k.offsetWidth) / 2, behavior: LQ.ruhig.matches ? 'instant' : 'smooth' });
-      LQ.klang && LQ.klang.klick && LQ.klang.klick();
+      LQ.klang && LQ.klang.klick();
       if (LQ.ruhig.matches) { fuelle(); if (knapp) geheZu(0); else for (let i = 0; i < 4; i++) bild.schritt(i, true, true); return; }
       for (let i = 0; i < 4; i++) regel(i, false, false, true);
       zeige(0);
@@ -322,7 +322,7 @@
     const L = 1.45, Q = 1.0, H = 2.15, S = 0.17, K = 0.66;
     const ecken = [[-L, S, Q], [L, S, Q], [L, S, -Q], [-L, S, -Q]];
     const streben = [];
-    const strebe = (r, e, richtung) => streben.push({ regel: r, e, r: richtung, k: 0, ab: 0, tempo: 0 });
+    const strebe = (r, e, richtung) => streben.push({ regel: r, e, r: richtung, k: 0, ab: 0, warte: 0 });
     strebe(0, 0, [1, 0, 0]); strebe(0, 1, [-1, 0, 0]);
     strebe(1, 2, [-1, 0, 0]); strebe(1, 3, [1, 0, 0]);
     strebe(2, 0, [0, 0, -1]); strebe(2, 3, [0, 0, 1]);
@@ -341,7 +341,7 @@
     function schlage(i, ja) {
       if (!b) return;
       let n = 0;
-      for (const s of streben) if (s.regel === i) { if (ja) { s.k = 0.0001; s.ab = 0; s.warte = 0.28 + 0.16 * n++; } else { s.ab = 0.0001; } }
+      for (const s of streben) if (s.regel === i) { if (ja) { s.k = 0.0001; s.ab = 0; s.warte = 0.28 + 0.16 * n++; } else if (s.warte > 0) s.k = s.warte = 0; else s.ab = 0.0001; } // was noch gar nicht da war, kann nicht fallen
     }
     function schubse(d = 1) {
       const n = zahl();
@@ -358,7 +358,7 @@
     for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => { if (zieht && zieht.id === e.pointerId) { if (t === 'pointerup' && zieht.weg < 6) schubse(e.clientX > innerWidth / 2 ? -1 : 1); zieht = null; } });
 
     LQ.wenn('ki', () => {
-      try { b = new LQ.Buehne(cv, balken, { schatten: 1024, umfang: 3.3, dichteMax: 1.75 }); } catch (e) { buehneEl.classList.add('flach'); } // ohne 3D bleiben Wort, Brief und Regeln
+      try { b = new LQ.Buehne(cv, balken, { schatten: 1024, umfang: 3.3, dichteMax: 1.75 }); W = 0; } catch (e) { buehneEl.classList.add('flach'); } // ohne 3D bleiben Wort, Brief und Regeln
       LQ.lehrling = { szene, b, lage, waehle, BETRIEBE, bild };
     });
     // Wer mit der Tab-Taste bei den Regeln ankommt, wird an den Arbeitsplatz gebracht
@@ -369,7 +369,7 @@
     fuelle();
     addEventListener('resize', () => { passe(); wach = true; });
     document.addEventListener('welt', () => requestAnimationFrame(passe));
-    document.fonts.ready.then(() => { bild.male(); if (document.fonts.load) document.fonts.load('400 20px Zettel').then(passe); });
+    document.fonts.ready.then(() => { bild.male(); document.fonts.load('400 20px Zettel').then(passe); });
 
     if (LQ.ruhig.matches && !knapp) for (let i = 0; i < 4; i++) regel(i, true, true);
 

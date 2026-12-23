@@ -239,9 +239,9 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 .schild:not(.haupt) .icon :is(.kreide, .marke-an) { stroke: var(--lime); }
 .schild.auf .icon .kreide { animation: strich .5s .25s cubic-bezier(.5, 0, .3, 1) backwards; }
 .schild.auf .icon .kreide + .kreide { animation-delay: .7s; animation-duration: .35s; }
-.schild.auf .marke-an { animation: blink 1s steps(2, jump-none) 5; }
+.schild.auf .marke-an { animation: haken-blinkt 1s steps(2, jump-none) 5; }
 @keyframes strich { from { stroke-dashoffset: 1; } }
-@keyframes blink { from { opacity: 1; } to { opacity: 0; } }
+@keyframes haken-blinkt { from { opacity: 1; } to { opacity: 0; } }
 
 .bogen { position: absolute; left: -1px; right: -1px; top: calc(100% - 1px); margin: 0 !important; background: var(--flaeche); border: solid var(--kante); border-width: 0 1px; }
 .js .bogen { clip-path: inset(0 -1px 100% -1px); }
@@ -351,47 +351,57 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 @media (max-width: 639.98px) and (max-height: 740px) { .zug { opacity: 0; } }
 @media (max-width: 639.98px) and (max-height: 690px) { .wer p { font-size: 1rem; } .wer .womit { font-size: .9375rem; } .blatt { font-size: .875rem; gap: 6px; } .blatt b { font-size: 1rem; } }
 
-/* ---------- Schlussbild: beide Namen an einer Schnur ---------- */
+/* ---------- Schlussbild: beide Namen an einer Schnur, danach ein gemeinsames Schild ---------- */
 
 .strang {
-  --sack: min(7vw + 26px, 13svh);
+  --sack: min(7vw + 26px, 13svh); --zapfen: clamp(20px, 2.4vw, 40px); --hoehe: clamp(148px, 23svh, 190px);
   position: relative; display: flex; flex-direction: column;
-  padding: clamp(84px, 15svh, 150px) var(--rand) clamp(20px, 4svh, 60px);
+  padding: clamp(84px, 15svh, 150px) var(--rand) clamp(28px, 6svh, 72px);
   overflow: hidden; perspective: 1100px; background: var(--vanta);
 }
 .js .strang:not(.da) :is(.pointe, .schild, .mit) { visibility: hidden; }
 .strang .pointe { position: relative; z-index: 2; height: auto; margin: 0; font-size: min(12.7vw, 9.6svh); line-height: 1.02; user-select: none; -webkit-user-select: none; }
 .bestaubt .z.oben .g { background: none; color: inherit; }
-.paar { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; padding-top: clamp(66px, 11svh, 104px); }
-.strang .schild { height: clamp(148px, 24svh, 200px); padding: 14px; }
-.strang .schild:last-child { height: clamp(134px, 21svh, 176px); }
-.strang .schild:not(.haupt):hover { border-color: var(--lime); }
+.paar { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; align-items: start; padding-top: clamp(66px, 11svh, 104px); }
+.strang .schild { z-index: 2; height: var(--hoehe); cursor: pointer; }
+.strang .schild.haupt { z-index: 3; }
+.strang.eins .schild { cursor: default; }
+.strang .schild::before { transform: rotate(var(--lehn, 0rad)); transform-origin: 50% 100%; }
 .strang .schild strong { align-self: flex-start; font-size: clamp(1.45rem, 6.6vw, 2.4rem); line-height: 1; white-space: nowrap; }
-.strang .schild.schild > span { font-size: clamp(.9375rem, .8rem + .5vw, 1.375rem); font-weight: 500; }
-.strang .visite.visite { height: auto; min-height: clamp(162px, 24svh, 200px); padding-top: 28px; }
-.visite .v-marke { display: flex; align-items: center; gap: .4em; margin: 0 0 auto; color: var(--bone); font-size: 1.25rem !important; }
-.visite .v-marke svg { width: 1.5em; color: var(--lime); }
-.visite .v-marke b { font-weight: 700; letter-spacing: -.045em; line-height: 1; padding-bottom: .12em; }
-.strang .visite strong { margin-top: 18px; font-size: clamp(1.3rem, 5.6vw, 2rem); line-height: 1.02; white-space: normal; }
-.visite .v-ruf { display: flex; align-items: center; gap: .4em; margin-top: 8px; color: var(--lime); white-space: nowrap; letter-spacing: -.01em; }
-.visite .v-ruf svg { width: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
-.mit { grid-column: 1 / -1; grid-row: 2; justify-self: center; margin-top: clamp(22px, 5svh, 44px); display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 6px; background: none; border: 0; color: var(--stein); cursor: pointer; }
+.strang .visite { padding-top: 28px; transition: border-color .3s; }
+.strang .visite:hover, .eins .visite { border-color: var(--lime); }
+.strang .visite .v-marke { display: flex; align-items: center; gap: .6em; margin: 0 0 auto; color: var(--bone); font-size: 1rem; }
+.visite .v-marke svg { flex: none; width: 2em; color: var(--lime); }
+.visite .v-marke b { font-weight: 500; letter-spacing: -.01em; line-height: 1.12; }
+.strang .visite strong { font-size: clamp(1.6rem, 7.2vw, 2.6rem); font-weight: 700; padding-bottom: .1em; margin-bottom: -.1em; }
+/* Der Zapfen links passt in die Nut rechts, wie bei zwei Balken */
+.zapfen, .nut { position: absolute; top: 40%; height: 21%; width: var(--zapfen); }
+.zapfen { left: calc(100% - 1px); background: var(--lime); }
+.zapfen::before, .zapfen::after { content: ''; position: absolute; left: 50%; top: 50%; width: 58%; height: max(3px, 9%); background: var(--vanta); transform: translate(-50%, -50%) scale(0); transition: transform .5s .1s cubic-bezier(.3, 2.1, .5, 1); }
+.eins .zapfen::before { transform: translate(-50%, -50%) scale(1); }
+.eins .zapfen::after { transform: translate(-50%, -50%) rotate(90deg) scale(1); }
+.nut { left: -1px; background: var(--vanta); border: 1px solid; border-color: inherit; border-left: 0; }
+.mit { grid-column: 1 / -1; grid-row: 2; justify-self: center; margin-top: clamp(22px, 5svh, 44px); display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 6px; background: none; border: 0; color: var(--stein); cursor: pointer; transition: opacity .2s, visibility .2s; }
 .mit:hover { color: var(--bone); }
 .mit svg { width: 24px; fill: none; stroke: var(--lime); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: zug 2.2s cubic-bezier(.4, 0, .2, 1) infinite; }
-.mit.fertig { opacity: 0; pointer-events: none; }
+.zieht-an .mit { opacity: 0; pointer-events: none; }
+.eins .mit { visibility: hidden; }
+/* Der Knopf fällt hinter dem gemeinsamen Schild hervor und hängt dann an zwei kurzen Fäden */
+.anhang { position: relative; z-index: 1; grid-column: 1 / -1; grid-row: 2; justify-self: center; margin: 0; padding-top: 26px; }
+.anhang::before, .anhang::after { content: ''; position: absolute; top: -10px; width: 2px; height: 37px; background: var(--lime); }
+.anhang::before { left: 12%; } .anhang::after { right: 12%; }
+.js .strang:not(.eins) .anhang { visibility: hidden; }
 @media (min-width: 760px) {
-  .strang { min-height: min(72svh, 860px); padding-bottom: clamp(74px, 13svh, 140px); }
+  .strang { --hoehe: clamp(184px, 31svh, 330px); min-height: min(72svh, 860px); padding-bottom: clamp(48px, 9svh, 110px); }
   .strang .pointe { font-size: min(7.5vw, 17svh); } .strang .pointe br { display: none; }
-  .paar { grid-template-columns: minmax(0, 1.5fr) auto minmax(0, 1fr); gap: clamp(20px, 3.4vw, 64px); }
+  .paar { grid-template-columns: minmax(0, 1.5fr) auto minmax(0, 1fr); column-gap: clamp(24px, 3.6vw, 68px); }
   .mit { grid-column: 2; grid-row: 1; margin-top: 24px; flex-direction: column; align-self: start; font-size: 1.0625rem; }
-  .strang .schild { height: clamp(190px, 32svh, 350px); max-height: none; min-height: 0; padding: clamp(18px, 1.8vw, 28px); }
-  .strang .schild:last-child { grid-column: 3; height: clamp(180px, 28svh, 300px); }
+  .strang .schild { padding: clamp(18px, 1.8vw, 28px); }
   .strang .schild strong { font-size: clamp(2rem, 4vw, 5rem); }
-  .strang .visite.visite { min-height: clamp(190px, 31svh, 320px); padding-top: clamp(34px, 3vw, 46px); }
-  .visite .v-marke { font-size: clamp(1.5rem, 1.9vw, 2.2rem) !important; }
-  .strang .visite strong { font-size: clamp(1.7rem, 2.65vw, 3.3rem); white-space: nowrap; }
-  .visite strong br { display: none; }
-  .visite .v-ruf { margin-top: clamp(8px, .9vw, 14px); }
+  .strang .visite { grid-column: 3; padding-top: clamp(32px, 2.8vw, 44px); }
+  .strang .visite .v-marke { font-size: clamp(1.0625rem, 1.35vw, 1.6rem); }
+  .strang .visite strong { font-size: clamp(2.3rem, 4.2vw, 5.2rem); }
+  .zapfen, .nut { top: 36%; height: 20%; }
 }
 
 /* ---------- Kontakt ---------- */
@@ -501,7 +511,16 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 .tor i { position: absolute; left: 0; right: 0; height: calc(50% + 1px); background: var(--tor, var(--lime)); }
 .tor i:first-child { top: 0; }
 .tor i:nth-child(2) { bottom: 0; }
-.tor b { position: absolute; left: var(--rand); top: 50%; transform: translateY(-50%); font-weight: 600; letter-spacing: -.045em; line-height: .95; font-size: clamp(3rem, 12vw, 11rem); max-width: calc(100% - 2 * var(--rand)); }
+.lader { --p: 0; --dauer: 0ms; position: absolute; left: var(--rand); top: 50%; max-width: calc(100% - 2 * var(--rand)); margin: 0; transform: translateY(-50%); }
+.lader[hidden] { display: none; }
+.lader b { display: block; padding: .04em .04em .2em 0; font-weight: 600; letter-spacing: -.045em; line-height: .95; font-size: clamp(3rem, 12vw, 11rem); }
+.lader-blass { opacity: .2; }
+/* Zwei gegenläufige Verschiebungen decken den dunklen Satz von links nach rechts auf. Das schafft die Grafikkarte allein. */
+.lader-voll { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; transform: translateX(calc((var(--p) - 1) * 100%)); }
+.lader-voll b { transform: translateX(calc((1 - var(--p)) * 100%)); }
+.lader u { display: block; height: clamp(4px, .55vw, 8px); background: currentColor; opacity: .2; }
+.lader .lader-stand { position: absolute; left: 0; right: 0; bottom: 0; opacity: 1; transform: scaleX(var(--p)); transform-origin: 0 0; }
+.lader-voll, .lader-voll b, .lader-stand { transition: transform var(--dauer) cubic-bezier(.3, .5, .3, 1); will-change: transform; }
 .tor.offen, .tor.auf { visibility: visible; }
 
 @media (prefers-reduced-motion: reduce) {

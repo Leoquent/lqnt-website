@@ -54,7 +54,7 @@
     let zone = 0;        // Scrollbereich: 0 vor, 1 nach dem Einschalten
     let weit = 0;        // 0 Taschenlampe, 1 ganzer Raum
     let flacker = 9;
-    let x = 0.3, y = 0.45, zx = 0, zy = 0, maus = 0, letzte = -9;
+    let x = 0, y = 0, zx = 0, zy = 0, maus = 0, letzte = -9;
     let w = 0.05, wv = 0; // Pendel der Lampe
     let B = 0, H = 0;
 
@@ -85,7 +85,11 @@
 
     if (LQ.ruhig.matches) schalte(true, false);
     LQ.akt(akt, (p, dt, t) => {
-      if (!B || B !== ort.clientWidth || H !== ort.clientHeight) { B = ort.clientWidth; H = ort.clientHeight; verlege(); }
+      if (B !== ort.clientWidth || H !== ort.clientHeight) {
+        if (!B) { x = ort.clientWidth * 0.3; y = ort.clientHeight * 0.45; }
+        B = ort.clientWidth; H = ort.clientHeight;
+        verlege();
+      }
       const z = strecke.kurz ? zone : p > 0.56 ? 1 : p < 0.5 ? 0 : zone;
       if (z !== zone) { zone = z; if (!vonHand || (z === 1) !== an) schalte(z === 1, false); vonHand = false; }
 
@@ -94,8 +98,8 @@
       const sx = frei ? B * (0.4 + 0.3 * Math.sin(t * 0.52 + p * 5)) : zx;
       const sy = frei ? H * (0.47 + 0.2 * Math.sin(t * 0.83 + 1 + p * 3)) : zy;
       const k = 1 - Math.exp(-dt * (frei ? 2.4 : 13));
-      x += (sx - (x <= 1 ? x * B : x)) * k + (x <= 1 ? x * B - x : 0);
-      y += (sy - (y <= 1 ? y * H : y)) * k + (y <= 1 ? y * H - y : 0);
+      x += (sx - x) * k;
+      y += (sy - y) * k;
 
       flacker += dt;
       const ziel = an && flacker > 0.98 ? 1 : 0;
@@ -180,7 +184,7 @@
   function eisblumen(W, H) {
     const m = 1100 / Math.max(W, H);
     const c = LQ.leinwand(W * m, H * m);
-    const g = c.getContext('2d');
+    const g = c.getContext('2d', { willReadFrequently: true }); // viele kurze Striche mit „darken“: Das malt der Prozessor schneller als die Grafikkarte
     const w = LQ.wuerfel(2024);
     const kurz = Math.min(c.width, c.height);
     g.fillStyle = '#fff';
@@ -221,6 +225,8 @@
     return c;
   }
 
+  LQ.vorab.push([LQ.VS_FLAECHE, FS_LUFT]);
+
   LQ.teile.Heizung = function () {
     const akt = $('#idee-heizung');
     const ort = $('.idee', akt);
@@ -244,7 +250,7 @@
     // Der Regler bleibt, wo man ihn hinstellt. Wer schon bei Ahhh. ist, kann direkt weiterscrollen.
     const strecke = LQ.abkuerzen(akt, () => { pHand = -1; });
     regler.addEventListener('input', () => { pHand = p; vonHand = ziel = +regler.value; });
-    regler.addEventListener('change', () => { if (vonHand >= 19) strecke.los(); });
+    regler.addEventListener('change', () => { if (vonHand >= 23.5) strecke.los(); });
 
     function passe() {
       const w = laut.clientWidth;
@@ -286,25 +292,28 @@
       streck = klemme((h * 0.8) / (fs * 0.74), 1, 2.5);
       laut.style.fontSize = fs.toFixed(1) + 'px';
       vorher = '';
-      if (f && frostig !== B + 'x' + H) { frostig = B + 'x' + H; f.groesse(); eis(eisblumen(B, H)); }
+      if (f) f.groesse();
     }
+    // Eisblumen passend zum Format. Das dauert einen Moment, deshalb nicht bei jedem Schritt, wenn jemand das Fenster zieht.
+    let uhrEis = 0;
+    function vereise() { if (f && B && frostig !== B + 'x' + H) { frostig = B + 'x' + H; eis(eisblumen(B, H)); } }
 
     LQ.wenn('webdesign', () => {
-      const los = () => { passe(); };
-      document.fonts.load('1000 100px Dehnung', 'BrAh.').then(los, los);
+      document.fonts.load('1000 100px Dehnung', 'BrAh.').then(passe, passe);
       f = LQ.flaeche($('.luft', ort), FS_LUFT, 1);
       if (!f) { ort.classList.add('ohne-gl'); return; } // ohne 3D wechselt nur die Farbe
       f.rauschen(0);
       eis = f.bild(1);
       f.gl.uniform1i(f.u.tR, 0); f.gl.uniform1i(f.u.tE, 1);
       passe();
+      vereise();
       bereit = true;
     });
-    addEventListener('resize', () => { if (Math.abs(ort.clientWidth - B) > 1 || Math.abs(ort.clientHeight - H) > 1) passe(); });
     document.addEventListener('betrieb', () => { if (B) passe(); });
 
     LQ.akt(akt, (tiefe, dt, t) => {
       p = tiefe;
+      if (B !== ort.clientWidth || H !== ort.clientHeight) { passe(); clearTimeout(uhrEis); uhrEis = setTimeout(vereise, 150); }
       if (f && f.guete !== LQ.guete) f.groesse();
       if (pHand < 0) { ziel = misch(8, 24, stufe(p, 0.1, 0.86)); regler.value = ziel; }
       else if (!strecke.kurz) { // Von der eingestellten Temperatur aus wärmt das Scrollen nur noch weiter, es springt nie zurück

@@ -9,9 +9,9 @@
 <meta name="description" content="Entwurf: Ich baue Ihnen eine Website, die zeigt, was Sie können, und richte KI so ein, dass Ihr Team sie selbst beherrscht.">
 <meta name="theme-color" content="#050505">
 <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/stil.css?92c20a26">
-<link rel="stylesheet" href="css/webdesign.css?c46b3255">
-<link rel="stylesheet" href="css/ki.css?a3ccaa77">
+<link rel="stylesheet" href="css/stil.css?e944bb75">
+<link rel="stylesheet" href="css/webdesign.css?92cde922">
+<link rel="stylesheet" href="css/ki.css?62efcc6b">
 <script>
   // Nur wenn Skripte laufen, wird der Auftritt vorbereitet. Ohne Skript steht alles sofort da.
   document.documentElement.classList.add('js');
@@ -198,7 +198,7 @@
   </section>
 
   <section class="arbeiten" id="arbeiten" data-grund="dunkel" aria-labelledby="arbeiten-titel">
-    <div class="lk-kopf">
+    <div class="a-kopf">
       <h2 id="arbeiten-titel" data-baut="worte">Und das ist gebaut.</h2>
       <p>Drei echte Auftritte. Jeder sieht nach dem aus, dem er gehört.</p>
     </div>
@@ -515,19 +515,20 @@
 
 <!-- ====================================================================
      SCHLUSSBILD: Die Schnur vom Anfang kommt wieder, jetzt hängen beide Namen daran.
-     Wer daran zieht, macht aus dem Fragezeichen ein Ausrufezeichen.
+     Wer daran zieht, macht aus dem Fragezeichen ein Ausrufezeichen und aus zwei Schildern eines.
      ==================================================================== -->
 <section class="strang" id="strang" data-auf="webdesign ki" hidden data-grund="dunkel" aria-labelledby="strang-satz">
   <canvas class="staub" aria-hidden="true"></canvas>
   <h2 class="pointe" id="strang-satz">Ziehen wir <br>an einem Strang?</h2>
   <div class="paar">
-    <a class="schild haupt" href="#anfrage"><strong data-name="Ihr Betrieb">Ihr Betrieb</strong><span>Nachricht schreiben</span></a>
+    <div class="schild haupt"><strong data-name="Ihr Betrieb">Ihr Betrieb</strong><i class="zapfen" aria-hidden="true"></i></div>
     <button class="mit" type="button"><span>Ziehen Sie mit</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></button>
-    <a class="schild visite" href="tel:+4917647177623" aria-label="Leonid Ryazanskiy anrufen: 0176 47 177 623">
-      <span class="v-marke"><svg viewBox="500 440 1140 1105" fill="currentColor" aria-hidden="true"><path d="M584 483h128v377h328v120H584Z"/><path d="M1538 731.500A255.300 255.300 0 1 1 1027.400 731.500A255.300 255.300 0 1 1 1538 731.500ZM1406 731.500A123.300 123.300 0 1 0 1159.400 731.500A123.300 123.300 0 1 0 1406 731.500ZM1265 798.700l84.900-84.900L1555 919l-84.800 84.800Z"/><path d="M910.400 1028h129.500v475H934.700L711.700 1235.900v267H584V1030.400h124.700l201.700 239.200Z"/><path d="M1090.200 1028h464.800v120h-176.700v355h-127.600v-355h-160.500Z"/></svg><b>leoquent</b></span>
-      <strong>Leonid <br>Ryazanskiy</strong>
-      <span class="v-ruf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500 4 5c0 8.500 6.500 15 15 15l1.500-3-4-2.500-2 1.500c-2.500-1.200-4.300-3-5.500-5.500l1.500-2Z"/></svg>0176 47 177 623</span>
-    </a>
+    <div class="schild visite">
+      <i class="nut" aria-hidden="true"></i>
+      <span class="v-marke"><svg viewBox="500 440 1140 1105" fill="currentColor" aria-hidden="true"><path d="M584 483h128v377h328v120H584Z"/><path d="M1538 731.500A255.300 255.300 0 1 1 1027.400 731.500A255.300 255.300 0 1 1 1538 731.500ZM1406 731.500A123.300 123.300 0 1 0 1159.400 731.500A123.300 123.300 0 1 0 1406 731.500ZM1265 798.700l84.900-84.900L1555 919l-84.800 84.800Z"/><path d="M910.400 1028h129.500v475H934.700L711.700 1235.900v267H584V1030.400h124.700l201.700 239.200Z"/><path d="M1090.200 1028h464.800v120h-176.700v355h-127.600v-355h-160.500Z"/></svg><b>Leonid <br>Ryazanskiy</b></span>
+      <strong>leoquent</strong>
+    </div>
+    <p class="anhang"><a class="knopf" href="#kontakt"><span>Erstgespräch vereinbaren</span></a></p>
   </div>
 </section>
 
@@ -587,23 +588,23 @@
   <nav aria-label="Rechtliches"><a href="#webdesign">Webdesign</a><a href="#ki">KI im Betrieb</a><a href="https://lqnt.de/impressum/">Impressum</a><a href="https://lqnt.de/datenschutz/">Datenschutz</a></nav>
 </footer>
 
-<div class="tor" id="tor" aria-hidden="true"><i></i><i></i><b></b></div>
+<div class="tor" id="tor" aria-hidden="true"><i></i><i></i><p class="lader"><b class="lader-blass"></b><span class="lader-voll"><b></b></span><u></u><u class="lader-stand"></u></p></div>
 
-<script src="js/grund.js?95e9dac6" defer></script>
+<script src="js/grund.js?ce3997cc" defer></script>
 <script src="js/ton.js?e2abf371" defer></script>
 <script src="js/rollo.js?080899fa" defer></script>
-<script src="js/schnur.js?745da337" defer></script>
+<script src="js/schnur.js?c594a406" defer></script>
 <script src="js/start.js?38e855a1" defer></script>
-<script src="js/bau3d.js?cce69fe1" defer></script>
-<script src="js/maler.js?b9cebba7" defer></script>
-<script src="js/ideen.js?84c67962" defer></script>
-<script src="js/skizzen.js?1cd14524" defer></script>
-<script src="js/lehrling.js?6e906a8e" defer></script>
-<script src="js/domino.js?a9d5a982" defer></script>
+<script src="js/bau3d.js?fd828693" defer></script>
+<script src="js/maler.js?e7991be1" defer></script>
+<script src="js/ideen.js?c223aaf9" defer></script>
+<script src="js/skizzen.js?c2c59830" defer></script>
+<script src="js/lehrling.js?73fa0873" defer></script>
+<script src="js/domino.js?b8a0bcba" defer></script>
 <script src="js/ki.js?5bca2eba" defer></script>
-<script src="js/faden.js?796d00cc" defer></script>
-<script src="js/aufbau.js?24e95231" defer></script>
+<script src="js/faden.js?99126084" defer></script>
+<script src="js/aufbau.js?fca08383" defer></script>
 <script src="js/kontakt.js?78630d39" defer></script>
-<script src="js/seite.js?d2199f67" defer></script>
+<script src="js/seite.js?d1145c7b" defer></script>
 </body>
 </html>

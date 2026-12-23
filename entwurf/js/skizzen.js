@@ -34,7 +34,7 @@
   const blass = (c, a, tu) => { if (a <= 0.004) return; const v = c.globalAlpha; c.globalAlpha = v * klemme(a); tu(); c.globalAlpha = v; };
   const haken = (c, x, y, g, k = 1, o = {}) => zug(c, [[x - g * 0.5, y], [x - g * 0.12, y + g * 0.38], [x + g * 0.56, y - g * 0.44]], { k, d: 3, ...o });
   const siegel = (c, x, y, k) => { if (k <= 0) return; const g = 13 * (1 + 0.5 * Math.sin(k * Math.PI)) * Math.min(1, k * 2); kasten(c, x - g, y - g, g * 2, g * 2, { f: L }); haken(c, x, y, g, stufe(k, 0.4, 1)); };
-  const zeilen = (c, x, y, b, n, k, ab = 9, s = M) => { for (let i = 0; i < n; i++) { const q = klemme(k * n - i); if (q > 0) zug(c, [[x, y + i * ab], [x + b * (i === n - 1 ? 0.6 : 0.92 + 0.08 * zufall(i + x))  * q, y + i * ab]], { s, d: 2.5 }); } };
+  const zeilen = (c, x, y, b, n, k, ab = 9, s = M) => { for (let i = 0; i < n; i++) { const q = klemme(k * n - i); if (q > 0) zug(c, [[x, y + i * ab], [x + b * (i === n - 1 ? 0.6 : 0.92 + 0.08 * zufall(i + x)) * q, y + i * ab]], { s, d: 2.5 }); } };
   const blatt = (c, x, y, b, h, o = {}) => { c.fillStyle = 'rgb(40 48 30 / .14)'; c.fillRect(x + 3, y + 4, b, h); kasten(c, x, y, b, h, { f: W, ...o }); };
   const welle = (c, x, y, b, h, k, s = T) => { const n = Math.floor(b / 5); for (let i = 0; i < n; i++) { const a = h * (0.2 + 0.8 * Math.abs(Math.sin(i * 1.3 + x) * Math.cos(i * 0.47 + y))) * k; zug(c, [[x + i * 5, y - a / 2 - 0.8], [x + i * 5, y + a / 2 + 0.8]], { s, d: 2.4 }); } };
   const gedreht = (c, x, y, w, tu) => { c.save(); c.translate(x, y); c.rotate(w); tu(); c.restore(); };
@@ -53,7 +53,7 @@
     const zit = 1 - s[0], A = [22, 112], B = [246, 112], C = [212, 34], D = [56, 34];
     const f = (u, v) => [misch(misch(D[0], C[0], u), misch(A[0], B[0], u), v), misch(D[1], A[1], v)];
     const bogen = Math.PI * (1.08 + 0.5 * s[0]), sx = 134 + Math.cos(bogen) * 128, sy = 112 + Math.sin(bogen) * 100;
-    blass(c, s[0], () => { c.beginPath(); c.arc(134, 112, 1, 0, 0); for (let i = 0; i <= 40; i++) { const w = Math.PI * (1.08 + (0.84 * i) / 40); const p = [134 + Math.cos(w) * 128, 112 + Math.sin(w) * 100]; i ? c.lineTo(...p) : c.moveTo(...p); } c.strokeStyle = M; c.lineWidth = 2; c.setLineDash([3, 5]); c.stroke(); c.setLineDash([]); });
+    blass(c, s[0], () => { c.beginPath(); for (let i = 0; i <= 40; i++) { const w = Math.PI * (1.08 + (0.84 * i) / 40); const p = [134 + Math.cos(w) * 128, 112 + Math.sin(w) * 100]; i ? c.lineTo(...p) : c.moveTo(...p); } c.strokeStyle = M; c.lineWidth = 2; c.setLineDash([3, 5]); c.stroke(); c.setLineDash([]); });
     zug(c, [A, B, C, D], { zu: 1, zit: zit * 0.7, f: s[0] > 0.5 ? H : null });
     for (let r = 0; r < 3; r++) for (let q = 0; q < 7; q++) {
       if (r === 2 && (q === 1 || q === 2)) continue;
@@ -83,7 +83,8 @@
       wort(c, 'Baumarkt', 0, -43.5, 12, { an: 'center' }); wort(c, '15.12.', -25, -27.5, 11); wort(c, '2 Ventile', -25, -3.5, 11); zug(c, [[-26, 12], [22, 12]], { s: M, d: 2.4 }); zug(c, [[-26, 20], [24, 20]], { s: T, d: 1.4 }); wort(c, 'Summe', -25, 33.5, 11); zug(c, [[14, 34], [25, 34]], { d: 2.5 });
     });
     ['Weber', 'Brandt', 'Klein'].forEach((n, i) => { const j = i === 1; kasten(c, 142, 12 + i * 42, 82, 30, { f: j && b > 0.5 ? L : W, s: b > 0 ? (j ? T : M) : M, d: j ? 2.4 : 1.8 }); wort(c, 'Fam. ' + n, 151, 27.5 + i * 42, 12, { f: j || b === 0 ? T : '#7d846c' }); });
-    if (b > 0) zug(c, [[96, 66], [120, 69], [140, 69]], { k: b, d: 2.4 }), b > 0.9 && zug(c, [[132, 62], [141, 69], [132, 76]], { d: 2.4 });
+    if (b > 0) zug(c, [[96, 66], [120, 69], [140, 69]], { k: b, d: 2.4 });
+    if (b > 0.9) zug(c, [[132, 62], [141, 69], [132, 76]], { d: 2.4 });
     const k = s[2];
     if (k > 0) { zug(c, [[224, 69], [240, 69], [240, 34], [256, 34]], { k, d: 2.4 }); zug(c, [[240, 69], [240, 102], [256, 102]], { k, d: 2.4 }); }
     [['Ausgabe', 8], ['Rechnung', 76]].forEach(([n, y], i) => { const q = nach(k, i, 2); blass(c, 0.3 + q, () => blatt(c, 258, y, 126, 54, { s: q > 0 ? T : M })); blass(c, q, () => { wort(c, n, 268, y + 15, 13); if (i) { kasten(c, 266, y + 26, 82 * q, 18, { f: L, s: null }); wort(c, '+ 2 Ventile', 270, y + 35.5, 12); } else zeilen(c, 268, y + 32, 84, 2, q, 11, T); }); });
@@ -166,7 +167,7 @@
         else kasten(c, 20, y(i) - 9, 92 * k, 18, { f: k > 0 ? L : null, s: null });
         if (k < 1) blass(c, 1 - k, () => zug(c, [[24, y(i)], [24 + 60, y(i)]], { s: M, d: 2.5 }));
         blass(c, k, () => wort(c, l, 24, y(i) + 0.5, 13)); blass(c, q, () => wort(c, r, x2 + 24, y(i) + 0.5, 13, { f: falsch && s[2] > 0.4 ? R : T }));
-        if (!falsch) haken(c, x2 + 14, y(i), 11, q, { d: 2.4 }); else if (q > 0.5) blass(c, 1, () => wort(c, '≠', x2 + 14, y(i) + 0.5, 15, { an: 'center', f: s[2] > 0.2 ? R : T }));
+        if (!falsch) haken(c, x2 + 14, y(i), 11, q, { d: 2.4 }); else if (q > 0.5) wort(c, '≠', x2 + 14, y(i) + 0.5, 15, { an: 'center', f: s[2] > 0.2 ? R : T });
       });
     });
     // Zwei Platten im Schnitt: So sieht der Unterschied aus. Darunter die Mail.
@@ -191,7 +192,7 @@
     });
     frage(c, mx + 13, my - 45, stufe(s[1], 0.5, 1) * (1 - s[2]), 11);
     const b = weich(s[1]);
-    ['Halle', 'Brandt', 'Schule'].forEach((n, i) => { const j = i === 1, y = 12 + i * 42; zug(c, [[148, y + 14], [148, y], [166, y - 1], [184, y], [184, y]], { s: null }); kasten(c, 146, y, 80, 30, { f: j && b > 0.5 ? L : W, s: j && b > 0 ? T : M, d: j ? 2.4 : 1.8 }); zug(c, [[153, y + 22], [153, y + 14], [160, y + 8], [167, y + 14], [167, y + 22]], { zu: 1, d: 1.6, s: j || !b ? T : '#7d846c' }); wort(c, n, 174, y + 15.5, 13, { f: j || !b ? T : '#7d846c' }); });
+    ['Halle', 'Brandt', 'Schule'].forEach((n, i) => { const j = i === 1, y = 12 + i * 42; kasten(c, 146, y, 80, 30, { f: j && b > 0.5 ? L : W, s: j && b > 0 ? T : M, d: j ? 2.4 : 1.8 }); zug(c, [[153, y + 22], [153, y + 14], [160, y + 8], [167, y + 14], [167, y + 22]], { zu: 1, d: 1.6, s: j || !b ? T : '#7d846c' }); wort(c, n, 174, y + 15.5, 13, { f: j || !b ? T : '#7d846c' }); });
     if (b > 0) zug(c, [[120, 69], [143, 69]], { k: b, d: 2.4 });
     const k = s[2]; if (k > 0) zug(c, [[226, 69], [250, 69]], { k, d: 2.4 });
     blass(c, 0.3 + k, () => blatt(c, 252, 6, 132, 126, { s: k > 0 ? T : M }));

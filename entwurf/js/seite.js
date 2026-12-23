@@ -61,8 +61,11 @@
     for (const a of $$('[data-ki]')) { a.dataset.sonst = a.dataset.sonst || a.hash; a.href = id === 'ki' ? a.dataset.ki : a.dataset.sonst; }
     for (const a of $$('.wege a')) { if (a.hash === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
     document.dispatchEvent(new CustomEvent('welt', { detail: id }));
+    LQ.baue(id);
     bestelle();
   }
+  // Die Seite ist zu sehen, keine Tür mehr davor
+  const offen = () => document.dispatchEvent(new CustomEvent('offen', { detail: jetzt }));
   const weltVon = (ziel) => {
     const w = ziel && ziel.closest('.welt, [data-auf]');
     if (!w) return null;
@@ -108,24 +111,30 @@
     if (!ziel) return;
     const welt = weltVon(ziel);
     if (hoehe !== undefined) { // zurück oder vor im Verlauf
-      if (welt && welt !== jetzt) { zeigeWelt(welt); fokus(ziel); }
+      if (welt && welt !== jetzt) { zeigeWelt(welt); fokus(ziel); offen(); }
       anStelle(hoehe);
       return;
     }
     if (!welt || welt === jetzt) { springe(ziel, LQ.ruhig.matches ? 'instant' : 'smooth'); return; }
-    if (LQ.ruhig.matches || !von || !Element.prototype.animate) { zeigeWelt(welt); springe(ziel, 'instant'); fokus(ziel); return; }
+    if (LQ.ruhig.matches || !von || !Element.prototype.animate) { zeigeWelt(welt); springe(ziel, 'instant'); fokus(ziel); offen(); return; }
 
     const tor = $('#tor');
     const [oben, unten] = $$('i', tor);
-    const wort = $('b', tor);
+    const lader = $('.lader', tor);
     const [f, t, text] = farben[welt];
     const r = von.getBoundingClientRect();
     const walze = $('.walze', von); // Ist die Karte ausgerollt, wächst die Tür aus der ganzen Karte
     const unterkante = walze ? walze.getBoundingClientRect().bottom : r.bottom;
     tor.style.setProperty('--tor', f);
     tor.style.color = t;
-    wort.textContent = ziel.id === welt ? text : '';
+    for (const b of $$('b', lader)) b.textContent = text;
+    // Der Satz füllt sich, während die Seite dahinter entsteht. Das läuft auf der Grafikkarte weiter, auch wenn der Rechner gerade viel zu tun hat.
+    const fuelle = (p, ms) => { lader.style.setProperty('--dauer', ms + 'ms'); lader.style.setProperty('--p', p); };
+    lader.hidden = !text;
+    fuelle(0, 0);
     tor.classList.add('auf');
+    lader.getBoundingClientRect();
+    fuelle(0.3, 620);
     const W = innerWidth;
     const H = innerHeight;
     LQ.klang && LQ.klang.holz(0.5, 0.7);
@@ -136,11 +145,22 @@
     zeigeWelt(welt);
     springe(ziel, 'instant');
     fokus(ziel);
-    await new Promise((q) => setTimeout(q, 160));
+    const ruh = (ms) => new Promise((q) => setTimeout(q, ms));
+    if (text) {
+      let fertig = false;
+      LQ.baue(welt).then(() => { fertig = true; });
+      for (const bis = performance.now() + 6000; !fertig && performance.now() < bis;) {
+        fuelle(Math.min(0.94, 0.42 + 0.5 * LQ.gebaut(welt)), 700);
+        await ruh(70);
+      }
+      fuelle(1, 300);
+      await ruh(360);
+    } else await ruh(160);
     const takt2 = { duration: 620, easing: 'cubic-bezier(.75,0,.2,1)', fill: 'both' };
-    wort.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'both' });
+    lader.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'both' });
     const auf = oben.animate([{ transform: 'none' }, { transform: 'translateY(-101%)' }], takt2);
     const zu = unten.animate([{ transform: 'none' }, { transform: 'translateY(101%)' }], takt2);
+    offen();
     await auf.finished;
     tor.classList.remove('auf');
     for (const a of [...tor.getAnimations({ subtree: true }), auf, zu]) a.cancel();
@@ -171,7 +191,7 @@
     erinnere();
   }
 
-  /* ---------- Schlussbild: Beide Namen hängen an einer Schnur ---------- */
+  /* ---------- Schlussbild: Beide Namen hängen an einer Schnur. Wer zieht, macht daraus ein Schild. ---------- */
   function strang() {
     const ort = $('#strang');
     const satz = $('.pointe', ort);
@@ -181,7 +201,11 @@
     const setze = () => {
       const s = name.parentNode, stil = getComputedStyle(s);
       const w = s.clientWidth - 2 * parseFloat(stil.paddingLeft);
-      LQ.setzeEin(name, LQ.betrieb || name.dataset.name, w, s.clientHeight * 0.46, { zeile: 1, max: Math.min(104, w * 0.2), vier: true });
+      LQ.setzeEin(name, LQ.betrieb || name.dataset.name, w, s.clientHeight * 0.6, { zeile: 1, max: Math.min(104, w * 0.3), vier: true });
+    };
+    const eins = () => {
+      ort.classList.add('eins');
+      if (document.activeElement === mit) $('.anhang a', ort).focus({ preventScroll: true });
     };
     const baue = () => {
       if (schnur || !ort.offsetWidth) return;
@@ -189,13 +213,21 @@
       setze();
       const text = satz.textContent;
       schnur = new LQ.Schnur({
-        ort, canvas: $('.staub', ort), text: satz, schilder: $$('.schild', ort),
+        ort, canvas: $('.staub', ort), text: satz, schilder: $$('.schild', ort), anhang: $('.anhang', ort),
         auftritt: true, haelt: true,
         wende: { locker: text, straff: text.replace('?', '!') },
-        gerissen() { clearTimeout(uhr); mit.classList.add('fertig'); },
+        gerissen() { clearTimeout(uhr); ort.classList.add('zieht-an'); schnur.verbinde(); },
+        eins,
       });
       if (LQ.ruhig.matches) schnur.stehend();
       LQ.strang = schnur;
+    };
+    const ziehe = () => {
+      if (!schnur || schnur.griff || schnur.automat) return;
+      clearTimeout(uhr);
+      if (schnur.bund) schnur.zupfe(schnur.breite / 2, 900);
+      else if (LQ.ruhig.matches) { ort.classList.add('zieht-an'); schnur.verbinde(); schnur.stehend(); eins(); }
+      else schnur.zieheSelbst(0.5);
     };
     // Der Satz fällt erst auf die Schnur, wenn man ihn auch sieht. Zieht dann niemand, zieht sie sich selbst.
     const pruefe = () => {
@@ -204,7 +236,12 @@
     };
     new IntersectionObserver((e) => { if (e[e.length - 1].isIntersecting) { baue(); pruefe(); } }, { rootMargin: '70% 0px' }).observe(ort);
     new IntersectionObserver((e) => { anteil = e[e.length - 1].intersectionRatio; pruefe(); }, { threshold: [0, 0.2, 0.41, 0.6] }).observe(ort);
-    mit.addEventListener('click', () => { if (!schnur || schnur.griff) return; if (schnur.ist === 'locker') schnur.zieheSelbst(0.5); else { schnur.lockere(); mit.classList.remove('fertig'); } });
+    // Ein Klick irgendwo auf ein Schild zieht an der Schnur. Dicht an der Schnur landet der Klick beim Abschnitt, deshalb zählt, was unter dem Zeiger liegt.
+    ort.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      const wo = e.target.closest('.mit') || document.elementFromPoint(e.clientX, e.clientY);
+      if (wo && wo.closest('.mit, .schild')) ziehe();
+    });
     document.addEventListener('betrieb', () => { if (schnur) setze(); });
     addEventListener('resize', () => { if (schnur) setze(); });
   }
@@ -221,7 +258,7 @@
       masz.classList.toggle('vorgabe', !feld.value);
       titel.style.setProperty('--eng', 1); titel.style.setProperty('--luft', 0);
       const platz = titel.clientWidth;
-      const braucht = masz.scrollWidth + 8;
+      const braucht = masz.offsetWidth + 0.6 * parseFloat(getComputedStyle(titel).fontSize); // dahinter blinkt noch der Block
       if (platz && braucht > platz) { // Lange Namen werden kleiner, aber nie kleiner als 17 Pixel. Dann stehen auch die Buchstaben weiter auseinander.
         const gross = parseFloat(getComputedStyle(titel).fontSize), luft = klemme((1 - platz / braucht) * 1.6);
         titel.style.setProperty('--luft', luft.toFixed(2));
@@ -241,7 +278,8 @@
     klein.addEventListener('input', () => setze(klein.value, klein));
     klein.addEventListener('keydown', (e) => { if (e.key === 'Enter') klein.blur(); });
     addEventListener('resize', passe);
-    document.addEventListener('welt', () => requestAnimationFrame(passe));
+    document.addEventListener('welt', () => { masz.classList.remove('an'); requestAnimationFrame(passe); });
+    document.addEventListener('offen', () => masz.classList.add('an')); // erst jetzt läuft die Markierung über „Ihr Betrieb“
     $('#betrieb-form').addEventListener('submit', (e) => {
       e.preventDefault();
       feld.blur();
@@ -337,6 +375,9 @@
     jedes('Stufen', stufen);
     jedes('Anfrage', anfrage);
     jedes('Ton', ton);
+    LQ.baue(jetzt);
+    offen();
+    setTimeout(LQ.bereiteVor, 1200);
   }
   const schrift = document.fonts ? Promise.race([document.fonts.load('700 80px Outfit', 'hängt?sitzt!'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
   schrift.then(los, los);

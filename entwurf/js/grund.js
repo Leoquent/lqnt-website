@@ -125,7 +125,7 @@
   };
 
   /* ---------- WebGL ---------- */
-  LQ.programm = (gl, vs, fs) => {
+  const uebersetze = (gl, vs, fs) => {
     const p = gl.createProgram();
     for (const [art, text] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
       const s = gl.createShader(art);
@@ -134,6 +134,10 @@
       gl.attachShader(p, s);
     }
     gl.linkProgram(p);
+    return p;
+  };
+  LQ.programm = (gl, vs, fs) => {
+    const p = uebersetze(gl, vs, fs);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
       const w = gl.getAttachedShaders(p).map((s) => gl.getShaderInfoLog(s)).join('\n');
       throw new Error((gl.getProgramInfoLog(p) || 'Shader') + '\n' + w);
@@ -151,6 +155,33 @@
   LQ.VS_FLAECHE = `#version 300 es
   out vec2 uv;
   void main(){ vec2 p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); uv = vec2(p.x, -p.y) * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
+
+  // Kachelbares Rauschen in drei Feinheiten. Alle Flächen teilen sich ein Bild.
+  let rauschbild = null;
+  const maleRauschen = (seite) => {
+    const w = LQ.wuerfel(4711);
+    const lage = (n) => {
+      const g = Float32Array.from({ length: n * n }, w);
+      return (x, y) => {
+        const u = (x / seite) * n, v = (y / seite) * n;
+        const i = Math.floor(u), j = Math.floor(v);
+        let a = u - i, b = v - j;
+        a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);
+        const q = (k, l) => g[((l + n) % n) * n + ((k + n) % n)];
+        return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b;
+      };
+    };
+    const l = [8, 16, 32, 64, 128, 256].map(lage);
+    const d = new Uint8Array(seite * seite * 4);
+    for (let y = 0; y < seite; y++) for (let x = 0; x < seite; x++) {
+      const o = (y * seite + x) * 4;
+      d[o] = 255 * (l[0](x, y) * 0.55 + l[1](x, y) * 0.3 + l[2](x, y) * 0.15);
+      d[o + 1] = 255 * (l[2](x, y) * 0.6 + l[3](x, y) * 0.4);
+      d[o + 2] = 255 * (l[4](x, y) * 0.55 + l[5](x, y) * 0.45);
+      d[o + 3] = 255;
+    }
+    return d;
+  };
 
   LQ.flaeche = (canvas, fs, hell = 1.5) => {
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, powerPreference: 'high-performance' });
@@ -171,32 +202,11 @@
       gl.viewport(0, 0, w, h);
     };
     f.male = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
-    // Kachelbares Rauschen in drei Feinheiten
-    f.rauschen = (platz, seite = 256) => {
-      const w = LQ.wuerfel(4711);
-      const lage = (n) => {
-        const g = Float32Array.from({ length: n * n }, w);
-        return (x, y) => {
-          const u = (x / seite) * n, v = (y / seite) * n;
-          const i = Math.floor(u), j = Math.floor(v);
-          let a = u - i, b = v - j;
-          a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);
-          const q = (k, l) => g[((l + n) % n) * n + ((k + n) % n)];
-          return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b;
-        };
-      };
-      const l = [8, 16, 32, 64, 128, 256].map(lage);
-      const d = new Uint8Array(seite * seite * 4);
-      for (let y = 0; y < seite; y++) for (let x = 0; x < seite; x++) {
-        const o = (y * seite + x) * 4;
-        d[o] = 255 * (l[0](x, y) * 0.55 + l[1](x, y) * 0.3 + l[2](x, y) * 0.15);
-        d[o + 1] = 255 * (l[2](x, y) * 0.6 + l[3](x, y) * 0.4);
-        d[o + 2] = 255 * (l[4](x, y) * 0.55 + l[5](x, y) * 0.45);
-        d[o + 3] = 255;
-      }
+    f.rauschen = (platz) => {
+      const seite = 256;
       gl.activeTexture(gl.TEXTURE0 + platz);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, seite, seite, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, seite, seite, 0, gl.RGBA, gl.UNSIGNED_BYTE, rauschbild || (rauschbild = maleRauschen(seite)));
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     };
@@ -215,17 +225,52 @@
     return f;
   };
 
-  // Erst aufbauen, wenn die Seite zum ersten Mal gezeigt wird: Die Startseite bleibt schnell.
-  LQ.wenn = (welt, tu) => {
-    let fertig = false;
-    const los = () => {
-      if (fertig || document.getElementById(welt).hidden) return;
-      fertig = true;
-      setTimeout(() => { try { tu(); } catch (e) { console.error(welt, e); } bestelle(); }, 30);
+  /* ---------- Aufbau der Unterseiten ----------
+     Eine Grafikkarte braucht für die Programme der Szenen manchmal über eine Sekunde, und wer darauf wartet, hält
+     die ganze Seite an. Deshalb übersetzt der Browser sie einmal vorab nebenher, während noch die Startseite zu sehen
+     ist. Danach liegen sie in seinem Speicher, und die Szenen selbst bekommen sie sofort.                          */
+  LQ.vorab = []; // [vs, fs] aller Szenen
+  let vorbereitet = null;
+  LQ.bereiteVor = () => vorbereitet || (vorbereitet = new Promise((fertig) => {
+    for (const f of document.fonts || []) if (f.status === 'unloaded') f.load().catch(() => {});
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const neben = gl && gl.getExtension('KHR_parallel_shader_compile');
+    if (!neben) { fertig(); return; } // geht hier nicht nebenher: Dann übersetzt jede Szene selbst, hinter der Tür
+    const alle = LQ.vorab.map(([vs, fs]) => uebersetze(gl, vs, fs));
+    gl.flush();
+    const bis = performance.now() + 8000;
+    const schau = () => {
+      if (performance.now() < bis && !gl.isContextLost() && !alle.every((p) => gl.getProgramParameter(p, neben.COMPLETION_STATUS_KHR))) { setTimeout(schau, 30); return; }
+      const frei = gl.getExtension('WEBGL_lose_context');
+      if (frei) frei.loseContext();
+      fertig();
     };
-    document.addEventListener('welt', los);
-    los();
+    schau();
+  }));
+
+  // Was eine Seite braucht, wird erst gebaut, wenn sie zum ersten Mal gezeigt wird: eine Szene nach der anderen, damit nichts stockt
+  const plan = {}; // je Seite { liste, laeuft, anteil }
+  LQ.wenn = (welt, tu) => {
+    const p = plan[welt] || (plan[welt] = { liste: [], laeuft: null, anteil: 0 });
+    p.liste.push(tu);
   };
+  LQ.baue = (welt) => {
+    const p = plan[welt];
+    if (!p) return Promise.resolve();
+    const atme = () => new Promise((r) => setTimeout(r, 24));
+    return p.laeuft || (p.laeuft = (async () => {
+      await LQ.bereiteVor();
+      p.anteil = 0.4;
+      for (const [i, tu] of p.liste.entries()) {
+        await atme();
+        while (document.getElementById(welt).hidden) await new Promise((r) => document.addEventListener('welt', r, { once: true })); // Messen geht nur, was zu sehen ist
+        try { tu(); } catch (e) { console.error(welt, e); }
+        bestelle();
+        p.anteil = 0.4 + (0.6 * (i + 1)) / p.liste.length;
+      }
+    })());
+  };
+  LQ.gebaut = (welt) => (plan[welt] ? plan[welt].anteil : 1); // 0 bis 1
 
   LQ.leinwand = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 })();

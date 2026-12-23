@@ -54,11 +54,11 @@
       const teile = [...el.children];
       el.classList.add('baut');
       LQ.beimScrollen(el, (h) => {
-        const oben = el.getBoundingClientRect().top;
+        const oben = el.getBoundingClientRect().top - el.offsetTop, orte = teile.map((t) => t.offsetTop); // erst alles messen, dann setzen
         teile.forEach((t, i) => {
           // Nebeneinander kommen sie der Reihe nach, untereinander jedes für sich
-          const eigen = t.offsetTop - el.offsetTop, neben = teile.filter((x, k) => k < i && Math.abs(x.offsetTop - t.offsetTop) < 40).length;
-          const an = LQ.ruhig.matches ? 1 : stufe((h * 0.9 - oben - eigen - neben * h * 0.11) / (h * 0.26), 0, 1);
+          const neben = orte.filter((y, k) => k < i && Math.abs(y - orte[i]) < 40).length;
+          const an = LQ.ruhig.matches ? 1 : stufe((h * 0.9 - oben - orte[i] - neben * h * 0.11) / (h * 0.26));
           const wert = an.toFixed(3);
           if (t.wert !== wert) { t.wert = wert; t.style.setProperty('--an', wert); }
         });
@@ -242,10 +242,8 @@
       const xa = rand + ga * la;
       schnur.setAttribute('d', `M-10 ${ya}L${xa} ${ya}L${xb} ${yb}L${W + 10} ${yb}`);
     };
-    LQ.akt(bahn, (p) => setze(p));
-    const neu = () => { W = 0; setze(LQ.ruhig.matches ? 1 : stand.p); };
-    const stand = { p: 0 };
-    LQ.beimScrollen(bahn, (h) => { const r = bahn.getBoundingClientRect(); stand.p = klemme(-r.top / Math.max(1, r.height - h)); });
+    const akt = LQ.akt(bahn, setze);
+    const neu = () => { W = 0; setze(LQ.ruhig.matches ? 1 : akt.p); };
     document.addEventListener('betrieb', () => requestAnimationFrame(neu));
     document.addEventListener('welt', () => requestAnimationFrame(neu));
     document.fonts && document.fonts.ready.then(neu);

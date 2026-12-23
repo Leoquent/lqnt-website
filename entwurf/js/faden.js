@@ -19,7 +19,7 @@
   const ueber = (t, c = 1.5) => { const q = t - 1; return 1 + (c + 1) * q * q * q + c * q * q; };
 
   // Was in eckigen Klammern steht, hebt der Faden auf
-  const REDE = 'Also, Dächer halt. [Neu decken]. [Dämmen]. [Gauben]. Alles. [Mein Opa hat damit angefangen]. Und: [Wir kommen auch für einen Ziegel]. Da sagen ja die meisten, lohnt sich nicht. Wie man das schreibt? Keine Ahnung. Ich kann Dach, nicht Werbung.';
+  const REDE = 'Also, Dächer halt. [Neu decken]. [Dämmen]. [Gauben]. Alles. [Mein Opa hat 1926 damit angefangen]. Und: [Wir kommen auch für einen Ziegel]. Da sagen ja die meisten, lohnt sich nicht. Wie man das schreibt? Keine Ahnung. Ich kann Dach, nicht Werbung.';
 
   /* Wann passiert was? In Bildschirmen, die gescrollt sind. */
   const WEITE = 5.7; // dazu passt die Höhe von .ab-bahn in webdesign.css
@@ -34,7 +34,7 @@
 
   const BILD = `
     <div class="ab-rede"><p class="ab-notiz">So kann ein erstes Gespräch klingen.</p><p class="ab-worte"></p></div>
-    <div class="ab-satz"><p class="as-gross">Wir kommen auch für einen Ziegel</p><p class="as-klein"><span>Neu decken</span><span>Dämmen</span><span>Gauben</span><span class="as-wandel"><span class="as-alt">Mein Opa hat damit angefangen</span><span class="as-neu">Familienbetrieb. <br>Seit drei Generationen auf dem Dach.</span></span></p></div>
+    <div class="ab-satz"><p class="as-gross">Wir kommen auch für einen Ziegel</p><p class="as-klein"><span>Neu decken</span><span>Dämmen</span><span>Gauben</span><span class="as-wandel"><span class="as-alt">Mein Opa hat 1926 damit angefangen</span><span class="as-neu"><b>Ein Jahrhundert auf dem Dach.</b> <br>Familienbetrieb in dritter Generation.</span></span></p></div>
     <div class="ab-fenster">
       <div class="af-leiste"><i></i><i></i><i></i><b>Ihre Website</b></div>
       <div class="af-seite">
@@ -43,7 +43,7 @@
           <b class="af-logo">Dachdeckerei Muster</b>
           <p class="af-nav"><span>Neu decken</span><span>Dämmen</span><span>Gauben</span></p>
           <p class="af-titel">Wir kommen auch für einen Ziegel<span class="af-punkt">.</span></p>
-          <p class="af-zeile">Familienbetrieb. <br>Seit drei Generationen auf dem Dach.</p>
+          <p class="af-zeile">Ein Jahrhundert auf dem Dach. <br>Familienbetrieb in dritter Generation.</p>
         </div>
       </div>
     </div>
@@ -73,7 +73,7 @@
     bild.innerHTML = BILD;
     ort.classList.add('lebt');
 
-    const rede = $('.ab-rede', bild), worte = $('.ab-worte', bild), satz = $('.ab-satz', bild);
+    const rede = $('.ab-rede', bild), worte = $('.ab-worte', bild);
     const fenster = $('.ab-fenster', bild), seite = $('.af-seite', bild), fertig = $('.af-fertig', bild), rohPfad = $('.af-roh path', bild);
     const vorn = $('.ab-vorn', bild), knopf = $('.af-knopf', bild), rolle = $('.ab-rolle', bild);
     const handy = $('.ab-handy', bild), marke = $('.ah-kopf i', bild), post = $('.ah-post', bild), foto = $('canvas', post), antwort = $('.ah-antwort', bild);
@@ -146,7 +146,7 @@
     const flieger = wort.filter((w) => w.wahl).map((w, nr) => { const [g, i] = w.wahl; return fluegge(w.el.textContent, { wort: w, g, i, nr, b: inB[g][i], c: inC[g] && inC[g][i] }); });
     const opa = flieger.filter((f) => f.g === OPA);
     const neuC = inWorte($('.af-zeile', bild), 'z');
-    const botschaft = inWorte($('.as-neu', bild), 'z').map((b, i) => fluegge(b.textContent, { g: OPA, i, nr: OPA + i, b, c: neuC[i], neu: true }));
+    const botschaft = [...inWorte($('.as-neu b', bild), 'z'), ...inWorte($('.as-neu', bild), 'z')].map((b, i) => fluegge(b.textContent, { g: OPA, i, nr: OPA + i, b, c: neuC[i], neu: true }));
     botschaft.forEach((f) => { f.el.className = 'ab-neu'; });
     const worteAlle = [...flieger, ...botschaft];
     const zettel = $$('.as-klein > span', bild);
@@ -255,8 +255,7 @@
     /* ---------- Die gespannte Schnur schwingt ---------- */
     const N = 90;
     const ys = new Float32Array(N + 1), vs = new Float32Array(N + 1);
-    let ruheZeit = 0;
-    const zupfe = (x, kraft, breit = 0.07) => { const u = x / W; for (let i = 1; i < N; i++) vs[i] += kraft * Math.exp(-Math.pow((i / N - u) / breit, 2)); ruheZeit = 0; };
+    const zupfe = (x, kraft, breit = 0.07) => { const u = x / W; for (let i = 1; i < N; i++) vs[i] += kraft * Math.exp(-Math.pow((i / N - u) / breit, 2)); };
     const schwinge = (dt) => {
       const n = 4, h = dt / n;
       for (let k = 0; k < n; k++) {
@@ -363,7 +362,7 @@
         let sicht = da, kipp = 0;
         if (f.g === OPA) {
           // Die alten Worte fallen durchgestrichen herunter, die neuen klappen an ihrer Stelle auf
-          const e = f.neu ? teil(s, Z.wandel[0] + 0.1 + f.i * 0.02, Z.wandel[1] - 0.12 + f.i * 0.02) : teil(s, Z.wandel[0] + f.i * 0.01, Z.wandel[0] + 0.15 + f.i * 0.01);
+          const e = f.neu ? teil(s, Z.wandel[0] + 0.1 + f.i * 0.015, Z.wandel[1] - 0.12 + f.i * 0.015) : teil(s, Z.wandel[0] + f.i * 0.01, Z.wandel[0] + 0.15 + f.i * 0.01);
           if (f.neu) { sicht = stufe(e, 0, 0.5); y -= (1 - ueber(raus(e), 1.4)) * f.B.fs * 0.9; }
           else { sicht = da * (1 - stufe(e, 0.35, 1)); y += e * e * H * 0.2; kipp = e * e * (f.i % 2 ? 24 : -30); }
         }
@@ -610,7 +609,7 @@
         const vx = hochkant ? 0 : 0.02, vy = hochkant ? -0.56 : -0.72;
         versatz = [((S.x + S.w / 2) / W) * 2 - 1 + (vx * S.w) / W, 1 - ((S.y + S.h / 2) / H) * 2 + (vy * S.h) / H];
         const z = V.eins(V.minus(auge, ziel));
-        rechts = V.eins(V.kreuz([0, 1, 0], z)); auf3 = V.kreuz(z, rechts); vor3 = V.mal ? V.mal(z, -1) : [-z[0], -z[1], -z[2]];
+        rechts = V.eins(V.kreuz([0, 1, 0], z)); auf3 = V.kreuz(z, rechts); vor3 = V.mal(z, -1);
         bk = { auge, ziel, fov, versatz, boden: false, sonne: [-0.78, 0.46, 0.14], schattenMitte: P(0, S0 * 0.5, 0), sonneFarbe: [2.3, 1.88, 1.33], himmel: [0.29, 0.35, 0.44], grund: [0.2, 0.15, 0.1] };
         b.kamera(bk);
         // Der First bleibt unter der letzten Zeile Text
@@ -734,16 +733,11 @@
     /* Los, sobald die Seite zum ersten Mal zu sehen ist. Das Dach entsteht erst, wenn man in die Nähe kommt. */
     const decke = () => {
       if (!W) miss();
-      const probe = document.createElement('canvas').getContext('webgl2');
-      if (probe) {
-        try {
-          dach = baueDach($('.ab-dach', bild));
-          dach.kamera();
-          rohPfad.setAttribute('d', dach.skizze());
-        } catch (e) { console.warn('Dach', e.message); dach = null; }
-        const frei = probe.getExtension('WEBGL_lose_context');
-        if (frei) frei.loseContext();
-      }
+      try {
+        dach = baueDach($('.ab-dach', bild));
+        dach.kamera();
+        rohPfad.setAttribute('d', dach.skizze());
+      } catch (e) { console.warn('Dach', e.message); dach = null; }
       buehne.classList.toggle('ohne3d', !dach);
     };
     // Ohne Bewegung steht nur das Schlussbild da: Überschrift darüber, alle vier Schritte darunter

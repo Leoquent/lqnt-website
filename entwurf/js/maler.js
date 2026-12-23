@@ -208,6 +208,8 @@
 
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
+  LQ.vorab.push([LQ.VS_FLAECHE, FS]);
+
   LQ.teile.Maler = function () {
     const akt = document.getElementById('idee-maler');
     const ort = akt.querySelector('.idee');
@@ -225,7 +227,7 @@
     let alt = 0; // Farbe, die gerade an der Wand ist
     let hand = null, hx = null; // von Hand gestrichen
     let letztes = {};
-    const rolle = { x: 0, y: 0, dreh: 0, da: 0, kipp: 0, frei: 0, zx: 0, zy: 0, aktiv: false, zuletzt: 0 };
+    const rolle = { x: 0, y: 0, dreh: 0, da: 0, kipp: 0, frei: 0, zx: 0, zy: 0, aktiv: false, hand: false, stand: 0 };
     let neu = null; // läuft gerade eine neue Farbe über die Wand?
     let handDa = false;
 
@@ -482,16 +484,26 @@
     /* ---------- Mit der Hand streichen ---------- */
     const wo = (e) => { const r = putz.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     let finger = null;
-    const setzeAn = (e) => { [rolle.zx, rolle.zy] = wo(e); rolle.zuletzt = performance.now(); faul = 0; };
+    // Die Rolle folgt der Hand und bleibt danach dort stehen, auch wenn die Maus die Wand verlässt.
+    // Erst wer weiterscrollt, gibt sie an den Film zurück.
+    const setzeAn = (e) => {
+      [rolle.zx, rolle.zy] = wo(e);
+      if (!rolle.aktiv) { rolle.x = rolle.zx; rolle.y = rolle.zy; }
+      rolle.aktiv = rolle.hand = true;
+      rolle.stand = szene.ziel;
+      faul = 0;
+    };
+    let mausX = -1, mausY = -1;
     putz.addEventListener('pointermove', (e) => {
       if (!bereit || LQ.ruhig.matches) return;
-      if (e.pointerType === 'mouse' || finger === e.pointerId) {
-        if (!rolle.aktiv) { rolle.aktiv = true; [rolle.zx, rolle.zy] = wo(e); if (rolle.da < 0.05) { rolle.x = rolle.zx; rolle.y = rolle.zy; } }
+      if (e.pointerType === 'mouse') { // Beim Scrollen meldet der Browser die ruhende Maus noch einmal: zählt nicht
+        if (e.clientX === mausX && e.clientY === mausY) return;
+        mausX = e.clientX; mausY = e.clientY;
         setzeAn(e);
-      }
+      } else if (finger === e.pointerId) setzeAn(e);
     });
-    putz.addEventListener('pointerdown', (e) => { if (!bereit || e.pointerType === 'mouse') return; finger = e.pointerId; rolle.aktiv = true; setzeAn(e); if (rolle.da < 0.05) { rolle.x = rolle.zx; rolle.y = rolle.zy; } });
-    const los = (e) => { if (e.pointerType === 'mouse' && e.type !== 'pointerleave') return; finger = null; rolle.aktiv = false; };
+    putz.addEventListener('pointerdown', (e) => { if (!bereit || e.pointerType === 'mouse') return; finger = e.pointerId; setzeAn(e); });
+    const los = (e) => { if (e.pointerType === 'mouse' && e.type !== 'pointerleave') return; finger = null; rolle.aktiv = false; if (rolle.hand) { const [x, y] = wo(e); rolle.zx = klemme(x, 0, W); rolle.zy = klemme(y, 0, H); faul = 0; } };
     for (const t of ['pointerup', 'pointercancel', 'pointerleave']) putz.addEventListener(t, los);
 
     function streicheVonHand(x0, y0, x1, y1) {
@@ -544,8 +556,8 @@
       if (neu) { neu.q += dt * bahnen * 1.05; faul = 0; if (neu.q >= bahnen) { alt = neu.i; neu = null; hx.clearRect(0, 0, hand.width, hand.height); handDa = false; letztes.q = -1; } }
       const film = neu ? pose(neu.q) : pose(Math.min(q, bahnen - 0.0001));
       const imFilm = neu || (q > 0.004 && q < bahnen - 0.001);
-      const ruht = performance.now() - rolle.zuletzt > 1500;
-      const vonHand = rolle.aktiv && !neu && !(ruht && imFilm);
+      if (rolle.hand && (neu || Math.abs(szene.ziel - rolle.stand) > 0.004)) rolle.hand = rolle.aktiv = false;
+      const vonHand = rolle.hand;
       const x0 = rolle.x, y0 = rolle.y;
       if (vonHand) {
         const z = 1 - Math.exp(-dt * 16);

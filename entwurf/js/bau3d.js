@@ -654,4 +654,5 @@
   LQ.strecke = strecke;
   LQ.versetzt = versetzt;
   LQ.Buehne = Buehne;
+  LQ.vorab.push([VS_BALKEN, FS_BALKEN], [VS_TIEFE, FS_TIEFE], [VS_BODEN, FS_BODEN], [VS_SPLITTER, FS_SPLITTER]);
 })();
