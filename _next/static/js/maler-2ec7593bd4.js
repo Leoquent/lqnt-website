@@ -326,7 +326,6 @@
       if (rolle.da < 0.05) { rolle.x = W / bahnen / 2; rolle.y = 0; }
       warteAb.kuerzer((weg) => Math.max(0.4, Math.min(weg / 0.52, weg + 0.35))); // gestrichen ist schon: Beim nächsten Wischen fallen die Streifen
       faul = 0;
-      LQ.klang && LQ.klang.klick();
     }
 
     /* ---------- Leere Stellen füllen ----------
@@ -571,7 +570,6 @@
       bx.globalCompositeOperation = 'lighter';
       for (const s of streifen) {
         const an = klemme((p - s.von) / 0.075);
-        if (an > 0 && !s.ab && LQ.klang) LQ.klang.ratsch();
         s.ab = an > 0;
         umriss(bx, s, 0, s.l, m);
         bx.fillStyle = '#f00';

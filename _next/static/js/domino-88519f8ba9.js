@@ -296,7 +296,6 @@
         if (alt < FALL && fall >= FALL) {
           const l = steine[ZAHL - 1];
           if (b && !LQ.ruhig.matches) for (const k of [0.4, 1]) b.stoss([l.p[0] + l.r[0] * l.h * k, 0.04, l.p[2] + l.r[2] * l.h * k], { wucht: 2.4, spreiz: [l.b * 0.6, 0.02, l.b * 0.6], ton: [0.8, 1, 0] }, tt);
-          LQ.klang && LQ.klang.holz(1, 0.5);
         }
       } else if (fall > 0) fall = Math.max(0, Math.min(fall, FALL) - dt * 1.15);
       // Die Kette fällt von Halt zu Halt, dazwischen bleibt Zeit zum Lesen
@@ -312,7 +311,6 @@
       for (const [i, st] of steine.entries()) {
         const z = st.t + st.dauer * 0.55;
         if (i === ZAHL - 1 || vorher > z || q <= z) continue;
-        if (LQ.klang) LQ.klang.holz(0.22 + 0.4 * (i / ZAHL), 1.7 - 0.8 * (i / ZAHL));
         if (st.lime >= 0 && b && !LQ.ruhig.matches) b.stoss([st.p[0], 0.05, st.p[2]], { wucht: 1.1, spreiz: [st.b * 0.5, 0.02, st.b * 0.5], ton: [0.8, 1, 0] }, tt);
       }
       melde();
@@ -337,7 +335,7 @@
       get phase() { return phase; },
       get stand() { return { soll, q, fall, schritte: fertigeS }; },
       eile() { tempo = 2; },
-      wackle() { wackelt = 0; LQ.klang && LQ.klang.holz(0.5, 0.7); starte(); },
+      wackle() { wackelt = 0; starte(); },
     };
   };
 })();

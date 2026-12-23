@@ -54,15 +54,15 @@
       kurz: ['Hört ab: Kellertür extra, 3 Stunden.', 'Merkt: Steht nicht im Angebot.', 'Schreibt dem Kunden den Preis.', 'Kunde sagt Ja, kommt auf die Rechnung.'],
       nachher: 'Eine Sprachnachricht, einmal freigeben.',
       gewinn: 'Was extra war, steht auch auf der Rechnung.', wer: BAUE },
-    { name: 'Dach', bild: 'dach', frage: 'Wer schreibt nach dem Sturm den Bericht?',
+    { name: 'Dach', bild: 'dach', frage: 'Wer schreibt den Sturmbericht?',
       heute: 'Oben auf dem Dach entstehen 60 Fotos. Abends weiß keiner mehr genau, welches Bild wo war. Die Versicherung wartet auf Fotos und Kostenvoranschlag.',
       sagt: ['Ich sage zu jedem Schaden einen Satz.', 'Hier stehen unsere Preise.', 'So sehen unsere Berichte aus.', 'Raus geht nur, was ich geprüft habe.'],
       zettel: ['60 Fotos sortieren. Wo war das?', 'Kosten rechnen', 'Bericht tippen', 'Versicherung wartet!!'],
       fertig: ['„Nordseite, drei Ziegel gebrochen“: Schreibt mit, direkt zum Foto.', 'Rechnet aus, was die Reparatur kostet.', 'Schreibt Bericht und Kostenvoranschlag, mit Fotos.', 'Legt Ihnen jede Stelle zum Abhaken vor.'],
       kurz: ['Schreibt mit, direkt zum Foto.', 'Rechnet aus, was es kostet.', 'Schreibt Bericht und Kostenvoranschlag.', 'Legt Ihnen jede Stelle zum Abhaken vor.'],
       nachher: 'Beim Fotografieren sprechen, einmal prüfen.',
-      gewinn: 'Aus 60 Fotos wird ein Bericht, den die Versicherung versteht.', wer: BAUE },
-    { name: 'Bau', bild: 'bau', frage: 'Wer war heute wie lange auf welcher Baustelle?',
+      gewinn: 'Aus 60 Fotos wird ein klarer Bericht.', wer: BAUE },
+    { name: 'Bau', bild: 'bau', frage: 'Wer war heute wo und wie lange?',
       heute: 'Die Stunden stehen auf Zetteln oder nur im Kopf. Am Freitag überlegt jeder, wo er am Dienstag war. Und im Büro tippt es jemand ab.',
       sagt: ['So melden sich unsere Leute nach Feierabend.', 'Hier stehen unsere Baustellen und Mitarbeiter.', 'So sehen Stundenzettel und Tagesbericht aus.', 'Es zählt nur, was der Mitarbeiter bestätigt.'],
       zettel: ['Dienstag? Wo war ich da?', 'Zettel ausfüllen', 'im Büro abtippen', 'Zettel einsammeln!!'],
@@ -70,15 +70,15 @@
       kurz: ['Hört ab: „Sieben bis vier, Brandt.“', 'Kennt die Baustelle, fragt nach der Pause.', 'Füllt Stundenzettel und Tagesbericht aus.', 'Ein Ja vom Mitarbeiter genügt.'],
       nachher: 'Eine Sprachnachricht, einmal bestätigen.',
       gewinn: 'Einmal sprechen, Stunden erfasst.',
-      wer: 'Arbeitszeiten zu erfassen ist Pflicht. Fehlt Ihnen dafür das passende Tool, baue ich Ihnen eins.' },
-    { name: 'Tischlerei', bild: 'tischler', frage: 'Hat der Lieferant das bestätigt, was Sie bestellt haben?',
+      wer: 'Zeiterfassung ist Pflicht. Das Tool dafür baue ich Ihnen.' },
+    { name: 'Tischlerei', bild: 'tischler', frage: 'Stimmt die Bestätigung vom Lieferanten?',
       heute: 'Bestellt sind 12 Eichenplatten. Zurück kommt eine lange Bestätigung, und keiner hat Zeit, sie genau zu lesen. Der Fehler zeigt sich erst beim Auspacken.',
       sagt: ['So sieht unsere Bestellung aus.', 'Das hat der Lieferant bestätigt.', 'Darauf kommt es uns an.', FREI],
       zettel: ['Bestellung raussuchen', 'beide Listen nebeneinander', 'jede Zeile vergleichen', 'wird schon stimmen ...'],
       fertig: ['Liest Ihre Bestellung.', 'Vergleicht beides Zeile für Zeile.', 'Findet: 19 mm bestellt, 16 mm bestätigt. Schreibt die Mail an den Lieferanten vor.', 'Zeigt Ihnen nur die Abweichungen.'],
       kurz: ['Liest Ihre Bestellung.', 'Vergleicht Zeile für Zeile.', 'Findet: 16 statt 19 mm. Schreibt die Mail.', 'Zeigt Ihnen nur die Abweichungen.'],
       nachher: 'Beide Dateien hochladen, Abweichungen ansehen.',
-      gewinn: 'Der Fehler fällt auf, bevor das Holz geliefert wird.', wer: LERNT },
+      gewinn: 'Der Fehler fällt vor der Lieferung auf.', wer: LERNT },
     { name: 'Solar', bild: 'solar', frage: 'Muss der Zettel erst ins Büro?',
       heute: 'Sie messen das Dach aus und schreiben alles auf einen Zettel. Der fährt mit zurück ins Büro, und dort rechnet jemand das Angebot.',
       sagt: ['So sehen unsere Zettel aus.', 'Hier stehen Dachdaten und Preise.', 'So rechnen wir.', FREI],
@@ -94,7 +94,7 @@
       fertig: ['Macht daraus ein eigenes Bild pro Münze, vorne und hinten.', 'Findet heraus, was für eine Münze es ist.', 'Rechnet mit dem Gold- und Silberpreis von heute.', 'Sortiert die Liste nach Wert und markiert Unsicheres.'],
       kurz: ['Macht ein Bild pro Münze.', 'Findet heraus, welche es ist.', 'Rechnet mit Gold- und Silberpreis.', 'Sortiert nach Wert, markiert Unsicheres.'],
       nachher: 'Zwei Fotos, dann nur die auffälligen Stücke prüfen.',
-      gewinn: 'Sie wissen, welche Münzen einen zweiten Blick wert sind.', wer: BAUE },
+      gewinn: 'Sie wissen, wo ein zweiter Blick lohnt.', wer: BAUE },
   ];
 
   LQ.teile.Lehrling = function () {
@@ -131,14 +131,20 @@
       $('.schreibtisch', buehneEl).append(p);
       return { p, sag };
     });
+    // Schreibt einen Betrieb auf ein Blatt, auf das echte oder auf eines zum Ausmessen
+    function trage(blatt, x) {
+      const setze = (s, t) => { $(s, blatt).textContent = t; };
+      setze('.fallkopf h3', x.frage);
+      setze('.w-heute span', x.heute);
+      setze('.w-nachher span', x.nachher);
+      setze('.w-gewinn', x.gewinn);
+      setze('.w-wer', x.wer);
+      blatt.querySelectorAll('.brief .alt').forEach((e, i) => { e.textContent = x.zettel[i]; });
+      blatt.querySelectorAll('.brief .neu').forEach((e, i) => { e.textContent = ((knapp && x.kurz) || x.fertig)[i]; });
+      blatt.querySelectorAll('.lehrsatz span span').forEach((e, i) => { e.textContent = x.sagt[i]; });
+    }
     function fuelle() {
-      $('#fallfrage').textContent = g.frage;
-      $('#heute').textContent = g.heute;
-      $('#nachher').textContent = g.nachher;
-      absatz.forEach((a, i) => { a.alt.textContent = g.zettel[i]; });
-      saetze.forEach((a, i) => { a.sag.textContent = g.sagt[i]; });
-      $('#gewinn').textContent = g.gewinn;
-      $('#wer').textContent = g.wer;
+      trage($('.schreibtisch', buehneEl), g);
       knoepfe.forEach((b, i) => { b.lastChild.lastChild.textContent = g.sagt[i]; });
       bild.nimm(g.bild);
       passe();
@@ -168,7 +174,6 @@
       g = x;
       wahl.forEach((k, i) => k.setAttribute('aria-pressed', BETRIEBE[i] === g));
       zurWahl(LQ.ruhig.matches ? 'instant' : 'smooth');
-      LQ.klang && LQ.klang.klick();
       if (LQ.ruhig.matches) { fuelle(); if (knapp) geheZu(0); else for (let i = 0; i < 4; i++) bild.schritt(i, true, true); return; }
       for (let i = 0; i < 4; i++) regel(i, false, false, true);
       zeige(0);
@@ -186,6 +191,44 @@
     const fest = document.createElement('i'); // so hoch wie der Bildschirm mit Browserleiste
     fest.className = 'hoehenmass';
     buehneEl.append(fest);
+    // Am Handy teilen sich alle Betriebe dieselben Plätze: Der längste Text aller Betriebe bestimmt, wie viel jede Zeile bekommt.
+    // So bleibt beim Wechseln alles stehen, wo es ist.
+    let vermessen = '';
+    function teileEin(tisch, hoch) {
+      const blaetter = BETRIEBE.map((x) => {
+        const m = tisch.cloneNode(true);
+        m.classList.add('mass');
+        m.setAttribute('aria-hidden', 'true');
+        $('canvas', m).remove();
+        for (const e of m.querySelectorAll('[id], [style]')) { e.removeAttribute('id'); e.removeAttribute('style'); }
+        trage(m, x);
+        return m;
+      });
+      buehneEl.append(...blaetter);
+      const hoechste = (s) => Math.max(...blaetter.flatMap((m) => [...m.querySelectorAll(s)].map((e) => e.offsetHeight)));
+      const setze = (n, w) => buehneEl.style.setProperty(n, w);
+      const wunsch = tisch.clientWidth * 0.35;
+      const gross = innerWidth < 640 ? 17.5 : klemme(Math.min(innerWidth, innerHeight) * 0.028, 17.5, 26), klein = gross * 0.74;
+      let kopf = 0, liste = 0, zeilen = [];
+      const probiere = (fs) => {
+        setze('--kartenschrift', fs.toFixed(1) + 'px');
+        kopf = hoechste('.fallkopf h3');
+        zeilen = [1, 2, 3, 4].map((i) => hoechste(`.brief p:nth-child(${i})`));
+        const b = $('.brief', blaetter[0]);
+        liste = b.offsetHeight + zeilen.reduce((a, h, i) => a + h - b.children[i].offsetHeight, 0);
+        return hoch - kopf - liste - hoechste('.w-heute, .ergebnis, .lehrsatz');
+      };
+      const suche = (soll, ab = klein) => { let fs = gross, platz = probiere(fs); while (platz < soll && fs > ab) platz = probiere(fs -= 0.5); return platz; };
+      let platz = suche(Math.min(72, wunsch), gross * 0.86); // lesbar geht vor: erst wird die Zeichnung kleiner, dann die Schrift
+      if (platz < 56) platz = suche(48);
+      if (platz < 44) { suche(0, gross * 0.7); platz = 0; } // Handy quer: Da geht der Text vor der Zeichnung
+      setze('--frage', kopf + 'px');
+      setze('--liste', liste + 'px');
+      setze('--satz', hoechste('.lehrsatz') + 'px');
+      setze('--skizze', Math.min(platz, wunsch).toFixed(0) + 'px');
+      absatz.forEach((a, i) => { a.p.style.minHeight = zeilen[i] + 'px'; });
+      for (const m of blaetter) m.remove();
+    }
     function passe() {
       const hochkant = innerWidth < innerHeight;
       knapp = hochkant || innerWidth < 640 || innerHeight < 700;
@@ -194,24 +237,16 @@
       const tisch = $('.schreibtisch', buehneEl), blatt = $('.arbeitsblatt', buehneEl);
       if (!tisch.clientHeight) return;
       buehneEl.style.setProperty('--regelhoch', $('#regeln').offsetHeight + 'px'); // lange Schritte dürfen höher werden, das Blatt rückt dann mit
-      if (knapp) { // Die Liste steht immer ganz da. Darunter wechselt ein Text, der längste bestimmt den Platz. Was übrig bleibt, bekommt die Zeichnung.
+      if (knapp) { // Die Liste steht immer ganz da, darunter wechselt ein Text. Was übrig bleibt, bekommt die Zeichnung.
         brief.style.fontSize = '';
-        const kopf = $('.fallkopf h3', buehneEl), wunsch = tisch.clientWidth * 0.35;
-        const karten = [$('.w-heute', buehneEl), $('.ergebnis', buehneEl), ...saetze.map((a) => a.p)];
-        const gross = innerWidth < 640 ? 17.5 : klemme(Math.min(innerWidth, innerHeight) * 0.028, 17.5, 26), klein = gross * 0.74;
         const hoch = fest.offsetHeight - tisch.offsetTop - $('#zeitleiste').offsetHeight - 22; // immer für den kleinen Bildschirm gerechnet, sonst springt die Schrift, wenn die Browserleiste geht
-        const probiere = (fs) => {
-          buehneEl.style.setProperty('--kartenschrift', fs.toFixed(1) + 'px');
-          return hoch - kopf.offsetHeight - brief.offsetHeight - Math.max(...karten.map((k) => k.scrollHeight));
-        };
-        const suche = (soll, ab = klein) => { let fs = gross, platz = probiere(fs); while (platz < soll && fs > ab) platz = probiere(fs -= 0.5); return platz; };
-        let platz = suche(Math.min(84, wunsch), gross * 0.82); // lesbar geht vor: erst wird die Zeichnung kleiner, dann die Schrift
-        if (platz < 56) platz = suche(48);
-        if (platz < 44) { suche(0); platz = 0; } // Handy quer: Da geht der Text vor der Zeichnung
-        buehneEl.style.setProperty('--skizze', Math.min(platz, wunsch).toFixed(0) + 'px');
+        const fuer = `${tisch.clientWidth} ${hoch}`;
+        if (fuer !== vermessen) { vermessen = fuer; teileEin(tisch, hoch); }
         bild.miss();
         return;
       }
+      vermessen = '';
+      absatz.forEach((a) => { a.p.style.minHeight = ''; });
       // Erst messen, was außer Zeichnung und Text gebraucht wird, dann die Zeichnung, dann die Schrift
       const rest = tisch.clientHeight - $('.fallkopf', buehneEl).offsetHeight - $('.ergebnis', buehneEl).offsetHeight - 14;
       if (rest < 60) return;
@@ -360,7 +395,6 @@
       const n = zahl();
       lage.vx += d * [2.1, 2.0, 1.9, 1.7, 1.5][n];
       lage.vz += 0.5 * d * (Math.random() < 0.5 ? 1 : -1);
-      LQ.klang && LQ.klang.holz(0.4, n === 4 ? 1.25 : 0.62);
       wach = true;
     }
     $('#schubs').addEventListener('click', () => schubse(Math.random() < 0.5 ? 1 : -1));
@@ -382,7 +416,7 @@
     fuelle();
     addEventListener('resize', () => { passe(); wach = true; });
     document.addEventListener('welt', () => requestAnimationFrame(passe));
-    document.fonts.ready.then(() => { bild.male(); document.fonts.load('400 20px Zettel').then(passe); });
+    document.fonts.ready.then(() => { bild.male(); document.fonts.load('400 20px Zettel').then(() => { vermessen = ''; passe(); }); });
 
     if (LQ.ruhig.matches && !knapp) for (let i = 0; i < 4; i++) regel(i, true, true);
 
@@ -455,7 +489,7 @@
         Object.assign(mitte, { x: 0.47, y: -0.08, g: Math.max(4.4, (9.6 * Ho) / W) });
       }
     }
-    document.fonts.ready.then(() => { W = 0; }); // mit der fertigen Schrift noch einmal messen
+    document.fonts.ready.then(() => { W = 0; vermessen = ''; }); // mit der fertigen Schrift noch einmal messen
     // Wann was kommt, in Bildschirmen Scrolltiefe. Alles hängt daran, wann der zweite Text oben aus dem Bild ist (raus):
     // Der Rahmen macht sich auf den Weg, solange der Text noch geht, und das Blatt kommt von unten nach. So ist nie eine Hälfte leer.
     const Z = { rahmen: [0, 0], blatt: [0, 0], erst: 0 };
@@ -555,7 +589,6 @@
           if (s.k >= 1) {
             if (!LQ.ruhig.matches) for (const q of [unten, dran]) b.stoss(q, { wucht: 1.5, spreiz: [0.06, 0.06, 0.06], ton: [0.66, 0.84, 0] }, t);
             lage.vx += Math.sign(e[0]) * -0.42;
-            LQ.klang && LQ.klang.holz(0.75, 0.86 + s.regel * 0.09);
           }
           return;
         }

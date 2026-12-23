@@ -13,7 +13,8 @@
   const LIME = '#ccff00', NACHT = '#050505';
   const held = document.querySelector('.u-held');
   if (!held) return;
-  const ort = held.firstElementChild, canvas = ort.querySelector('canvas'), c = canvas.getContext('2d');
+  const ort = held.firstElementChild, canvas = ort.querySelector('canvas');
+  let c = canvas.getContext('2d'); // wechselt nur, wenn etwas über der ganzen Seite fliegt
   const h1 = ort.querySelector('h1'), spannen = [...h1.children], letzte = spannen[spannen.length - 1];
   // Auf sehr flachen Bildschirmen (Handy quer) fehlt der Platz zum Spielen: Dort steht gleich das Ergebnis
   const flach = matchMedia('(max-height: 479.98px)');
@@ -141,6 +142,48 @@
       const treffer = (x, y) => { for (let i = T.length - 1; i >= 0; i--) { const o = T[i]; if (!o.weg && Math.abs(x - o.x) < o.w / 2 && y < o.y + 4 && y > o.y - o.h) return o; } return null; };
       const lebt = () => T.filter((o) => !o.weg).length;
       const wirf = (o, wucht = 1) => { o.weg = true; o.vy = -U * (5 + Math.random() * 3) * wucht; o.vx = (o.x > W * 0.6 ? 1 : 0.4) * U * (1 + Math.random() * 3); o.vr = (Math.random() - 0.3) * 5; welle += (Math.random() - 0.5) * 22; };
+      /* Wer schnell scrollt, ist an der Szene vorbei, bevor ein Teil nach dem anderen geflogen ist.
+         Dann spannt sich die Schnur einmal kräftig und fetzt alles auf einmal weg. Die Teile fliegen
+         über der ganzen Seite, damit man sie noch sieht, wenn die Bühne schon nach oben wandert.      */
+      const SPANNT = 0.15;
+      let zug = -1, spitze = 0, t0 = 0, federt = 0; // zug: Sekunden seit dem Anspannen, -1 heißt: es ist nichts gespannt
+      const fetze = () => {
+        const oben = ort.getBoundingClientRect().top, BW = innerWidth, BH = innerHeight, BT = BH + 120, g = U * 44;
+        const flug = T.filter((o) => !o.weg || o.y < H).map((o, i) => {
+          const y = o.y + oben, mitte = (o.x - W / 2) / (W / 2), seite = Math.abs(mitte) < 0.3 ? (i % 2 ? 1 : -1) : Math.sign(mitte), hoch = klemme(y - BH * 0.12, BH * 0.14, BH * 0.7) * (0.65 + Math.random() * 0.4);
+          const f = { n: o.n, x: o.x, y, r: o.r, h: o.h, w: o.w, vx: seite * (1.3 + Math.random() * 0.7) * Math.min(BW, 1100), vy: -Math.sqrt(2 * g * hoch), vr: seite * (3 + Math.random() * 8) };
+          o.weg = o.ruck = true; o.y = H + 401;
+          return f;
+        });
+        const staub = Array.from({ length: schmal ? 60 : 110 }, () => { const x = Math.random() * W; return { x, y: linieY(x, H - 2 + hebung) + oben, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 620, r: 0.8 + Math.random() * 1.8, t: 0.4 + Math.random() * 0.6 }; });
+        const blatt = document.createElement('canvas'), f = blatt.getContext('2d');
+        blatt.className = 'u-flug'; blatt.setAttribute('aria-hidden', 'true');
+        blatt.width = Math.round(BW * d); blatt.height = Math.round(BT * d);
+        blatt.style.cssText = `width:${BW}px;height:${BT}px`; // feste Größe: Die Browserleiste klappt oft mitten im Flug ein
+        document.body.append(blatt);
+        let vorher = performance.now();
+        const male = (t) => {
+          const dt = klemme((t - vorher) / 1000, 0.001, 0.05);
+          vorher = t;
+          f.setTransform(d, 0, 0, d, 0, 0);
+          f.clearRect(0, 0, BW, BT);
+          let da = 0;
+          const buehne = c;
+          c = f;
+          for (const o of flug) {
+            o.vy += g * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.r += o.vr * dt;
+            if (o.y - o.h > BT || o.x < -o.w - 40 || o.x > BW + o.w + 40) continue;
+            da++;
+            f.save(); f.translate(o.x, o.y); f.rotate(o.r); f.scale(U, U); DING[o.n][2](); f.restore();
+          }
+          c = buehne;
+          f.fillStyle = LIME;
+          for (const s of staub) { if ((s.t -= dt) <= 0) continue; da++; s.vy += 700 * dt; s.x += s.vx * dt; s.y += s.vy * dt; f.globalAlpha = klemme(s.t * 2.4); f.beginPath(); f.arc(s.x, s.y, s.r, 0, 7); f.fill(); }
+          f.globalAlpha = 1;
+          if (da) requestAnimationFrame(male); else blatt.remove();
+        };
+        requestAnimationFrame(male);
+      };
       ort.addEventListener('click', (e) => { if (e.target.closest('a')) return; const r = ort.getBoundingClientRect(), o = treffer(e.clientX - r.left, e.clientY - r.top); if (o) { o.hand = true; wirf(o, 1.35); hinweis.classList.add('fertig'); } });
       ort.addEventListener('pointermove', (e) => { const r = ort.getBoundingClientRect(); ort.style.cursor = treffer(e.clientX - r.left, e.clientY - r.top) ? 'pointer' : ''; });
       return {
@@ -153,18 +196,27 @@
           dachY = null;
           if (!ruhig) hebung = -Math.round(H * (schmal ? 0.21 : 0.16));
         },
-        lauf(p, dt) {
+        lauf(p, dt, t) {
           const n = T.length;
+          const r = held.getBoundingClientRect(), roh = klemme(-r.top / Math.max(1, r.height - H)); // wo der Finger schon ist, p kommt weich nach
+          const pause = t - t0 > 0.3;
+          t0 = t;
+          if (pause) zug = -1;
+          if (!ruhig && !pause && zug < 0 && roh - p > 0.09 && lebt() > 3) { zug = 0; spitze = roh; hinweis.classList.add('weg'); }
+          if (zug >= 0 && (zug += roh < 1 ? dt : dt * 1.6) >= SPANNT) { fetze(); zug = -1; federt = 1; sackV = -H * 1.6; welle = H * 0.03; }
+          spitze = Math.max(spitze, roh);
+          if (roh < spitze - 0.08) { spitze = roh; for (const o of T) o.ruck = false; } // zurück: Alles kommt wieder
           if (p < 0.02 && p0 >= 0.02) for (const o of T) o.hand = false; // ganz oben fängt es von vorn an
           p0 = p;
           T.forEach((o, i) => {
-            const soll = ruhig || o.hand || p > 0.07 + ((n - 1 - i) / n) * 0.66;
-            if (soll && !o.weg) wirf(o);
+            const soll = ruhig || o.hand || o.ruck || p > 0.07 + ((n - 1 - i) / n) * 0.66;
+            if (soll && !o.weg && zug < 0) wirf(o);
             if (!soll && o.weg) { o.weg = false; o.x = o.x0; o.vx = 0; o.r = 0; o.vr = 0; o.y = Math.min(o.y, -10 - i * 14); o.vy = 0; }
           });
           last = lebt() / n;
-          sackV += ((last * H * 0.115 - sack) * 130 - sackV * 9) * dt;
-          sack += sackV * dt;
+          federt *= Math.exp(-dt * 1.6);
+          if (zug >= 0) { sackV = 0; sack += (H * 0.18 - sack) * (1 - Math.exp(-dt * 22)); } // sie zieht nach unten an, dann schnalzt sie hoch
+          else for (let k = 0; k < 2; k++) { sackV += ((last * H * 0.115 - sack) * (130 + federt * 420) - sackV * 9) * dt / 2; sack += sackV * dt / 2; }
           welle *= Math.exp(-dt * 5);
           if (ruhig) { sack = 0; frei = 1; }
           frei += (1 - last - frei) * (1 - Math.exp(-dt * 5));
@@ -176,7 +228,7 @@
             if (!o.weg) {
               let boden = Math.min(linieY(o.x - o.w * 0.3, basis), linieY(o.x + o.w * 0.3, basis)) + 1;
               for (const u of T) if (u.i < o.i && !u.weg && Math.abs(u.x - o.x) < (u.w + o.w) * 0.34) boden = Math.min(boden, u.y - u.h + 1);
-              if (o.y === -1) o.y = boden;
+              if (o.y === -1 || zug >= 0) { o.y = boden; o.vy = 0; }
               o.vy += U * 26 * dt;
               o.y += o.vy * dt;
               if (o.y >= boden) { if (o.vy > U * 6) sackV += o.vy * 0.05; o.y = boden; o.vy = o.vy > U * 6 ? -o.vy * 0.2 : 0; }
@@ -203,7 +255,7 @@
             if (ruhig || (o.weg && o.y >= H + 400)) continue;
             c.save(); c.translate(o.x, o.y); c.rotate(o.r); c.scale(U, U); DING[o.n][2](); c.restore();
           }
-          hinweis.classList.toggle('weg', last < 0.7);
+          hinweis.classList.toggle('weg', last < 0.7 || zug >= 0);
         },
       };
     },

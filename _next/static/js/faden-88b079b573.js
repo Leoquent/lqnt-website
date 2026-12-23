@@ -300,7 +300,6 @@
     function lauf(p, dt, t) {
       if (W !== buehne.clientWidth || H !== buehne.clientHeight) { if (!miss()) return; davor = -1; }
       const s = p * WEITE;
-      const vorwaerts = s > davor;
       const oben = m.oben;
 
       /* Schritte unten */
@@ -416,21 +415,20 @@
       }
 
       /* Ereignisse */
-      ruck(s, Z.zug[1], (r) => { zupfe(W * 0.8, 900 * r, 0.05); zupfe(W * 0.35, -520 * r, 0.09); puste(W / 2, m.linie, 170, 120, W); LQ.klang && LQ.klang.schnur(0.9); });
-      ruck(s, Z.streich[1], (r) => { zupfe(m.zettel[OPA].x, 340 * r, 0.04); LQ.klang && LQ.klang.schnur(0.4); });
-      ruck(s, Z.wandel[1], (r) => { zupfe(m.zettel[OPA].x, -620 * r, 0.05); puste(m.zettel[OPA].x, m.linie, 40, 70, m.zettel[OPA].w); LQ.klang && LQ.klang.holz(0.5, 1.2); });
+      ruck(s, Z.zug[1], (r) => { zupfe(W * 0.8, 900 * r, 0.05); zupfe(W * 0.35, -520 * r, 0.09); puste(W / 2, m.linie, 170, 120, W); });
+      ruck(s, Z.streich[1], (r) => { zupfe(m.zettel[OPA].x, 340 * r, 0.04); });
+      ruck(s, Z.wandel[1], (r) => { zupfe(m.zettel[OPA].x, -620 * r, 0.05); puste(m.zettel[OPA].x, m.linie, 40, 70, m.zettel[OPA].w); });
       ruck(s, Z.punkt[1] - 0.09, () => zupfe(m.satzEnde.x, 420, 0.03));
-      ruck(s, Z.punkt[1], () => { zupfe(m.satzEnde.x, 220, 0.03); puste(m.satzEnde.x, m.linie, 26, 60); LQ.klang && LQ.klang.holz(0.4, 1.4); });
-      ruck(s, Z.hoch[1], (r) => { zupfe(W * 0.5, -700 * r, 0.12); puste(W / 2, oben, 90, 90, W); LQ.klang && LQ.klang.schnur(0.6); });
+      ruck(s, Z.punkt[1], () => { zupfe(m.satzEnde.x, 220, 0.03); puste(m.satzEnde.x, m.linie, 26, 60); });
+      ruck(s, Z.hoch[1], (r) => { zupfe(W * 0.5, -700 * r, 0.12); puste(W / 2, oben, 90, 90, W); });
       ruck(s, Z.roll[1], () => { zupfe(F.x + F.w * 0.1, 260, 0.05); zupfe(F.x + F.w * 0.9, 260, 0.05); });
-      ruck(s, Z.handy[0] + 0.13, () => { zupfe(m.handy.x + m.handy.w / 2, 760, 0.05); pendel.h.v += 0.9; puste(m.handy.x + m.handy.w / 2, oben, 40, 80, 60); LQ.klang && LQ.klang.schnur(0.5); });
-      ruck(s, Z.druck, () => LQ.klang && LQ.klang.klick(true));
+      ruck(s, Z.handy[0] + 0.13, () => { zupfe(m.handy.x + m.handy.w / 2, 760, 0.05); pendel.h.v += 0.9; puste(m.handy.x + m.handy.w / 2, oben, 40, 80, 60); });
       ruck(s, Z.nachricht, (r) => { pendel.h.v -= 0.5 * r; });
-      ruck(s, Z.letzter[1], () => { pendel.f.v += 0.05; zupfe(F.x + F.w * 0.5, 160, 0.1); LQ.klang && LQ.klang.holz(0.9, 0.9); });
+      ruck(s, Z.letzter[1], () => { pendel.f.v += 0.05; zupfe(F.x + F.w * 0.5, 160, 0.1); });
 
       if (mx > 0 && my > -100) {
         const yl = s > Z.zug[1] ? linieBei(mx, s, yL) : -1e4;
-        if (Math.abs(my - yl) < 26 && Math.abs(mv) > 1) { zupfe(mx, klemme(mv, -26, 26) * 22, 0.035); if (Math.abs(mv) > 5) { puste(mx, yl, 6, 50); LQ.klang && LQ.klang.schnur(klemme(Math.abs(mv) / 40, 0.1, 0.6)); } }
+        if (Math.abs(my - yl) < 26 && Math.abs(mv) > 1) { zupfe(mx, klemme(mv, -26, 26) * 22, 0.035); if (Math.abs(mv) > 5) puste(mx, yl, 6, 50); }
         if (handyDa && hT === 1 && mx > m.handy.x && mx < m.handy.x + m.handy.w && my > m.handy.y) pendel.h.v += klemme(mv, -20, 20) * 0.002;
         mv = 0;
       }
@@ -440,8 +438,8 @@
       /* Dach */
       if (dach && fensterDa) {
         // Wer schnell scrollt, überspringt den Moment, in dem das Foto entsteht: dann wird er kurz nachgeholt
-        if (!foto.gemalt && s >= Z.letzter[0]) dach.zeichne(Z.letzter[0] - 0.01, t, false, fT, 1, hy);
-        dach.zeichne(s, t, vorwaerts, fT, wisch, hy);
+        if (!foto.gemalt && s >= Z.letzter[0]) dach.zeichne(Z.letzter[0] - 0.01, t, fT, 1, hy);
+        dach.zeichne(s, t, fT, wisch, hy);
       }
 
       /* ---------- Faden und Punkt ---------- */
@@ -645,8 +643,7 @@
 
       const lerne = (a, c2, t) => V.eins(V.misch(a, c2, t));
       const runter = V.eins(V.minus(P(0, 0, 0.052), P(0, L, 0)));
-      let ausloeser = -1;
-      D.zeichne = (s, zeit, vorwaerts, fT, wisch, hy) => {
+      D.zeichne = (s, zeit, fT, wisch, hy) => {
         // Latten schieben sich mit der Farbe herein, dann fliegen die Ziegel
         let lebt = b.stoesse.length > 0;
         let hebt = 0;
@@ -707,10 +704,7 @@
           b.setze(i, LQ.strecke([u - 0.2, c0[1] + o[1] * 0.125 + ho, c0[2] + o[2] * 0.125], [u + 0.2, c0[1] + o[1] * 0.143 + ho, c0[2] + o[2] * 0.143], o), e > 0 ? 1 : 0, 0);
         });
 
-        // Klack: Beim Einhängen staubt es, und das Holz klingt
-        const reiheJetzt = Math.floor(teil(s, z0, z1) * R);
-        if (vorwaerts && davor >= 0 && reiheJetzt !== ausloeser && s < z1) { LQ.klang && LQ.klang.holz(0.35, 1.25 + Math.random() * 0.4); }
-        ausloeser = reiheJetzt;
+        // Klack: Beim Einhängen staubt es
         if (davor >= 0 && davor < Z.letzter[1] && s >= Z.letzter[1]) { const o = ziegel.find((x) => x.luecke); b.stoss(P(o.u, o.r * REIHE + 0.05, 0.1), { wucht: 0.5, spreiz: [0.2, 0.04, 0.04], ton: [0.86, 0.5, 0.3], zahl: 160, korn: 0.8 }, zeit); }
 
         const S = m.seite, g = b.dichte;
