@@ -256,6 +256,37 @@
     const klein = $('#betrieb-klein');
     const masz = $('#masz');
     const titel = $('#wd-titel');
+
+    // Beim Ankommen tippt sich „Ihr Betrieb“ vor, damit jeder sieht: Hier kann ich selbst tippen.
+    const rahmen = feld.closest('.feld');
+    let getippt = 0; // so viele Buchstaben stehen schon da
+    let uhr = 0;
+    const zeige = () => { const w = feld.value || feld.placeholder; masz.textContent = w.slice(0, getippt) || '\u200b'; };
+    const fertig = () => {
+      clearTimeout(uhr);
+      getippt = Infinity;
+      rahmen.classList.remove('tippt');
+      rahmen.classList.add('fertig');
+      zeige();
+    };
+    const tippe = () => {
+      rahmen.classList.add('tippt');
+      getippt++;
+      zeige();
+      const w = feld.placeholder;
+      uhr = getippt < w.length ? setTimeout(tippe, 65 + Math.random() * 80 + (w[getippt] === ' ' ? 90 : 0)) : setTimeout(fertig, 480);
+    };
+    document.addEventListener('welt', (e) => {
+      if (feld.value || LQ.ruhig.matches || e.detail !== 'webdesign') { fertig(); return; }
+      clearTimeout(uhr);
+      getippt = 0;
+      rahmen.classList.remove('tippt', 'fertig');
+      zeige();
+    });
+    document.addEventListener('offen', (e) => { if (getippt === 0 && e.detail === 'webdesign') { clearTimeout(uhr); uhr = setTimeout(tippe, 620); } });
+    feld.addEventListener('focus', fertig); // Wer selbst tippen will, wartet nicht
+    if (LQ.ruhig.matches) fertig();
+
     const passe = () => {
       masz.textContent = feld.value || feld.placeholder;
       masz.classList.toggle('vorgabe', !feld.value);
@@ -267,6 +298,7 @@
         titel.style.setProperty('--luft', luft.toFixed(2));
         titel.style.setProperty('--eng', Math.max(17 / gross, platz / (braucht + 0.035 * luft * gross * masz.textContent.length)).toFixed(3));
       }
+      zeige();
     };
     const setze = (w, von) => {
       LQ.betrieb = w.trim();
@@ -274,6 +306,7 @@
       document.documentElement.style.setProperty('--wort', Math.max(1, ...LQ.betrieb.split(/[\s-]+/).map((x) => x.length)));
       if (von !== feld) feld.value = w;
       if (von !== klein) klein.value = w;
+      fertig();
       passe();
       document.dispatchEvent(new CustomEvent('betrieb', { detail: LQ.betrieb }));
     };
@@ -281,8 +314,7 @@
     klein.addEventListener('input', () => setze(klein.value, klein));
     klein.addEventListener('keydown', (e) => { if (e.key === 'Enter') klein.blur(); });
     addEventListener('resize', passe);
-    document.addEventListener('welt', () => { masz.classList.remove('an'); requestAnimationFrame(passe); });
-    document.addEventListener('offen', () => masz.classList.add('an')); // erst jetzt läuft die Markierung über „Ihr Betrieb“
+    document.addEventListener('welt', () => requestAnimationFrame(passe));
     $('#betrieb-form').addEventListener('submit', (e) => {
       e.preventDefault();
       feld.blur();
