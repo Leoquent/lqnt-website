@@ -313,6 +313,7 @@
   const BILDER = 6;
   const STAND = 0.95;       // Buchstaben stehen fast genau im Winkel der Schnur
   const TIEFER = 0.7;       // So viel vom vollen Zugweg geht eine durchhängende Schnur noch nach unten
+  const PRALL = 0.1;        // Sekunden vom Loslassen, bis die Schnur oben umkehrt: Dann prallen zwei Schilder zusammen
 
   class Schnur {
     /* ort: Abschnitt · text: Zeile, die darauf steht · schilder: Links, die daran hängen
@@ -329,6 +330,7 @@
       this.anhang = anhang && { el: anhang, x: 0, tief: 0, hub: 0 };
       this.eins = eins || (() => {});
       this.bund = null;
+      this.naehe = 0;       // Wie weit zwei Schilder schon beim Ziehen aufeinander zurutschen, 1 ist beieinander
       this.schilder = schilder.map((el, i) => ({ el, i, rutsch: 0, zu: 0, w: 0, wv: 0, d: 0, dv: 0, k: 0, kv: 0, rollo: el.querySelector('.bogen') ? new LQ.Rollo(el) : null }));
       this.y = new Float32Array(N);
       this.v = new Float32Array(N);
@@ -465,7 +467,7 @@
       this.last.fill(1 / N);
       for (const z of this.zeichen) if (z.zeile === 0) this.trage(z.knoten, (0.35 * z.weit) / this.breite, 0);
       const [eins, zwei] = this.schilder;
-      if (this.bund) eins.zu = -(zwei.zu = (eins.el.offsetLeft + eins.el.offsetWidth - zwei.el.offsetLeft) / 2);
+      if (this.anhang) eins.zu = -(zwei.zu = (eins.el.offsetLeft + eins.el.offsetWidth - zwei.el.offsetLeft) / 2);
       for (const s of this.schilder) {
         s.el.style.setProperty('--faden', '0px');
         const el = s.el;
@@ -474,7 +476,7 @@
         s.x = links + el.offsetWidth / 2;
         s.faden = Math.max(8, obenS - this.basis);
         s.lang = s.kurz = s.faden + el.offsetHeight * 0.62;
-        this.ruecke(s, this.bund ? this.bund.weg : 0);
+        this.ruecke(s, this.bund ? this.bund.weg : this.naehe);
         el.style.setProperty('--faden', s.faden.toFixed(1) + 'px');
         this.trage(s.knoten, (0.4 * el.offsetWidth) / this.breite, 13);
       }
@@ -591,7 +593,8 @@
       this.vonSelbst(dt);
       this.spannung += (this.zielSpannung - this.spannung) * Math.min(1, dt * 16);
       const feder = FEDER * this.spannung;
-      const brems = this.griff ? 60 : 4.6 + 5 * (1 - this.spannung); // locker schwingt sie schneller aus
+      const wucht = this.bund && this.bund.t < 0.7 ? 7 : 0; // das schwere gemeinsame Schild schluckt den Schwung
+      const brems = this.griff ? 60 : 4.6 + wucht + 5 * (1 - this.spannung); // locker schwingt sie schneller aus
       const innen = this.griff ? 400 : 52;
       const proBild = schritte / BILDER;
       let bild = 0;
@@ -799,6 +802,7 @@
 
     haengen(dt) {
       if (this.bund && this.binde(dt)) return this.eines(dt);
+      if (this.anhang && !this.bund) this.naehere(dt);
       let unruhe = this.bund ? 1 : 0;
       const y = this.bilder[BILDER - 1];
       for (const s of this.schilder) {
@@ -819,17 +823,25 @@
         s.k += s.kv * dt;
         s.w = klemme(s.w, -0.5, 0.5);
         s.d = klemme(s.d, -0.9, 0.9);
-        s.y = this.bund ? this.hoeheBei(s.x + s.rutsch) : y[s.knoten];
+        s.y = this.anhang ? this.hoeheBei(s.x + s.rutsch) : y[s.knoten];
         unruhe = Math.max(unruhe, Math.abs(s.wv) * 3, Math.abs(s.w) * 6, Math.abs(s.dv) * 2, Math.abs(s.d) * 4, Math.abs(s.kv) * 2, Math.abs(s.k) * 5);
       }
       return unruhe;
     }
 
-    /* Zwei Schilder werden eines: Sie holen kurz Schwung, rutschen aufeinander zu und rasten ein */
+    /* Zieht jemand die Schnur nach unten, rutschen beide Schilder schon ein Stück zur Mitte */
+    naehere(dt) {
+      const g = this.griff;
+      const ziel = g ? 0.36 * klemme((g.y - g.start) / (this.zugweg * TIEFER)) : 0;
+      this.naehe += (ziel - this.naehe) * Math.min(1, dt * 20);
+      for (const s of this.schilder) this.ruecke(s, this.naehe);
+    }
+
+    /* Zwei Schilder werden eines. Beim Loslassen reißt die Schnur sie zusammen: Sie prallen genau dann aufeinander,
+       wenn die Schnur straff ist und oben umkehrt. */
     verbinde() {
       if (this.bund || this.schilder.length !== 2) return;
-      this.bund = { t: 0, weg: 0, da: false, x: 0, xv: 0, k: 0, kv: 0, fall: 0, fallV: 0 };
-      this.vermesse();
+      this.bund = { t: 0, weg: this.naehe, von: this.naehe, da: false, x: 0, xv: 0, k: 0, kv: 0, fall: 0, fallV: 0 };
       this.wecke();
     }
 
@@ -838,16 +850,9 @@
       const b = this.bund;
       b.t += dt;
       if (b.da) return true;
-      const q = klemme((b.t - 0.38) / 0.56);
-      b.weg = q * q * (3.2 * q - 2.2);
-      for (const s of this.schilder) {
-        this.ruecke(s, b.weg);
-        if (!q) continue;
-        // Unten kommt das Schild etwas später an als oben. Beim Einrasten hängt es wieder gerade.
-        const ziel = -Math.sign(s.zu) * 0.1 * Math.sin(Math.PI * q * q);
-        s.wv += ((ziel - s.w) * 420 - s.wv * 34) * dt;
-        s.d *= Math.exp(-dt * 12); s.k *= Math.exp(-dt * 12);
-      }
+      const q = klemme(b.t / PRALL);
+      b.weg = b.von + (1 - b.von) * Math.pow(q, 1.5);
+      for (const s of this.schilder) this.ruecke(s, b.weg);
       if (q < 1) return false;
       this.raste();
       return true;
@@ -880,7 +885,7 @@
       b.kv -= (g * 1.35 * Math.sin(b.k) + 2.8 * b.kv) * dt;
       b.k = klemme(b.k + b.kv * dt, -0.6, 0.6);
       const faellt = a && (b.fall < 0 || b.fallV);
-      if (faellt && b.t > 1.14) {
+      if (faellt && b.t > PRALL + 0.3) {
         b.fallV += 2600 * dt;
         b.fall += b.fallV * dt;
         if (b.fall >= 0) { // Der Faden ist zu Ende: Der Knopf ruckt am Schild, das Schild an der Schnur

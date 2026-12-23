@@ -120,7 +120,7 @@
 /* 1. Maler */
 .maler { --farbe: #c8402a; display: flex; flex-direction: column; padding-bottom: var(--unten); background: #211f1c; color: #f3ede1; font-family: Pinsel, sans-serif; }
 .maler .i-kopf { background: rgb(232 223 203 / .985); color: #29231c; box-shadow: 0 3px 10px rgb(30 15 5 / .3); }
-.maler .i-kopf a { background: var(--farbe); border-color: var(--farbe); color: #fff; transition: background-color 1.6s, border-color 1.6s; }
+.maler .i-kopf a { background: var(--farbe); border-color: var(--farbe); color: #fff; transition: background-color .35s, border-color .35s; }
 .putz { position: relative; flex: 1; touch-action: pan-y; background: #a7a095; cursor: none; }
 .maler .klebeband { pointer-events: none; z-index: 2; }
 .maler .i-fuss { position: relative; padding: 14px var(--rand); background: #211f1c; }
@@ -291,8 +291,9 @@
 .af-roh { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .af-roh path { fill: none; stroke: var(--lime); stroke-width: 1.2; opacity: .42; stroke-dasharray: 5 6; }
 .af-fertig { position: absolute; inset: 0; padding: clamp(12px, 2.1svh, 22px) clamp(16px, 2.2vw, 36px); display: grid; grid-template: auto auto auto 1fr / 1fr auto; align-content: start; color: #20150f; background: linear-gradient(#a9cbd6, #dfe8e4 40%, #f3e6d0 62%); font-family: First, Outfit, sans-serif; font-weight: 700; }
-.af-logo { font-weight: 800; font-size: clamp(1rem, 1.6vw, 1.6rem); letter-spacing: -.01em; }
-.af-unter { font-size: clamp(.8125rem, 1.12vw, 1.125rem); line-height: 1.3; font-weight: 600; }
+.af-fertig > div:first-child { font-size: clamp(1.15rem, 1.6vw, 1.6rem); line-height: 1; } /* Name und Unterzeile sind gleich breit, wie ein Logo */
+.af-logo { display: block; font-weight: 800; letter-spacing: -.01em; }
+.af-unter { margin-top: .16em !important; font-size: .613em; line-height: 1.1; font-weight: 600; }
 .af-nav { display: flex; gap: clamp(14px, 2vw, 30px); font-size: clamp(.85rem, 1.12vw, 1.125rem); font-weight: 600; }
 .af-titel { grid-column: 1 / -1; margin-top: clamp(8px, 1.5svh, 18px) !important; max-width: 9.4em; font-size: min(4.9vw, 8.8svh); line-height: .94; font-weight: 800; letter-spacing: -.03em; }
 .af-zeile { grid-column: 1 / -1; margin-top: clamp(6px, 1.4svh, 14px) !important; font-size: min(2vw, 3.3svh); font-weight: 600; }
@@ -351,7 +352,6 @@
   .ab-rolle { width: calc(100% - 2 * var(--rand) + 8px); height: 14px; }
   .af-leiste { height: 26px; } .af-leiste i { width: 6px; height: 6px; } .af-leiste b { font-size: .75rem; }
   .af-fertig { padding: 10px 14px; grid-template: auto auto auto auto 1fr / 1fr; }
-  .af-logo { font-size: 1rem; }
   .af-nav { margin-top: 4px !important; gap: 14px; font-size: .8125rem; }
   /* rechts davor hängt das Handy, deshalb bleibt der Text in der linken Hälfte */
   .af-titel { max-width: 48vw; margin-top: 1.7svh !important; font-size: min(8.7vw, 5svh); }
