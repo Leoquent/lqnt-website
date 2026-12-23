@@ -1,0 +1,207 @@
+/* grund.js
+   Gemeinsames Werkzeug: Rechnen, Scroll-Takt, WebGL-Helfer. Wird als Erstes geladen. */
+(function () {
+  'use strict';
+  const LQ = (window.LQ = window.LQ || {});
+  LQ.ruhig = window.matchMedia('(prefers-reduced-motion: reduce)');
+  LQ.teile = {}; // Jede Datei trägt hier ein, was seite.js starten soll
+
+  const klemme = (w, a = 0, b = 1) => Math.min(b, Math.max(a, w));
+  LQ.klemme = klemme;
+  LQ.stufe = (w, a = 0, b = 1) => { const t = klemme((w - a) / (b - a)); return t * t * (3 - 2 * t); };
+  LQ.misch = (a, b, t) => a + (b - a) * t;
+  LQ.zufall = (a, b) => a + Math.random() * (b - a);
+  // Wiederholbarer Zufall: gleiche Saat, gleiches Bild
+  LQ.wuerfel = (saat) => () => { saat = (saat * 16807) % 2147483647; return (saat - 1) / 2147483646; };
+
+  // Zu lange Namen brechen an der Lücke, die der Mitte am nächsten liegt
+  LQ.inZeilen = (text, jeZeile = 0) => {
+    if (text.length <= jeZeile) return [text];
+    const stellen = [...text.matchAll(/[ -]/g)].map((m) => m.index).filter((i) => i > 1 && i < text.length - 2);
+    if (!stellen.length) return [text];
+    const mitte = stellen.reduce((a, b) => (Math.abs(b - text.length / 2) < Math.abs(a - text.length / 2) ? b : a));
+    const strich = text[mitte] === '-' ? 1 : 0;
+    return [text.slice(0, mitte + strich).trim(), text.slice(mitte + strich).trim()];
+  };
+  // Text so groß wie möglich in einen Kasten setzen, ein- oder zweizeilig
+  LQ.setzeEin = (el, text, w, h, { zeile = 0.9, max = 400, zwei = true } = {}) => {
+    let best = null;
+    for (const zeilen of zwei ? [[text], LQ.inZeilen(text)] : [[text]]) {
+      el.replaceChildren(...zeilen.flatMap((z, i) => (i ? [document.createElement('br'), z] : [z])));
+      el.style.fontSize = '100px';
+      const fs = Math.min(max, (w / Math.max(1, el.offsetWidth)) * 100, h / (zeilen.length * zeile));
+      if (!best || fs > best.fs * 1.08) best = { fs, kinder: [...el.childNodes] };
+    }
+    el.replaceChildren(...best.kinder);
+    el.style.fontSize = best.fs.toFixed(1) + 'px';
+    return best.fs;
+  };
+
+  /* ---------- Scrollen: ein Takt für alle ---------- */
+  const takte = [];
+  let bestellt = false;
+  const takt = () => {
+    bestellt = false;
+    const h = window.innerHeight;
+    for (const t of takte) if (t.wo === document.body || t.wo.offsetParent !== null) t.tu(h);
+  };
+  const bestelle = () => { if (!bestellt) { bestellt = true; requestAnimationFrame(takt); } };
+  LQ.beimScrollen = (wo, tu) => { takte.push({ wo, tu }); bestelle(); };
+  LQ.neuMessen = bestelle;
+  addEventListener('scroll', bestelle, { passive: true });
+  addEventListener('resize', bestelle);
+
+  /* ---------- Güte: Wird es auf einem Gerät zäh, rechnen die Bilder gröber ----------
+     Nach je 45 Bildern: unter 40 Bildern pro Sekunde eine Stufe gröber.
+     Hilft das nicht (etwa im Stromsparmodus), geht es zurück auf fein.                     */
+  LQ.guete = 1;
+  const tempo = { summe: 0, zahl: 0, davor: 0, alt: 1, fest: false };
+  const messeTakt = (ms) => {
+    if (tempo.fest) return;
+    tempo.summe += Math.min(ms, 100);
+    if (++tempo.zahl < 45) return;
+    const mittel = tempo.summe / tempo.zahl;
+    tempo.summe = tempo.zahl = 0;
+    if (tempo.davor && mittel > tempo.davor * 0.88) { LQ.guete = tempo.alt; tempo.fest = true; return; }
+    tempo.davor = 0;
+    if (mittel < 25) return;
+    if (LQ.guete <= 0.5) { tempo.fest = true; return; }
+    tempo.davor = mittel;
+    tempo.alt = LQ.guete;
+    LQ.guete = Math.max(0.5, LQ.guete * 0.75);
+  };
+
+  /* ---------- Akt: bildschirmfüllende Szene, die beim Scrollen stehen bleibt ----------
+     lauf(p, dt, t) läuft nur, solange die Szene wirklich zu sehen ist.
+     p folgt dem Scrollen weich, vorwärts wie rückwärts.                                   */
+  LQ.akt = (el, lauf, buehne = el.firstElementChild) => {
+    const s = { p: 0, ziel: 0, sichtbar: false, laeuft: false, el };
+    let t0 = 0, n = 0;
+    const naechster = el.nextElementSibling && el.nextElementSibling.classList.contains('akt') ? el.nextElementSibling : null;
+    const schritt = (t) => {
+      if (!s.sichtbar) { s.laeuft = false; return; }
+      const dt = klemme((t - t0) / 1000, 0.001, 0.05);
+      if (++n > 12) messeTakt(t - t0);
+      t0 = t;
+      s.p += (s.ziel - s.p) * (1 - Math.exp(-dt * 9));
+      if (Math.abs(s.ziel - s.p) < 0.0004) s.p = s.ziel;
+      lauf(s.p, dt, t / 1000);
+      requestAnimationFrame(schritt);
+    };
+    LQ.beimScrollen(el, (h) => {
+      const r = el.getBoundingClientRect();
+      const fahrt = r.height - (naechster ? 2 : 1) * buehne.offsetHeight;
+      s.ziel = LQ.ruhig.matches ? 1 : klemme(-r.top / Math.max(1, fahrt));
+      const war = s.sichtbar;
+      s.sichtbar = r.top < h * 0.98 && (naechster ? naechster.getBoundingClientRect().top > 3 : r.bottom > 0);
+      if (LQ.ruhig.matches || (!war && s.sichtbar && r.top < -h)) s.p = s.ziel;
+      if (s.sichtbar && !s.laeuft) { s.laeuft = true; n = 0; t0 = performance.now(); requestAnimationFrame(schritt); }
+    });
+    return s;
+  };
+
+  /* ---------- WebGL ---------- */
+  LQ.programm = (gl, vs, fs) => {
+    const p = gl.createProgram();
+    for (const [art, text] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const s = gl.createShader(art);
+      gl.shaderSource(s, text);
+      gl.compileShader(s);
+      gl.attachShader(p, s);
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      const w = gl.getAttachedShaders(p).map((s) => gl.getShaderInfoLog(s)).join('\n');
+      throw new Error((gl.getProgramInfoLog(p) || 'Shader') + '\n' + w);
+    }
+    const orte = {};
+    const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) {
+      const u = gl.getActiveUniform(p, i);
+      orte[u.name.replace('[0]', '')] = gl.getUniformLocation(p, u.name);
+    }
+    return { p, u: orte };
+  };
+
+  // Ein Bildschirm voller Pixel: Dreieck ohne Daten
+  LQ.VS_FLAECHE = `#version 300 es
+  out vec2 uv;
+  void main(){ vec2 p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); uv = vec2(p.x, -p.y) * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
+
+  LQ.flaeche = (canvas, fs, hell = 1.5) => {
+    const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, powerPreference: 'high-performance' });
+    if (!gl) return null;
+    const p = LQ.programm(gl, LQ.VS_FLAECHE, fs);
+    gl.useProgram(p.p);
+    gl.bindVertexArray(gl.createVertexArray());
+    const f = { gl, u: p.u, w: 0, h: 0 };
+    f.groesse = () => {
+      const r = canvas.getBoundingClientRect();
+      const d = Math.min(window.devicePixelRatio || 1, hell) * LQ.guete;
+      f.guete = LQ.guete;
+      f.w = r.width;
+      f.h = r.height;
+      const w = Math.max(2, Math.round(r.width * d));
+      const h = Math.max(2, Math.round(r.height * d));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      gl.viewport(0, 0, w, h);
+    };
+    f.male = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // Kachelbares Rauschen in drei Feinheiten
+    f.rauschen = (platz, seite = 256) => {
+      const w = LQ.wuerfel(4711);
+      const lage = (n) => {
+        const g = Float32Array.from({ length: n * n }, w);
+        return (x, y) => {
+          const u = (x / seite) * n, v = (y / seite) * n;
+          const i = Math.floor(u), j = Math.floor(v);
+          let a = u - i, b = v - j;
+          a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);
+          const q = (k, l) => g[((l + n) % n) * n + ((k + n) % n)];
+          return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b;
+        };
+      };
+      const l = [8, 16, 32, 64, 128, 256].map(lage);
+      const d = new Uint8Array(seite * seite * 4);
+      for (let y = 0; y < seite; y++) for (let x = 0; x < seite; x++) {
+        const o = (y * seite + x) * 4;
+        d[o] = 255 * (l[0](x, y) * 0.55 + l[1](x, y) * 0.3 + l[2](x, y) * 0.15);
+        d[o + 1] = 255 * (l[2](x, y) * 0.6 + l[3](x, y) * 0.4);
+        d[o + 2] = 255 * (l[4](x, y) * 0.55 + l[5](x, y) * 0.45);
+        d[o + 3] = 255;
+      }
+      gl.activeTexture(gl.TEXTURE0 + platz);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, seite, seite, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    };
+    f.bild = (platz) => {
+      const t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + platz);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      return (quelle) => {
+        gl.activeTexture(gl.TEXTURE0 + platz);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, quelle);
+      };
+    };
+    return f;
+  };
+
+  // Erst aufbauen, wenn die Seite zum ersten Mal gezeigt wird: Die Startseite bleibt schnell.
+  LQ.wenn = (welt, tu) => {
+    let fertig = false;
+    const los = () => {
+      if (fertig || document.getElementById(welt).hidden) return;
+      fertig = true;
+      setTimeout(() => { try { tu(); } catch (e) { console.error(welt, e); } bestelle(); }, 30);
+    };
+    document.addEventListener('welt', los);
+    los();
+  };
+
+  LQ.leinwand = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+})();
