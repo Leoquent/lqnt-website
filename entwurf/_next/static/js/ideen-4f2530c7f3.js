@@ -187,7 +187,6 @@
         if (k >= 1 && !gelandet[i]) {
           gelandet[i] = true;
           if (vor && s.gruppe === 'strebe' && !LQ.ruhig.matches) b.stoss(s.a, { wucht: 1.1, spreiz: [0.05, 0.05, 0.05], ton: [0.68, 0.86, 0] }, t);
-          if (vor && LQ.klang && s.gruppe !== 'latte') LQ.klang.holz(0.35, 0.8 + (s.nr % 4) * 0.12);
         }
       });
       baum.forEach((z, i) => b.setze(lagen.length + i, z.m, p > z.t ? 1 : 0));

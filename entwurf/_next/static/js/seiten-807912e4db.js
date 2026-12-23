@@ -21,12 +21,14 @@
     menue.addEventListener('click', () => { const auf = !k.classList.contains('offen'); schalte(auf); if (auf) $('#wege a').focus({ preventScroll: true }); });
     matchMedia('(min-width: 1000px)').addEventListener('change', () => schalte(false));
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && k.classList.contains('offen')) { schalte(false); menue.focus(); } });
-    $('#wege').addEventListener('click', (e) => { if (e.target.closest('a')) schalte(false); });
+    k.addEventListener('click', (e) => { if (e.target.closest('.wege a, .marke') && k.classList.contains('offen')) schalte(false); });
+    const schmal = matchMedia('(max-width: 999.98px)'); // Handy: Die Leiste steht nur ganz oben, danach bleiben Kontakt und Menü
     LQ.beimScrollen(document.body, () => {
       const y = Math.max(0, scrollY), d = y - y0;
       y0 = y;
       weg = Math.sign(d) === Math.sign(weg) ? weg + d : d;
-      if (y < 80) k.classList.remove('weg'); else if (weg > 14) k.classList.add('weg'); else if (weg < -14) k.classList.remove('weg');
+      if (schmal.matches) { if (y > 56) k.classList.add('weg'); else if (y < 28) k.classList.remove('weg'); }
+      else if (y < 80) k.classList.remove('weg'); else if (weg > 14) k.classList.add('weg'); else if (weg < -14) k.classList.remove('weg');
       k.classList.toggle('fest', y > 80);
       if (k.classList.contains('offen')) return;
       unter = document.elementsFromPoint(innerWidth / 2, k.offsetHeight / 2 + 1).map((e) => e.closest('[data-grund]')).find(Boolean);
@@ -222,19 +224,7 @@
         };
         return requestAnimationFrame(schritt);
       }
-      const r = a.getBoundingClientRect(), b = document.createElement('div');
-      b.className = 'u-blende';
-      document.body.append(b);
-      const ganz = 'inset(0 0 0 0)';
-      const auf = () => {
-        setze(wohin());
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          setze(wohin()); da();
-          const weg = () => b.remove();
-          b.animate([{ clipPath: ganz }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 620, delay: 60, easing: 'cubic-bezier(.75, 0, .2, 1)', fill: 'both' }).finished.then(weg, weg);
-        }));
-      };
-      b.animate([{ clipPath: `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)` }, { clipPath: ganz }], { duration: 430, easing: 'cubic-bezier(.7, 0, .15, 1)', fill: 'both' }).finished.then(auf, auf);
+      LQ.decke(a, () => { setze(wohin()); da(); });
     });
   }
   if ($('#anfrage')) jedes('Kontakt', LQ.teile.Kontakt);

@@ -812,7 +812,7 @@
       if (Math.abs(ziel - T) < 0.004) T = ziel;
       const w = klemme((T - 8) / 15);
       const text = Math.round(T) + '°';
-      if (text !== vorher) { if (dreht && LQ.klang) LQ.klang.raste(0.85 + 0.35 * w); grad.textContent = text; vorher = text; ort.classList.toggle('lau', w > 0.26); ort.classList.toggle('warm', w > 0.55); }
+      if (text !== vorher) { grad.textContent = text; vorher = text; ort.classList.toggle('lau', w > 0.26); ort.classList.toggle('warm', w > 0.55); }
       ort.style.setProperty('--w', w.toFixed(3));
 
       // Kalt: schmal, dünn, zittert, und zwar in Schüben. Warm: breit, satt, atmet.

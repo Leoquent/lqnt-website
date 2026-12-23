@@ -103,6 +103,9 @@
 .i-kopf a:hover { text-decoration: underline; text-underline-offset: .25em; }
 .i-kopf a:focus-visible { outline-color: currentColor; }
 .i-fuss { z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 14px 24px; font-size: 1rem; line-height: 1.35; }
+/* Rechts schweben dort Kontakt und Menü. Am Handy übernimmt der Kontakt-Knopf das Anfragen, breiter rückt alles davor */
+@media (max-width: 999.98px) { .i-kopf { padding-right: calc(var(--rand) + 112px); } }
+@media (max-width: 559.98px) { .i-kopf a { display: none; } }
 @media (min-width: 760px) { .i-kopf { min-height: 74px; } .i-kopf span { display: inline; } .i-fuss { font-size: clamp(1.0625rem, .9rem + .5vw, 1.375rem); } }
 
 .leiste {

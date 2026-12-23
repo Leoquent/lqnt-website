@@ -227,7 +227,6 @@ html:not(.js) .u-buehne { padding-bottom: clamp(26px, 6svh, 60px); }
 .u-ziel form .knopf.dran { animation: u-dran .5s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes u-dran { 35% { transform: scale(1.06); } }
 #kontakt-titel:focus { outline: 0; }
-.u-blende { position: fixed; inset: 0; z-index: 90; background: var(--lime); }
 
 /* ---------- SEO und KI-Suche ---------- */
 .u-verfasser { display: flex; align-items: center; gap: 16px; padding: 34px var(--rand) 0; color: var(--stein); position: relative; }

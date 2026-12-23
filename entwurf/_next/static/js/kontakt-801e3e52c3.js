@@ -143,7 +143,6 @@
         lose.addEventListener('animationend', () => $$('.lose', platz).forEach((e) => e.remove()));
         return platz;
       }));
-      if (!erst) LQ.klang && LQ.klang.klick(false);
       zeigeZeiten(); stand();
     };
     const richteEin = () => {

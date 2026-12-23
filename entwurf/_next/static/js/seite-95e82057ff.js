@@ -33,15 +33,18 @@
     });
     matchMedia('(min-width: 1000px)').addEventListener('change', zu);
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && k.classList.contains('offen')) { zu(); menue.focus(); } });
-    $('#wege').addEventListener('click', (e) => { if (e.target.closest('a')) zu(); });
+    k.addEventListener('click', (e) => { if (e.target.closest('.wege a, .marke') && k.classList.contains('offen')) zu(); });
 
-    // Beim Runterscrollen macht der Kopf Platz, beim Hochscrollen ist er wieder da.
+    // Breite Bildschirme: Beim Runterscrollen macht der Kopf Platz, beim Hochscrollen ist er wieder da.
+    // Handy: Die Leiste steht nur ganz oben. Danach bleiben Kontakt und Menü als zwei Knöpfe.
+    const schmal = matchMedia('(max-width: 999.98px)');
     LQ.beimScrollen(document.body, () => {
       const y = Math.max(0, window.scrollY);
       const d = y - y0;
       y0 = y;
       weg = performance.now() < still ? 0 : Math.sign(d) === Math.sign(weg) ? weg + d : d;
-      if (y < 80) k.classList.remove('weg');
+      if (schmal.matches) { if (y > 56) k.classList.add('weg'); else if (y < 28) k.classList.remove('weg'); }
+      else if (y < 80) k.classList.remove('weg');
       else if (weg > 14) k.classList.add('weg');
       else if (weg < -14) k.classList.remove('weg');
       k.classList.toggle('fest', y > 80);
@@ -174,7 +177,9 @@
     const ziel = () => document.getElementById(id) || document.getElementById(welt);
     if (welt === jetzt) {
       if (hoehe !== undefined) { anStelle(hoehe); return; }
-      springe(ziel(), LQ.ruhig.matches ? 'instant' : 'smooth');
+      // Am Handy deckt eine grüne Fläche weite Wege ab, sonst liefen alle Szenen dazwischen im Zeitraffer durch
+      if (von && !LQ.ruhig.matches && innerWidth < 1000 && Math.abs(ziel().getBoundingClientRect().top) > innerHeight * 2.2) LQ.decke(von, () => { if (meiner === gang) { springe(ziel(), 'instant'); fokus(ziel()); } });
+      else springe(ziel(), LQ.ruhig.matches ? 'instant' : 'smooth');
       if (ziel().id === 'start') document.dispatchEvent(new CustomEvent('heim')); // Logo auf der Startseite: von vorn
       return;
     }
@@ -208,7 +213,6 @@
     fuelle(0.3, 620);
     const W = innerWidth;
     const H = innerHeight;
-    LQ.klang && LQ.klang.holz(0.5, 0.7);
     await tor.animate([
       { clipPath: `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - unterkante)}px ${Math.max(0, r.left)}px)` },
       { clipPath: 'inset(0px 0px 0px 0px)' },
@@ -517,18 +521,6 @@
     stelleEin();
   }
 
-  /* ---------- Ton ---------- */
-  function ton() {
-    const b = $('#ton');
-    if (!LQ.klang) { b.hidden = true; return; }
-    b.addEventListener('click', () => {
-      const an = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', an);
-      LQ.klang.schalte(an);
-      if (an) { LQ.klang.schnur(0.8); if (LQ.start && jetzt === 'start') LQ.start.zupfe(LQ.start.breite * 0.5, 900); }
-    });
-  }
-
   const jedes = (n, f) => { try { f(); } catch (e) { console.error(n, e); } };
   /* Jeder Teil startet einmal, sobald seine Stelle auf der Seite ist. Auf dem Server kommen die Stellen der anderen Seiten erst beim Wechsel dazu. */
   const STELLE = {
@@ -557,7 +549,6 @@
     starteTeile();
     document.documentElement.classList.add('bereit');
     jedes('Anfrage', anfrage);
-    jedes('Ton', ton);
     LQ.baue(jetzt);
     // Wer von einer Unterseite kommt, steht noch vor der geschlossenen Tür
     const tuer = LQ.ankunft;

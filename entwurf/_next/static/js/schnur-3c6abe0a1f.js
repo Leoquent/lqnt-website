@@ -669,7 +669,6 @@
               if (z.zeile === 0) for (let k = -2; k <= 2; k++) this.v[klemme(z.knoten + k, 1, N - 2)] += auf * 0.16 * (1 - Math.abs(k) / 3);
               z.rv += zufall(-1, 1) * 2;
               if (this.auftritt && !z.puff && z.zeile === 0) { z.puff = true; this.bild.stoss(this.zeit, 9, z.x, 0.05, y); }
-              LQ.klang && LQ.klang.holz(klemme(auf / 2600, 0.05, 0.5), 0.8 + z.x / this.breite);
               z.v = pv - auf * 0.24;
             } else {
               z.v = Math.min(z.v, pv);
@@ -782,7 +781,6 @@
       this.zielSpannung = this.locker;
       for (const z of this.zeichen) if (z.faellt) Object.assign(z, { faellt: false, y: 0, v: 0, r: 0, rv: 0, dx: 0 });
       this.wendeText([...this.wende.locker], false);
-      LQ.klang && LQ.klang.schnur(0.1);
       this.wecke();
     }
 
@@ -905,7 +903,6 @@
       for (const s of this.schilder) s.w = s.wv = s.d = s.dv = s.k = s.kv = 0;
       this.zupfe(mitte, -520);
       this.bild.stoss(this.zeit, 15, mitte, 0.3, this.y);
-      LQ.klang && LQ.klang.holz(1, 0.55);
       this.eins();
     }
 
@@ -927,7 +924,7 @@
         b.fall += b.fallV * dt;
         if (b.fall >= 0) { // Der Faden ist zu Ende: Der Knopf ruckt am Schild, das Schild an der Schnur
           b.fall = 0;
-          if (b.fallV > 60) { this.zupfe(a.x, b.fallV * 0.5); LQ.klang && LQ.klang.holz(klemme(b.fallV / 1400, 0.05, 0.4), 1.3); }
+          if (b.fallV > 60) this.zupfe(a.x, b.fallV * 0.5);
           b.fallV = b.fallV > 60 ? b.fallV * -0.34 : 0;
         }
       }
@@ -965,7 +962,6 @@
       if (ruck) {
         for (let i = 1; i < N - 1; i++) this.v[i] += klemme(ruck * 0.42, -260, 260) * Math.exp(-Math.pow((i - s.knoten) / 7, 2));
         s.wv += klemme(ruck / 900, -0.6, 0.6) * (s.i % 2 ? 1 : -1);
-        LQ.klang && LQ.klang.holz(klemme(Math.abs(ruck) / 2400, 0.04, 0.3), 0.7 + s.i * 0.2);
       }
       s.lang = s.kurz + r.l * 0.6; // ein längeres Schild schwingt langsamer
       return r.unruhe;
@@ -1056,7 +1052,6 @@
         z.frei = 0.2;
       }
       if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { try { navigator.vibrate(Math.round(8 + 22 * kraft)); } catch { /* nicht erlaubt */ } }
-      LQ.klang && LQ.klang.schnur(kraft);
       this.gerissen(kraft, gewendet);
       this.wecke();
     }
@@ -1123,7 +1118,6 @@
       this.bild.schreibe(this.zeit, koerner, (zeilen.length - 1) * 0.42 + 2.1, Math.max(120, weit * 0.4), this.y, tempo);
       this.zupfe(links + weit * 0.5, 420);
       this.bild.stoss(this.zeit, 15, links + weit * 0.5, 0.2, this.y, -1);
-      LQ.klang && LQ.klang.schnur(0.3);
     }
 
     zeigeSatz() {
@@ -1166,7 +1160,6 @@
         if ((von.y - ruhe) * (nach.y - ruhe) >= 0 || Math.abs(tempo) < 120) return;
         this.zupfe(nach.x, tempo);
         this.bild.stoss(this.zeit, klemme(Math.abs(tempo) / 110, 5, 13), nach.x, 0.12, this.y);
-        LQ.klang && LQ.klang.schnur(0.15);
       };
 
       // Ein Schild mit Rollo lässt sich am ganzen Schild ziehen. Die Schnur gibt dabei nach.

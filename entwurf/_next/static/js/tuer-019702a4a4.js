@@ -60,6 +60,21 @@
     const los = () => { location.href = a.href; };
     t.animate([p(r.top, innerWidth - r.right, innerHeight - r.bottom, r.left), p(0, 0, 0, 0)], { duration: 460, easing: 'cubic-bezier(.7,0,.15,1)', fill: 'both' }).finished.then(los, los);
   });
+  /* Weite Sprünge auf derselben Seite: Aus dem angetippten Knopf wächst eine grüne Fläche und deckt den Weg ab */
+  LQ.decke = (a, springe) => {
+    const r = a.getBoundingClientRect(), b = document.createElement('div'), ganz = 'inset(0 0 0 0)';
+    b.className = 'u-blende';
+    document.body.append(b);
+    const auf = () => {
+      springe();
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        springe(); // am Ziel hat sich die Seite noch einmal gesetzt
+        const weg = () => b.remove();
+        b.animate([{ clipPath: ganz }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 620, delay: 60, easing: 'cubic-bezier(.75, 0, .2, 1)', fill: 'both' }).finished.then(weg, weg);
+      }));
+    };
+    b.animate([{ clipPath: `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)` }, { clipPath: ganz }], { duration: 430, easing: 'cubic-bezier(.7, 0, .15, 1)', fill: 'both' }).finished.then(auf, auf);
+  };
   // Mit der Zurück-Taste kommt man auf eine offene Seite zurück
   addEventListener('pageshow', (e) => { if (e.persisted) for (const t of document.querySelectorAll('.u-tuerblatt, .unterwegs')) t.remove(); });
 })();

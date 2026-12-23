@@ -54,15 +54,15 @@
       kurz: ['Hört ab: Kellertür extra, 3 Stunden.', 'Merkt: Steht nicht im Angebot.', 'Schreibt dem Kunden den Preis.', 'Kunde sagt Ja, kommt auf die Rechnung.'],
       nachher: 'Eine Sprachnachricht, einmal freigeben.',
       gewinn: 'Was extra war, steht auch auf der Rechnung.', wer: BAUE },
-    { name: 'Dach', bild: 'dach', frage: 'Wer schreibt nach dem Sturm den Bericht?',
+    { name: 'Dach', bild: 'dach', frage: 'Wer schreibt den Sturmbericht?',
       heute: 'Oben auf dem Dach entstehen 60 Fotos. Abends weiß keiner mehr genau, welches Bild wo war. Die Versicherung wartet auf Fotos und Kostenvoranschlag.',
       sagt: ['Ich sage zu jedem Schaden einen Satz.', 'Hier stehen unsere Preise.', 'So sehen unsere Berichte aus.', 'Raus geht nur, was ich geprüft habe.'],
       zettel: ['60 Fotos sortieren. Wo war das?', 'Kosten rechnen', 'Bericht tippen', 'Versicherung wartet!!'],
       fertig: ['„Nordseite, drei Ziegel gebrochen“: Schreibt mit, direkt zum Foto.', 'Rechnet aus, was die Reparatur kostet.', 'Schreibt Bericht und Kostenvoranschlag, mit Fotos.', 'Legt Ihnen jede Stelle zum Abhaken vor.'],
       kurz: ['Schreibt mit, direkt zum Foto.', 'Rechnet aus, was es kostet.', 'Schreibt Bericht und Kostenvoranschlag.', 'Legt Ihnen jede Stelle zum Abhaken vor.'],
       nachher: 'Beim Fotografieren sprechen, einmal prüfen.',
-      gewinn: 'Aus 60 Fotos wird ein Bericht, den die Versicherung versteht.', wer: BAUE },
-    { name: 'Bau', bild: 'bau', frage: 'Wer war heute wie lange auf welcher Baustelle?',
+      gewinn: 'Aus 60 Fotos wird ein klarer Bericht.', wer: BAUE },
+    { name: 'Bau', bild: 'bau', frage: 'Wer war heute wo und wie lange?',
       heute: 'Die Stunden stehen auf Zetteln oder nur im Kopf. Am Freitag überlegt jeder, wo er am Dienstag war. Und im Büro tippt es jemand ab.',
       sagt: ['So melden sich unsere Leute nach Feierabend.', 'Hier stehen unsere Baustellen und Mitarbeiter.', 'So sehen Stundenzettel und Tagesbericht aus.', 'Es zählt nur, was der Mitarbeiter bestätigt.'],
       zettel: ['Dienstag? Wo war ich da?', 'Zettel ausfüllen', 'im Büro abtippen', 'Zettel einsammeln!!'],
@@ -70,15 +70,15 @@
       kurz: ['Hört ab: „Sieben bis vier, Brandt.“', 'Kennt die Baustelle, fragt nach der Pause.', 'Füllt Stundenzettel und Tagesbericht aus.', 'Ein Ja vom Mitarbeiter genügt.'],
       nachher: 'Eine Sprachnachricht, einmal bestätigen.',
       gewinn: 'Einmal sprechen, Stunden erfasst.',
-      wer: 'Arbeitszeiten zu erfassen ist Pflicht. Fehlt Ihnen dafür das passende Tool, baue ich Ihnen eins.' },
-    { name: 'Tischlerei', bild: 'tischler', frage: 'Hat der Lieferant das bestätigt, was Sie bestellt haben?',
+      wer: 'Zeiterfassung ist Pflicht. Das Tool dafür baue ich Ihnen.' },
+    { name: 'Tischlerei', bild: 'tischler', frage: 'Stimmt die Bestätigung vom Lieferanten?',
       heute: 'Bestellt sind 12 Eichenplatten. Zurück kommt eine lange Bestätigung, und keiner hat Zeit, sie genau zu lesen. Der Fehler zeigt sich erst beim Auspacken.',
       sagt: ['So sieht unsere Bestellung aus.', 'Das hat der Lieferant bestätigt.', 'Darauf kommt es uns an.', FREI],
       zettel: ['Bestellung raussuchen', 'beide Listen nebeneinander', 'jede Zeile vergleichen', 'wird schon stimmen ...'],
       fertig: ['Liest Ihre Bestellung.', 'Vergleicht beides Zeile für Zeile.', 'Findet: 19 mm bestellt, 16 mm bestätigt. Schreibt die Mail an den Lieferanten vor.', 'Zeigt Ihnen nur die Abweichungen.'],
       kurz: ['Liest Ihre Bestellung.', 'Vergleicht Zeile für Zeile.', 'Findet: 16 statt 19 mm. Schreibt die Mail.', 'Zeigt Ihnen nur die Abweichungen.'],
       nachher: 'Beide Dateien hochladen, Abweichungen ansehen.',
-      gewinn: 'Der Fehler fällt auf, bevor das Holz geliefert wird.', wer: LERNT },
+      gewinn: 'Der Fehler fällt vor der Lieferung auf.', wer: LERNT },
     { name: 'Solar', bild: 'solar', frage: 'Muss der Zettel erst ins Büro?',
       heute: 'Sie messen das Dach aus und schreiben alles auf einen Zettel. Der fährt mit zurück ins Büro, und dort rechnet jemand das Angebot.',
       sagt: ['So sehen unsere Zettel aus.', 'Hier stehen Dachdaten und Preise.', 'So rechnen wir.', FREI],
@@ -94,7 +94,7 @@
       fertig: ['Macht daraus ein eigenes Bild pro Münze, vorne und hinten.', 'Findet heraus, was für eine Münze es ist.', 'Rechnet mit dem Gold- und Silberpreis von heute.', 'Sortiert die Liste nach Wert und markiert Unsicheres.'],
       kurz: ['Macht ein Bild pro Münze.', 'Findet heraus, welche es ist.', 'Rechnet mit Gold- und Silberpreis.', 'Sortiert nach Wert, markiert Unsicheres.'],
       nachher: 'Zwei Fotos, dann nur die auffälligen Stücke prüfen.',
-      gewinn: 'Sie wissen, welche Münzen einen zweiten Blick wert sind.', wer: BAUE },
+      gewinn: 'Sie wissen, wo ein zweiter Blick lohnt.', wer: BAUE },
   ];
 
   LQ.teile.Lehrling = function () {
@@ -174,7 +174,6 @@
       g = x;
       wahl.forEach((k, i) => k.setAttribute('aria-pressed', BETRIEBE[i] === g));
       zurWahl(LQ.ruhig.matches ? 'instant' : 'smooth');
-      LQ.klang && LQ.klang.klick();
       if (LQ.ruhig.matches) { fuelle(); if (knapp) geheZu(0); else for (let i = 0; i < 4; i++) bild.schritt(i, true, true); return; }
       for (let i = 0; i < 4; i++) regel(i, false, false, true);
       zeige(0);
@@ -396,7 +395,6 @@
       const n = zahl();
       lage.vx += d * [2.1, 2.0, 1.9, 1.7, 1.5][n];
       lage.vz += 0.5 * d * (Math.random() < 0.5 ? 1 : -1);
-      LQ.klang && LQ.klang.holz(0.4, n === 4 ? 1.25 : 0.62);
       wach = true;
     }
     $('#schubs').addEventListener('click', () => schubse(Math.random() < 0.5 ? 1 : -1));
@@ -591,7 +589,6 @@
           if (s.k >= 1) {
             if (!LQ.ruhig.matches) for (const q of [unten, dran]) b.stoss(q, { wucht: 1.5, spreiz: [0.06, 0.06, 0.06], ton: [0.66, 0.84, 0] }, t);
             lage.vx += Math.sign(e[0]) * -0.42;
-            LQ.klang && LQ.klang.holz(0.75, 0.86 + s.regel * 0.09);
           }
           return;
         }

@@ -226,7 +226,6 @@
       for (const z of zeichen) if (!z.warte && !z.y) z.v = -zufall(150, 260);
       stoebe(W / 2, y0, 10, 60);
       for (let i = 0; i < 26; i++) stoebe(zufall(0, W), y0, 1, 34);
-      LQ.klang && LQ.klang.schnur(0.45);
       wecke();
     }
     document.addEventListener('kette', (e) => {
@@ -243,7 +242,6 @@
       for (const z of zeichen) { z.warte = 0; z.v = -zufall(120, 330); z.vx = zufall(-60, 60) + (z.x - W / 2) * 0.25; z.dreh = zufall(-5, 5); }
       stoebe(W / 2, y0, 90, 230);
       for (let i = 0; i < 110; i++) stoebe(zufall(0, W), y0, 1, 80);
-      LQ.klang && LQ.klang.schnur(1);
       wecke();
       if (wartete) setTimeout(() => ja && window.scrollBy({ top: Math.min(window.innerHeight * 0.17, 140, $('#k-wort').offsetTop - 16), behavior: 'smooth' }), 900); // was dagegengedrückt hat, rückt ein Stück nach
     });
