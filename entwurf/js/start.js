@@ -2,7 +2,7 @@
    Die Startseite ist ein einziges Fenster: ein Satz auf der Schnur und zwei Karten daran.
    Fährt man über eine Karte, rollt sie sich aus, und oben steht ihre Zeile. Die Schnur bleibt dabei, wie sie ist.
    Straff wird sie nur, wenn jemand zieht (an der Schnur, an einer Karte, am Knopf), auf eine Karte tippt oder
-   scrollt. Dann wird aus „hängt?“ ein „sitzt.“, und danach wechselt auch dort die Zeile mit der Karte.
+   scrollt. Dann wird aus „hängt?“ ein „sitzt!“, und danach wechselt auch dort die Zeile mit der Karte.
    Sobald sie straff ist, setzt sich aus dem Kreidestaub des Rucks der letzte Satz zusammen.
    Hängt sie wieder durch, verweht er. Auf niedrigen Handys steht er zwischen Karten und Vorstellung. Dort macht
    er einer offenen Karte Platz, und wer nur an der Schnur zieht, bekommt erst den Satz.
@@ -167,7 +167,7 @@
       text: $('#pointe'),
       schilder: karten,
       auftritt: window.scrollY < 40 && istStart(),
-      wende: { locker: 'hängt?', straff: 'sitzt.' },
+      wende: { locker: 'hängt?', straff: 'sitzt!' },
       gerissen(kraft, gewendet) {
         clearTimeout(uhr);
         if (gewendet) {
@@ -252,7 +252,7 @@
       ort.classList.add('offen');
       karten.forEach((k) => k.classList.add('auf'));
       fazit.classList.add('da');
-      schnur.stehend('sitzt.');
+      schnur.stehend('sitzt!');
     };
     LQ.ruhig.addEventListener('change', () => { if (LQ.ruhig.matches) { clearTimeout(uhr); clearTimeout(uhrFrage); steh(); } });
     if (LQ.ruhig.matches) { steh(); return; }

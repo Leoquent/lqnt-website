@@ -191,7 +191,7 @@
       schnur = new LQ.Schnur({
         ort, canvas: $('.staub', ort), text: satz, schilder: $$('.schild', ort),
         auftritt: true, haelt: true,
-        wende: { locker: text, straff: text.replace('?', '.') },
+        wende: { locker: text, straff: text.replace('?', '!') },
         gerissen() { clearTimeout(uhr); mit.classList.add('fertig'); },
       });
       if (LQ.ruhig.matches) schnur.stehend();
@@ -332,6 +332,6 @@
     jedes('Anfrage', anfrage);
     jedes('Ton', ton);
   }
-  const schrift = document.fonts ? Promise.race([document.fonts.load('700 80px Outfit', 'hängt?sitzt.'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
+  const schrift = document.fonts ? Promise.race([document.fonts.load('700 80px Outfit', 'hängt?sitzt!'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
   schrift.then(los, los);
 })();

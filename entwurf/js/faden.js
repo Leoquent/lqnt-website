@@ -31,7 +31,7 @@
   const SCHRITT = [Z.rede - 0.08, 1.5, 2.38, 3.9, 4.9];
 
   const BILD = `
-    <div class="ab-rede"><p class="ab-notiz">So kann ein erstes Gespräch klingen. <span>Beispiel, frei erfunden.</span></p><p class="ab-worte"></p></div>
+    <div class="ab-rede"><p class="ab-notiz">So kann ein erstes Gespräch klingen.</p><p class="ab-worte"></p></div>
     <div class="ab-satz"><p class="as-gross">Wir kommen auch für einen Ziegel</p><p class="as-klein"><span>Neu decken</span><span>Dämmen</span><span>Gauben</span><span>Mein Vater hat damit angefangen</span></p></div>
     <div class="ab-fenster">
       <div class="af-leiste"><i></i><i></i><i></i><b>Ihre Website</b></div>
@@ -49,10 +49,13 @@
     <div class="ab-vorn"><span class="af-knopf">Foto vom Dach schicken</span></div>
     <div class="ab-rolle"></div>
     <div class="ab-handy">
-      <p class="ah-kopf"><b>Ihr Handy</b><i>1</i></p>
-      <p class="ah-uhr">7:12</p>
-      <div class="ah-post"><canvas></canvas><p>Bei uns fehlt ein Ziegel. Kommen Sie?</p></div>
-      <p class="ah-antwort">Klar.</p>
+      <div class="ah-schirm">
+        <p class="ah-leiste"><span></span><i class="ah-insel"></i><svg viewBox="0 0 46 14"><path d="M1 13V9h3v4Zm5 0V6h3v7Zm5 0V3h3v10Zm5 0V0h3v13Z"/><path d="M25 1.700h16.500v10.600H25Zm18 3.600h2v3.400h-2Z" fill="none" stroke="currentColor" stroke-width="1.400"/><path d="M27 3.700h10v6.600H27Z"/></svg></p>
+        <p class="ah-uhr">7:12</p>
+        <div class="ah-post"><p class="ah-kopf"><b>Neue Anfrage</b><i>1</i></p><canvas></canvas><p>Bei uns fehlt ein Ziegel. Kommen Sie?</p></div>
+        <p class="ah-antwort">Klar.</p>
+        <i class="ah-griff"></i>
+      </div>
     </div>
     <div class="ab-fliegt"></div>
     <canvas class="ab-faden"></canvas>`;
@@ -183,7 +186,8 @@
       m.zeileUnten = zl.y + zl.h;
       m.fenster = fl; m.seite = sl; m.knopf = kl; m.handy = hl;
       m.oben = fl.y - (handyklein ? 14 : 22); // hier hängt am Ende alles
-      const ml = lage(marke);
+      const ml = lage(marke), ol = lage(foto);
+      m.foto = { x: ol.x + ol.w / 2, y: ol.y + ol.h / 2 };
       m.marke = { x: ml.x + ml.w / 2, y: ml.y + ml.h / 2, r: ml.w / 2 };
       m.rand = parseFloat(getComputedStyle(rede).left);
       buehne.classList.remove('misst');
@@ -390,8 +394,7 @@
       if (handyDa) {
         hy = (1 - ueber(raus(hT), 1.2)) * -(m.handy.y + m.handy.h + 60) + linieBei(m.handy.x + m.handy.w / 2, s, yL) - oben;
         setze(handy, `translate3d(0,${hy.toFixed(2)}px,0) rotate(${pendel.h.w.toFixed(4)}rad)`);
-        marke.classList.toggle('da', s >= Z.nachricht);
-        post.classList.toggle('da', s >= Z.nachricht + 0.03);
+        post.classList.toggle('da', s >= Z.nachricht);
         antwort.classList.toggle('da', s >= Z.antwort);
       }
 
@@ -416,7 +419,11 @@
       for (const [o, feder, daempf] of [[pendel.f, 30, 2.4], [pendel.h, 34, 1.5]]) { o.v += (-o.w * feder - o.v * daempf) * dt; o.w += o.v * dt; }
 
       /* Dach */
-      if (dach && fensterDa) dach.zeichne(s, t, vorwaerts, fT, wisch, hy);
+      if (dach && fensterDa) {
+        // Wer schnell scrollt, überspringt den Moment, in dem das Foto entsteht: dann wird er kurz nachgeholt
+        if (!foto.gemalt && s >= Z.letzter[0]) dach.zeichne(Z.letzter[0] - 0.01, t, false, fT, 1, hy);
+        dach.zeichne(s, t, vorwaerts, fT, wisch, hy);
+      }
 
       /* ---------- Faden und Punkt ---------- */
       c.setTransform(d, 0, 0, d, 0, 0);
@@ -645,8 +652,7 @@
           let q, von, d0, n0;
           if (o.luecke) {
             q = teil(s, Z.letzter[0], Z.letzter[1]);
-            const M = m.handy;
-            von = hinter(M.x + M.w * 0.42, M.y + M.h * 0.5 + hy, 4.1);
+            von = hinter(m.foto.x, m.foto.y + hy, 4.1);
             d0 = V.eins([0.3, -0.9, 0.3]); n0 = V.eins([0.1, 0.3, 1]);
           } else {
             const reihe = (o.r + (o.k / SP) * 0.9 + o.z[2] * 0.5) / (R + 1.4);
@@ -689,7 +695,7 @@
         b.zeichne(bk);
 
         // Das Foto, das der Kunde schickt, ist das Loch im Dach
-        if ((LQ.ruhig.matches || (s > z1 && s < Z.letzter[0])) && !foto.gemalt) {
+        if (s > z1 && s < Z.letzter[0] && !foto.gemalt) {
           const o = ziegel.find((x) => x.luecke), [x, y] = b.wo(P(o.u, o.r * REIHE + 0.24, 0)), w = (klein ? 96 : 150);
           const f2 = foto.getContext('2d');
           f2.drawImage(flaeche, (x - w / 2) * g, (y - w * 0.31) * g, w * g, w * 0.62 * g, 0, 0, foto.width, foto.height);

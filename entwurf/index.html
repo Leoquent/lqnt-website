@@ -9,9 +9,9 @@
 <meta name="description" content="Entwurf: Ich baue Ihnen eine Website, die zeigt, was Sie können, und richte KI so ein, dass Ihr Team sie selbst beherrscht.">
 <meta name="theme-color" content="#050505">
 <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/stil.css">
-<link rel="stylesheet" href="css/webdesign.css">
-<link rel="stylesheet" href="css/ki.css">
+<link rel="stylesheet" href="css/stil.css?4402915d">
+<link rel="stylesheet" href="css/webdesign.css?13ae07d1">
+<link rel="stylesheet" href="css/ki.css?2dbd9da4">
 <script>
   // Nur wenn Skripte laufen, wird der Auftritt vorbereitet. Ohne Skript steht alles sofort da.
   document.documentElement.classList.add('js');
@@ -262,7 +262,7 @@
         <a class="knopf still" href="#kontakt" data-anliegen="Website" data-paket="Präsenz"><span>Über Präsenz sprechen</span></a>
       </article>
       <article class="paket haupt">
-        <p class="p-marke">Meine Empfehlung</p>
+        <p class="p-marke">Oft gewählt</p>
         <h3>Auftritt</h3><p class="preis">ab 3.900 €</p>
         <p class="p-lead">Mehr Profil.<br>Mehr Raum für Ihr Angebot.</p>
         <p class="p-wenn">Passt, wenn man sehen soll, was Sie von anderen unterscheidet.</p>
@@ -325,7 +325,7 @@
       <canvas id="rahmen" aria-hidden="true"></canvas>
       <div class="waage" aria-hidden="true"><i></i></div>
       <button class="schubs" id="schubs" type="button">Schubsen<span class="weit"> erlaubt</span></button>
-      <div class="wahl"><p id="w-frage">Bei wem lernt er?</p><div class="auswahl" id="auswahl" role="group" aria-labelledby="w-frage"></div></div>
+      <div class="betriebswahl"><p id="w-frage">Bei wem lernt er?</p><div class="auswahl" id="auswahl" role="group" aria-labelledby="w-frage"></div></div>
       <div class="schreibtisch">
         <p class="post" id="p-von"></p>
         <div class="arbeitsblatt"><canvas id="skizze" aria-hidden="true"></canvas><div class="brief" id="brief" aria-live="off"></div></div>
@@ -382,13 +382,32 @@
 
   <section class="kette" id="kette" data-grund="dunkel" aria-labelledby="kette-titel">
     <div class="k-text">
-      <h2 id="kette-titel" data-baut="worte">Manches soll einfach laufen.</h2>
-      <p data-baut="worte">Der Auftrag ist fertig, und die Rechnung schreibt sich fast von allein. Solche Abläufe baue ich für Sie, und auf Wunsch kümmere ich mich auch danach darum. Im Beispiel geht nichts raus, bevor Sie Ja sagen.</p>
+      <h2 id="kette-titel" data-baut="worte">Das letzte Wort haben Sie.</h2>
+      <p data-baut="worte">Eine Kundin schreibt. Die KI liest die Nachricht, schaut in Ihren Kalender und legt Ihnen die fertige Antwort hin. Abgeschickt wird sie erst, wenn Sie Ja sagen.</p>
     </div>
     <div class="k-buehne">
       <canvas id="domino" aria-hidden="true"></canvas>
-      <button class="knopf" type="button" id="anstossen"><span>Anstoßen</span></button>
-      <ol class="k-schritte" id="k-schritte"><li>Auftrag fertig gemeldet</li><li>Stunden und Material geholt</li><li>Rechnung geschrieben</li><li>Fotos und Belege angehängt</li><li>Liegt zur Freigabe bereit</li><li>Sie sagen Ja</li></ol>
+      <div class="vorgang" id="vorgang" data-schritt="0">
+        <div class="v-rein">
+          <p class="v-wer"><b>Frau Krüger</b> <span>7:12 Uhr</span></p>
+          <p>Guten Morgen, <mark>unser Wasserhahn tropft.</mark> Wann können Sie kommen?</p>
+          <p class="v-funde"><span>Stammkundin, Lindenweg 4</span> <span>Diese Woche ist noch Platz</span></p>
+        </div>
+        <div class="v-raus">
+          <p class="v-wer"><b>Ihre Antwort</b> <span id="v-stand" aria-live="polite">Entwurf</span></p>
+          <p class="v-text"><span>Guten Morgen Frau Krüger,</span> <span>wir kommen am <b id="v-termin">Donnerstag um 8 Uhr</b> vorbei.</span> <span>Bitte drehen Sie bis dahin das Ventil unter dem Becken zu.</span> <span>Viele Grüße, <i data-name="Ihr Betrieb">Ihr Betrieb</i></span></p>
+        </div>
+        <div class="v-fuss">
+          <button class="knopf" type="button" id="anstossen"><span>Anstoßen</span></button>
+          <button class="knopf still" type="button" id="aendern" hidden><span>Erst ändern</span></button>
+          <p id="v-warten"></p>
+        </div>
+      </div>
+      <ol class="k-schritte" id="k-schritte"><li>Nachricht gelesen</li><li>Kundin erkannt</li><li>Kalender geprüft</li><li>Antwort geschrieben</li><li>Liegt für Sie bereit</li><li>Sie sagen Ja</li></ol>
+    </div>
+    <div class="k-chef">
+      <p class="gross" data-baut="worte">Fachleute nennen das Human in the Loop. Ich nenne es: Chef bleiben.</p>
+      <p>Solche Abläufe baue ich für Sie, und auf Wunsch kümmere ich mich auch danach darum. Wo Ihr Ja nötig ist, legen Sie fest. Das Beispiel hier ist erfunden.</p>
     </div>
     <div class="k-schluss" id="schluss">
       <h3 data-baut="worte">Schluss mit Softwaresklaverei.</h3>
@@ -470,8 +489,28 @@
 </section>
 
 <!-- ====================================================================
+     WARUM ICH DAS MACHE: Eine Schnur liegt über zwei Namen. Beim Scrollen kommen beide auf dieselbe Höhe.
+     ==================================================================== -->
+<section class="mission" id="mission" data-auf="webdesign ki" hidden data-grund="dunkel" aria-labelledby="mission-titel">
+  <div class="ms-bahn" id="ms-bahn"><div class="ms-buehne">
+    <h2 id="mission-titel">Was die Großen haben, steht Ihnen auch zu.</h2>
+    <div class="ms-hoehe" aria-hidden="true"><span class="ms-gross">Die Großen</span><span class="ms-klein" data-name="Ihr Betrieb">Ihr Betrieb</span><svg><path/></svg></div>
+  </div></div>
+  <div class="ms-text">
+    <p class="gross" data-baut="worte">In der Werbung habe ich für große Marken gearbeitet. Dort gibt es Geld, Leute und Zeit für gute Auftritte und neue Technik. In kleinen und mittleren Betrieben steckt genauso viel Können. Nur kümmert sich selten jemand darum, dass man es sieht und dass KI dort ankommt. Dabei ist die Technik längst für alle da.</p>
+    <div class="ms-dafuer">
+      <h3>Dafür trete ich an.</h3>
+      <ol data-baut="reihe">
+        <li><a href="#webdesign"><b>Können zeigen.</b> <span>Mit einer Website, die so gut ist wie Ihre Arbeit.</span></a></li>
+        <li><a href="#ki"><b>Mehr können.</b> <span>Mit KI, die Ihnen Arbeit abnimmt und die Ihr Team selbst beherrscht.</span></a></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================
      SCHLUSSBILD: Die Schnur vom Anfang kommt wieder, jetzt hängen beide Namen daran.
-     Wer daran zieht, macht aus dem Fragezeichen einen Punkt.
+     Wer daran zieht, macht aus dem Fragezeichen ein Ausrufezeichen.
      ==================================================================== -->
 <section class="strang" id="strang" data-auf="webdesign ki" hidden data-grund="dunkel" aria-labelledby="strang-satz">
   <canvas class="staub" aria-hidden="true"></canvas>
@@ -491,12 +530,12 @@
      KONTAKT: gehört zu allen Seiten
      ==================================================================== -->
 <section class="kontakt" id="kontakt" data-grund="dunkel" aria-labelledby="kontakt-titel">
-  <div class="ko-ruf">
+  <div class="ko-ruf"><div class="ko-halt">
     <h2 id="kontakt-titel">Erzählen Sie mir, was Sie vorhaben.</h2>
     <p>Ich höre mir an, was Sie brauchen, und sage Ihnen ehrlich, was ich dafür tun kann. Das Erstgespräch ist kostenlos und unverbindlich.</p>
     <a class="nummer" href="tel:+4917647177623">0176 47 177 623</a>
     <a class="mail" href="mailto:hi@lqnt.de">hi@lqnt.de</a>
-  </div>
+  </div></div>
   <div class="ueber" data-auf="start">
     <h3>Beides unter einem Dach.</h3>
     <p>Ich bin Leonid Ryazanskiy. Seit über einem Jahrzehnt entwickle ich Konzepte, Ideen und Texte für Marken. Arbeiten aus dieser Zeit wurden unter anderem in Cannes und beim ADC ausgezeichnet. Heute schreibe, gestalte und baue ich Ihren Auftritt selbst, automatisiere Abläufe und bringe KI in Ihren Betrieb. Was Sie nicht selbst machen wollen, übernehme ich.</p>
@@ -544,21 +583,21 @@
 
 <div class="tor" id="tor" aria-hidden="true"><i></i><i></i><b></b></div>
 
-<script src="js/grund.js" defer></script>
-<script src="js/ton.js" defer></script>
-<script src="js/rollo.js" defer></script>
-<script src="js/schnur.js" defer></script>
-<script src="js/start.js" defer></script>
-<script src="js/bau3d.js" defer></script>
-<script src="js/maler.js" defer></script>
-<script src="js/ideen.js" defer></script>
-<script src="js/skizzen.js" defer></script>
-<script src="js/lehrling.js" defer></script>
-<script src="js/domino.js" defer></script>
-<script src="js/ki.js" defer></script>
-<script src="js/faden.js" defer></script>
-<script src="js/aufbau.js" defer></script>
-<script src="js/kontakt.js" defer></script>
-<script src="js/seite.js" defer></script>
+<script src="js/grund.js?f491b893" defer></script>
+<script src="js/ton.js?e2abf371" defer></script>
+<script src="js/rollo.js?080899fa" defer></script>
+<script src="js/schnur.js?745da337" defer></script>
+<script src="js/start.js?38e855a1" defer></script>
+<script src="js/bau3d.js?cce69fe1" defer></script>
+<script src="js/maler.js?60a0972f" defer></script>
+<script src="js/ideen.js?17e7e817" defer></script>
+<script src="js/skizzen.js?05b3d12e" defer></script>
+<script src="js/lehrling.js?6f53b686" defer></script>
+<script src="js/domino.js?a9d5a982" defer></script>
+<script src="js/ki.js?5bca2eba" defer></script>
+<script src="js/faden.js?6887cca1" defer></script>
+<script src="js/aufbau.js?24e95231" defer></script>
+<script src="js/kontakt.js?2651d74d" defer></script>
+<script src="js/seite.js?811d82ab" defer></script>
 </body>
 </html>

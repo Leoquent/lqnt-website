@@ -340,7 +340,7 @@
       const o = buehneEl.getBoundingClientRect().top;
       messeWort();
       const schrift = wort.h / (parseFloat(standEl.parentNode.style.getPropertyValue('--klein')) || 1);
-      const oben = $('.wahl', buehneEl).offsetTop + $('.wahl', buehneEl).offsetHeight + (hochkant ? 4 : Ho * 0.02) + schrift * 0.72;
+      const oben = $('.betriebswahl', buehneEl).offsetTop + $('.betriebswahl', buehneEl).offsetHeight + (hochkant ? 4 : Ho * 0.02) + schrift * 0.72;
       const unten = $('.waage', buehneEl).getBoundingClientRect().top - o - (hochkant ? 7 : 16);
       const breit = hochkant ? W * 0.74 : W * 0.41;
       platz.x = hochkant ? 0 : -0.425;
