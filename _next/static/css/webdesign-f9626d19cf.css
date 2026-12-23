@@ -3,12 +3,12 @@
    3. Arbeiten, Texte, Ablauf, Pakete, Über mich, Fragen                          */
 
 /* Jede Idee bringt ihre eigene Schrift mit. Geladen wird sie erst, wenn sie gebraucht wird. */
-@font-face { font-family: Pinsel; src: url(/entwurf/_next/static/fonts/pinsel-4b225193ce.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
-@font-face { font-family: Schild; src: url(/entwurf/_next/static/fonts/schild-58536bea8e.woff2) format('woff2'); font-weight: 500 900; font-display: swap; }
-@font-face { font-family: Rohr; src: url(/entwurf/_next/static/fonts/rohr-3a64f7a78d.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
-@font-face { font-family: Dehnung; src: url(/entwurf/_next/static/fonts/dehnung-2fa3ab226b.woff2) format('woff2'); font-weight: 100 1000; font-stretch: 25% 151%; font-display: swap; }
-@font-face { font-family: First; src: url(/entwurf/_next/static/fonts/first-e55a2765ec.woff2) format('woff2'); font-weight: 500 800; font-display: swap; }
-@font-face { font-family: Klotz; src: url(/entwurf/_next/static/fonts/klotz-b31f5618f5.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Pinsel; src: url(/_next/static/fonts/pinsel-4b225193ce.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Schild; src: url(/_next/static/fonts/schild-58536bea8e.woff2) format('woff2'); font-weight: 500 900; font-display: swap; }
+@font-face { font-family: Rohr; src: url(/_next/static/fonts/rohr-3a64f7a78d.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Dehnung; src: url(/_next/static/fonts/dehnung-2fa3ab226b.woff2) format('woff2'); font-weight: 100 1000; font-stretch: 25% 151%; font-display: swap; }
+@font-face { font-family: First; src: url(/_next/static/fonts/first-e55a2765ec.woff2) format('woff2'); font-weight: 500 800; font-display: swap; }
+@font-face { font-family: Klotz; src: url(/_next/static/fonts/klotz-b31f5618f5.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 
 /* ---------- Einstieg ---------- */
 
