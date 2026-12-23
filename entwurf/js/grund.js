@@ -72,6 +72,16 @@
     LQ.guete = Math.max(0.5, LQ.guete * 0.75);
   };
 
+  /* ---------- Farbe eines Abschnitts, für das Menü ---------- */
+  LQ.grundfarbe = (el) => {
+    if (el && el.dataset.grund === 'idee') return '#050505'; // Entwurf eines Kunden, das Menü gehört leoquent
+    for (let e = el; e; e = e.parentElement) {
+      const f = getComputedStyle(e).backgroundColor;
+      if (/^rgb\(/.test(f)) return f;
+    }
+    return '#050505';
+  };
+
   /* ---------- Akt: bildschirmfüllende Szene, die beim Scrollen stehen bleibt ----------
      lauf(p, dt, t) läuft nur, solange die Szene wirklich zu sehen ist.
      p folgt dem Scrollen weich, vorwärts wie rückwärts.                                   */

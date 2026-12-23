@@ -73,7 +73,7 @@
       luecke = LUECKE;
       if (zwei > eine * 1.15) { // Meist steht jeder Name in seiner Zeile. Die Schnur läuft rechts hinaus und darunter wieder herein.
         luecke = UMWEG;
-        const gleich = zwei, abstand = gleich * (kappe + 0.68), darunter = gleich * (kappe + 0.34); // so viel braucht die untere Zeile samt Schnur
+        const gleich = zwei, abstand = gleich * (kappe + 0.74), darunter = gleich * (kappe + 0.44); // so viel braucht die untere Zeile samt Schnur
         const anfang = Math.min(nutz / la, (H * 0.94 - darunter) / KAPPE);
         const block = Math.max(anfang * KAPPE + darunter, gleich * KAPPE + abstand), oben = (H - block) * 0.5;
         zeilen.push(
@@ -117,7 +117,7 @@
         for (let i = 0; i < S; i++) weg.push(summe += hoch(z.ab + (i + 0.5) * de) * de);
         z.mass = z.g ? misch(z.g[0], z.g[1], w) : Math.min(nutz / summe, (H * 0.62) / z.kappe);
         z.boden = misch(z.grund[0], z.grund[1], w);
-        z.luft = klemme(z.mass * 0.075, 6, 14);
+        z.luft = zeilen.length > 1 ? klemme(z.mass * 0.17, 11, 26) : klemme(z.mass * 0.075, 6, 14);
         const x0 = z.richtung > 0 ? rand : W - rand;
         z.x = (e) => { // Stelle auf dem Weg → Stelle im Bild
           const i = klemme((e - z.ab) / de, 0, S), k = Math.min(S - 1, Math.floor(i));

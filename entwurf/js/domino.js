@@ -10,6 +10,8 @@
   const ZAHL = 31;
   const STATIONEN = [3, 8, 13, 18, 24, 30]; // Lime-Steine, je einer pro Schritt in der Liste
 
+  const ZAHL_SCHRITTE = STATIONEN.length;
+
   LQ.teile.Kette = function () {
     const cv = $('#domino');
     const knopf = $('#anstossen');
@@ -95,7 +97,9 @@
       }
     }
 
-    const setze = (p, i) => { if (!schritte[i]) return; schritte[i].classList.toggle('an', p === 1); schritte[i].classList.toggle('wartet', p === 2); };
+    const setze = (p, i) => { if (!schritte[i]) return; schritte[i].classList.toggle('an', p === 1); schritte[i].classList.toggle('wartet', p === 2); schnur(); };
+    // Am Handy hängen die Schritte an einer Schnur, sie färbt sich bis zum letzten erledigten Knoten
+    const schnur = () => { const n = schritte.filter((s) => s.classList.contains('an')).length; schritte[0].parentNode.style.setProperty('--fort', n ? n === ZAHL_SCHRITTE ? 100 : (8 + ((n - 0.5) / ZAHL_SCHRITTE) * 92).toFixed(1) : 0); };
     function geheIn(p) {
       phase = p;
       zeit = 0;
@@ -115,6 +119,15 @@
       else if (phase === 'wartet') geheIn('ja');
       else if (phase === 'fertig') geheIn('zurueck');
     });
+
+    // Rollt die Seite am iPhone noch aus, verschluckt es den Klick. Der Finger auf dem Knopf zählt trotzdem.
+    let tipp = null;
+    knopf.addEventListener('touchstart', (e) => { tipp = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+    knopf.addEventListener('touchend', (e) => {
+      const p = e.changedTouches[0];
+      if (tipp && e.cancelable && Math.hypot(p.clientX - tipp.x, p.clientY - tipp.y) < 14) { e.preventDefault(); knopf.click(); }
+      tipp = null;
+    }, { passive: false });
 
     LQ.wenn('ki', () => {
       try {

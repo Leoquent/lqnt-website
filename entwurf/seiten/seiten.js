@@ -10,7 +10,9 @@
   function kopf() {
     const k = $('#kopf'), menue = $('#menue');
     let y0 = scrollY, weg = 0;
+    let unter = null;
     const schalte = (auf) => {
+      if (auf) k.style.setProperty('--menuegrund', LQ.grundfarbe(unter));
       k.classList.toggle('offen', auf);
       menue.setAttribute('aria-expanded', auf);
       document.body.style.overflow = auf ? 'hidden' : '';
@@ -26,7 +28,8 @@
       weg = Math.sign(d) === Math.sign(weg) ? weg + d : d;
       if (y < 80) k.classList.remove('weg'); else if (weg > 14) k.classList.add('weg'); else if (weg < -14) k.classList.remove('weg');
       k.classList.toggle('fest', y > 80);
-      const unter = document.elementsFromPoint(innerWidth / 2, k.offsetHeight / 2 + 1).map((e) => e.closest('[data-grund]')).find(Boolean);
+      if (k.classList.contains('offen')) return;
+      unter = document.elementsFromPoint(innerWidth / 2, k.offsetHeight / 2 + 1).map((e) => e.closest('[data-grund]')).find(Boolean);
       k.classList.toggle('auf-hell', !!unter && unter.dataset.grund === 'hell');
     });
   }

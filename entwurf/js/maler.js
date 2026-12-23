@@ -214,6 +214,8 @@
 
   LQ.vorab.push([LQ.VS_FLAECHE, FS]);
 
+  const DAUER_TIPP = 2.3; // Sekunden für die ganze Wand, wenn am Handy eine Farbe angetippt wird
+
   LQ.teile.Maler = function () {
     const akt = document.getElementById('idee-maler');
     const ort = akt.querySelector('.idee');
@@ -221,6 +223,19 @@
     const krepp = akt.querySelector('.klebeband');
     const kx = krepp.getContext('2d');
     const faecher = akt.querySelector('.faecher');
+
+    /* Am Handy wird nicht mit dem Finger gemalt, dort wäre nie klar, ob ein Wisch streicht oder scrollt.
+       Die Farben stehen über der Wand. Ein Tipp, und die Rolle streicht alles in dieser Farbe. Wer nur scrollt, bekommt die erste. */
+    const tipp = !LQ.ruhig.matches && matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const VORLAUF = tipp ? 0.2 : 0; // so lange bleibt beim Scrollen Zeit, erst eine Farbe zu wählen
+    let anstrich = null; // { i: Farbe, q: wie viele Bahnen, davor: die Wand von vorher }
+    if (tipp) {
+      ort.classList.add('tipp', 'offen-wahl');
+      const frage = document.createElement('p');
+      frage.className = 'f-frage';
+      frage.textContent = 'Welche Farbe?';
+      faecher.before(frage);
+    }
 
     let f = null;
     let W = 0, H = 0, frei = 0, bereit = false, faul = 0;
@@ -245,7 +260,8 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.style.setProperty('--f', hex);
-      b.setAttribute('aria-pressed', i === 0);
+      b.style.setProperty('--n', i);
+      b.setAttribute('aria-pressed', i === 0 && !tipp);
       const s = document.createElement('span');
       s.textContent = n;
       b.append(s);
@@ -254,11 +270,16 @@
       return b;
     });
     // Eine neue Farbe kommt nur an die Rolle. An der Wand bleibt alles, wie es ist, bis jemand streicht oder weiterscrollt.
-    const waehle = (i) => {
-      if (i === farbeNr) return;
+    const zeigeFarbe = (i) => {
       farbeNr = i;
+      ort.classList.remove('offen-wahl');
       knoepfe.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
       ort.style.setProperty('--farbe', FARBEN[i][1]);
+    };
+    const waehle = (i) => {
+      if (i === farbeNr && !tipp) return;
+      if (tipp && bereit && W) { streicheAlles(i); return; }
+      zeigeFarbe(i);
       if (!bereit) return;
       faul = 0;
       if (LQ.ruhig.matches) { zuege = [{ i, ab: 0 }]; letztes.q = -1; return; }
@@ -292,6 +313,19 @@
       if (!rolle.hand) { rolle.zx = rolle.x; rolle.zy = rolle.y; }
       abLuecke = klemme(szene.p + 0.02, LUECKEN, 0.62);
       letztes.wand = -1;
+    }
+
+    // Am Handy: Die Rolle fährt von selbst über die ganze Wand. Ein neuer Tipp fängt mit der neuen Farbe von vorn an.
+    function streicheAlles(i) {
+      if (anstrich && anstrich.i === i) return;
+      if (anstrich) ziehe(wx, 0, anstrich.q, anstrich.i); else if (!eigen || voll < 1) uebernimm();
+      zeigeFarbe(i);
+      const davor = LQ.leinwand(wand.width, wand.height);
+      davor.getContext('2d').drawImage(wand, 0, 0);
+      anstrich = { i, q: 0, davor };
+      if (rolle.da < 0.05) { rolle.x = W / bahnen / 2; rolle.y = 0; }
+      faul = 0;
+      LQ.klang && LQ.klang.klick();
     }
 
     /* ---------- Leere Stellen füllen ----------
@@ -510,6 +544,7 @@
       if (alt) alt.getContext('2d').drawImage(wand, 0, 0);
       wand.width = leer.width = maske.width; wand.height = leer.height = maske.height;
       if (alt) wx.drawImage(alt, 0, 0, wand.width, wand.height);
+      if (anstrich) { ziehe(wx, 0, bahnen, anstrich.i); anstrich = null; }
       zuege = []; fuellung = null; voll = 0;
       rolle.hand = false;
       rolle.x = rolle.zx = klemme(rolle.x, 0, W); rolle.y = rolle.zy = klemme(rolle.y, 0, H);
@@ -621,7 +656,7 @@
       faul = 0;
     };
     let mausX = -1, mausY = -1;
-    putz.addEventListener('pointermove', (e) => {
+    if (!tipp) putz.addEventListener('pointermove', (e) => {
       if (!bereit || LQ.ruhig.matches) return;
       if (e.pointerType === 'mouse') { // Beim Scrollen meldet der Browser die ruhende Maus noch einmal: zählt nicht
         if (e.clientX === mausX && e.clientY === mausY) return;
@@ -629,7 +664,7 @@
         setzeAn(e);
       } else if (finger === e.pointerId) setzeAn(e);
     });
-    putz.addEventListener('pointerdown', (e) => { if (!bereit || LQ.ruhig.matches || e.pointerType === 'mouse') return; finger = e.pointerId; anlauf.t = 0; setzeAn(e); });
+    if (!tipp) putz.addEventListener('pointerdown', (e) => { if (!bereit || LQ.ruhig.matches || e.pointerType === 'mouse') return; finger = e.pointerId; anlauf.t = 0; setzeAn(e); });
     const los = (e) => {
       if (e.pointerType === 'mouse' && e.type !== 'pointerleave') return;
       finger = null;
@@ -694,8 +729,17 @@
       let ziel, zug = 16, soll, wartet = false;
 
       // 1. Wohin die Rolle gehört
-      const q = klemme(p / STREICHEN) * bahnen;
-      if (!eigen) { // Das Scrollen führt sie über die Wand
+      const q = klemme((p - VORLAUF) / (STREICHEN - VORLAUF)) * bahnen;
+      if (tipp && q > 0 && ort.classList.contains('offen-wahl')) zeigeFarbe(farbeNr);
+      if (anstrich) {
+        anstrich.q = Math.min(bahnen, anstrich.q + (dt * bahnen) / DAUER_TIPP);
+        ziel = pose(Math.min(anstrich.q, bahnen - 0.0001));
+        zug = 34;
+        soll = 1;
+        wartet = true;
+        nassBis = anstrich.q;
+        letztes.wand = -1;
+      } else if (!eigen) { // Das Scrollen führt sie über die Wand
         const q0 = letztes.q > 0 ? letztes.q : 0;
         if (q !== q0) rolleWeiter(q0, q);
         const imFilm = q > 0.004 && q < bahnen - 0.001;
@@ -714,7 +758,8 @@
         if (fuellung && p < abLuecke && voll <= 0) fuellung = null;
         if (p >= abLuecke && !fuellung) wartet = true;
         ziel = ziel || { x: rolle.zx, y: rolle.zy };
-        soll = p < ABZIEHEN[0] - 0.004 || voll < 1 || Math.abs(szene.ziel - rolle.stand) <= 0.004 ? 1 : 0;
+        soll = (p < ABZIEHEN[0] - 0.004 && !tipp) || voll < 1 || (Math.abs(szene.ziel - rolle.stand) <= 0.004 && !tipp) ? 1 : 0;
+        if (tipp && !(fuellung && fuellung.lang && voll < 1)) soll = 0;
       }
       if (ziel) {
         const z = 1 - Math.exp(-dt * zug);
@@ -734,7 +779,7 @@
       rolle.kipp += (klemme((rolle.x - x0) * 0.012, -0.22, 0.22) - rolle.kipp) * (1 - Math.exp(-dt * 8));
 
       // Die Klebestreifen lösen sich mit dem Scrollen, aber erst von einer vollen Wand und nie schneller, als man zusehen kann
-      const haelt = eigen && p > ABZIEHEN[0] && voll < 1;
+      const haelt = eigen && p > ABZIEHEN[0] && (voll < 1 || !!anstrich);
       if (p > ABZIEHEN[0]) bandP = Math.max(bandP, ABZIEHEN[0]);
       if (haelt) bandP = Math.min(p, bandP);
       else bandP += LQ.ruhig.matches ? p - bandP : Math.min(p - bandP, dt * 0.6);
@@ -746,13 +791,15 @@
       if (faul > 3) return;
       if (eigen ? letztes.wand !== voll : letztes.q !== q) {
         mx.clearRect(0, 0, maske.width, maske.height);
-        if (!eigen) zeichneZuege(mx, q);
+        if (anstrich) { mx.drawImage(anstrich.davor, 0, 0); ziehe(mx, 0, anstrich.q, anstrich.i); }
+        else if (!eigen) zeichneZuege(mx, q);
         else {
           if (fuellung && voll > 0) { zeichneFuellung(); mx.drawImage(leer, 0, 0); }
           mx.drawImage(wand, 0, 0);
         }
         bringeMaske(maske);
         letztes.wand = eigen ? voll : -1;
+        if (anstrich && anstrich.q >= bahnen) { ziehe(wx, 0, bahnen, anstrich.i); anstrich = null; strichZeit = t * 1000; letztes.wand = -1; faul = 0; }
       }
       letztes.q = q;
       const bp = klemme(bandP, ABZIEHEN[0], 1);

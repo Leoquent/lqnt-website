@@ -17,7 +17,9 @@
     let still = 0; // Ein neuer Firmenname verschiebt die Seite ein paar Pixel, das ist kein Hochscrollen
     document.addEventListener('betrieb', () => { still = performance.now() + 600; });
     document.addEventListener('versetzt', (e) => { y0 += e.detail; });
+    let unter = null; // der Abschnitt hinter dem Kopf
     const schalte = (auf) => {
+      if (auf) k.style.setProperty('--menuegrund', LQ.grundfarbe(unter));
       k.classList.toggle('offen', auf);
       menue.setAttribute('aria-expanded', auf);
       document.body.style.overflow = auf ? 'hidden' : '';
@@ -43,7 +45,8 @@
       else if (weg > 14) k.classList.add('weg');
       else if (weg < -14) k.classList.remove('weg');
       k.classList.toggle('fest', y > 80);
-      const unter = document.elementsFromPoint(innerWidth / 2, k.offsetHeight / 2 + 1).map((e) => e.closest('[data-grund]')).find(Boolean);
+      if (k.classList.contains('offen')) return; // Das Menü behält die Farbe, auf der es aufging
+      unter = document.elementsFromPoint(innerWidth / 2, k.offsetHeight / 2 + 1).map((e) => e.closest('[data-grund]')).find(Boolean);
       k.classList.toggle('auf-hell', !!unter && unter.dataset.grund === 'hell');
     });
   }

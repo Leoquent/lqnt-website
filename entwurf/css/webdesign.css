@@ -137,6 +137,15 @@
 .faecher button::after { content: ''; position: absolute; inset: 0 -3px; }
 .faecher button[aria-pressed=true] { transform: translateY(-7px); box-shadow: 0 0 0 2px #211f1c, 0 0 0 4px var(--lime); }
 .faecher span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.f-frage { display: none; }
+/* Handy: erst die Farbe, darunter die Wand */
+.maler.tipp .i-fuss { order: -1; z-index: 3; padding: 11px var(--rand) 12px; translate: none; }
+.maler.tipp .i-kopf { order: -2; box-shadow: none; }
+.maler.tipp .i-fuss p { display: none; } .maler.tipp .i-fuss .f-frage { display: block; font-size: clamp(1rem, 4.5vw, 1.25rem); font-weight: 700; white-space: nowrap; }
+.maler.tipp .faecher { gap: 5px; margin-left: auto; } .maler.tipp .faecher button { width: clamp(34px, 10.2vw, 60px); height: 44px; transform-origin: 50% 50%; }
+.maler.tipp .faecher button[aria-pressed=true] { transform: none; }
+.maler.tipp.offen-wahl .faecher button { animation: f-winkt 2.6s calc(var(--n) * .11s) infinite; }
+@keyframes f-winkt { 0%, 24%, 100% { transform: none; } 10% { transform: translateY(-7px); } }
 .maler.ohne-gl .putz { background: var(--farbe); cursor: auto; }
 @media (prefers-reduced-motion: reduce) { .putz { cursor: auto; } }
 .maler.ohne-gl h2.nur-vorlesen { position: absolute; z-index: 4; width: auto; height: auto; clip-path: none; inset: 17% var(--rand) auto; font-size: min(13vw, 15svh); white-space: normal; }
@@ -501,6 +510,13 @@
 .ms-gross { color: #6d6e65; }
 .ms-klein { color: var(--bone); }
 .ms-hoehe canvas { position: absolute; left: 0; top: -60px; width: 100%; height: calc(100% + 220px); pointer-events: none; }
+/* Schmal: Die Bühne ist nur so hoch wie nötig, der Text darunter kommt schon herauf, während sich die Schnur spannt */
+@media (max-width: 759.98px) and (orientation: portrait) {
+  .js .ms-bahn { height: calc(max(58svh, 385px) + 78svh); }
+  .ms-buehne { height: max(58svh, 385px); padding: clamp(64px, 11svh, 96px) 0 0; grid-template-rows: auto minmax(0, 1fr); align-content: start; }
+  .ms-hoehe { max-height: 78vw; }
+  .ms-text { padding-top: 20px; }
+}
 @media (max-height: 500px) { .ms-buehne h2 { max-width: none; font-size: min(5.6vw, 13svh); } .ms-buehne br { display: none; } }
 .ms-text { display: grid; gap: clamp(36px, 5vw, 96px); padding: clamp(48px, 7vw, 120px) var(--rand) 0; }
 .ms-text .gross { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.6rem); font-weight: 500; line-height: 1.2; letter-spacing: -.025em; }

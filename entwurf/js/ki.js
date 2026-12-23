@@ -78,18 +78,23 @@
     const QUER = [
       ['Buchhaltung', 0, 0, 0.27, 0.55, 0.04, 0.02, 0.17, 0.2], ['Kalender', 0.27, 0, 0.2, 0.34, 0.29, 0.02, 0.17, 0.2], ['Zeiterfassung', 0.53, 0, 0.24, 0.42, 0.54, 0.02, 0.17, 0.2], ['E-Mail', 0.77, 0, 0.23, 0.6, 0.79, 0.02, 0.17, 0.2],
       ['Lager', 0, 0.55, 0.19, 0.45, 0.04, 0.78, 0.17, 0.2], ['Angebote', 0.19, 0.55, 0.28, 0.45, 0.29, 0.78, 0.17, 0.2], ['WhatsApp', 0.53, 0.42, 0.24, 0.58, 0.54, 0.78, 0.17, 0.2], ['Tabellen', 0.77, 0.6, 0.23, 0.4, 0.79, 0.78, 0.17, 0.2], ['Vorlagen', 0.27, 0.34, 0.2, 0.21, 0.79, 0.4, 0.17, 0.2], ['Fotos', 0, 0, 0, 0, 0.04, 0.4, 0.17, 0.2]];
+    // Hochkant: links und rechts je vier, dazwischen der Betrieb. Am Ende hängen alle an derselben Schnur in der Mitte.
     const HOCH = [
-      ['Buchhaltung', 0, 0, 0.42, 0.3, 0, 0, 0.31, 0.13], ['Kalender', 0, 0.3, 0.42, 0.2, 0.345, 0, 0.31, 0.13], ['Zeiterfassung', 0.58, 0, 0.42, 0.22, 0.69, 0, 0.31, 0.13], ['E-Mail', 0.58, 0.22, 0.42, 0.33, 0, 0.87, 0.31, 0.13],
-      ['Lager', 0, 0.5, 0.42, 0.24, 0.345, 0.87, 0.31, 0.13], ['Angebote', 0, 0.74, 0.42, 0.26, 0.69, 0.87, 0.31, 0.13], ['WhatsApp', 0.58, 0.55, 0.42, 0.2, 0, 0.17, 0.31, 0.13], ['Tabellen', 0.58, 0.75, 0.42, 0.25, 0.69, 0.7, 0.31, 0.13]];
+      ['Buchhaltung', 0, 0, 0.42, 0.3, 0, 0, 0.44, 0.13], ['Kalender', 0, 0.3, 0.42, 0.2, 0, 0.17, 0.44, 0.13], ['Lager', 0, 0.5, 0.42, 0.24, 0, 0.7, 0.44, 0.13], ['Angebote', 0, 0.74, 0.42, 0.26, 0, 0.87, 0.44, 0.13],
+      ['Zeiterfassung', 0.58, 0, 0.42, 0.22, 0.56, 0, 0.44, 0.13], ['E-Mail', 0.58, 0.22, 0.42, 0.33, 0.56, 0.17, 0.44, 0.13], ['WhatsApp', 0.58, 0.55, 0.42, 0.2, 0.56, 0.7, 0.44, 0.13], ['Tabellen', 0.58, 0.75, 0.42, 0.25, 0.56, 0.87, 0.44, 0.13]];
     const mal = rolle(ort, 0.88, 0.42, (c, b, h, q) => {
       const hoch = b < 600, teile = hoch ? HOCH : QUER, k = weich(stufe(q, 0.12, 0.92)), rand = 2, B = b - 2 * rand, H = h - 2 * rand;
       const druck = Math.sin(q * 60) * (1 - stufe(q, 0.05, 0.3)) * 1.6 * (q > 0 ? 1 : 0);
-      const von = hoch ? [0.42, 0, 0.16, 1] : [0.47, 0, 0.06, 1], nach = hoch ? [0.1, 0.36, 0.8, 0.28] : [0.29, 0.32, 0.42, 0.36];
+      const von = hoch ? [0.42, 0, 0.16, 1] : [0.47, 0, 0.06, 1], nach = hoch ? [0, 0.35, 1, 0.3] : [0.29, 0.32, 0.42, 0.36];
       const ich = von.map((v, i) => misch(v, nach[i], k)), mx = rand + (ich[0] + ich[2] / 2) * B, my = rand + (ich[1] + ich[3] / 2) * H;
       const g = klemme(b / 58, 12.5, 21);
       const kaesten = teile.map((t) => { const u = weich(stufe(q, 0.1, 0.9)); return { n: t[0], x: rand + misch(t[1], t[5], u) * B, y: rand + misch(t[2], t[6], u) * H, b: misch(t[3], t[7], u) * B, h: misch(t[4], t[8], u) * H }; });
       const linie = stufe(q, 0.72, 1);
-      if (linie > 0) for (const e of kaesten) { const x = e.x + e.b / 2, y = e.y + e.h / 2; c.beginPath(); c.moveTo(mx, my); c.lineTo(misch(mx, x, linie), misch(my, y, linie)); c.strokeStyle = LIME; c.lineWidth = 2.5; c.stroke(); }
+      if (linie > 0 && hoch) for (const e of kaesten) { // erst die Mitte hinauf und hinunter, dann zu jedem Programm
+        const y = e.y + e.h / 2, innen = e.x < mx ? e.x + e.b - 2 : e.x + 2, auf = klemme(linie * 1.6), quer = klemme(linie * 2.6 - 1.6);
+        c.beginPath(); c.moveTo(mx, my); c.lineTo(mx, misch(my, y, auf)); if (quer) c.lineTo(misch(mx, innen, quer), y); c.strokeStyle = LIME; c.lineWidth = 2.5; c.stroke();
+        if (quer === 1) { c.beginPath(); c.arc(innen, y, 4.5, 0, 7); c.fillStyle = LIME; c.fill(); }
+      } else if (linie > 0) for (const e of kaesten) { const x = e.x + e.b / 2, y = e.y + e.h / 2; c.beginPath(); c.moveTo(mx, my); c.lineTo(misch(mx, x, linie), misch(my, y, linie)); c.strokeStyle = LIME; c.lineWidth = 2.5; c.stroke(); }
       for (const e of kaesten) { if (e.b < 6) continue; feld(c, e.x + 2, e.y + 2, e.b - 4, e.h - 4, '#1a1c17', '#63655a', 1.5); if (e.b > 40 && e.h > 18) satz(c, e.n, e.x + e.b / 2, e.y + e.h / 2, g, '#d6d7cc', e.b - 18, 500); }
       const x = rand + ich[0] * B + 3 + druck, y = rand + ich[1] * H + 3, w = ich[2] * B - 6, hh = ich[3] * H - 6;
       feld(c, x, y, w, hh, LIME, null);

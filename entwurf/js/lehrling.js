@@ -17,6 +17,7 @@
 
   // Je Betrieb: frage = worum es geht, heute = wie es jetzt läuft,
   // sagt = was der Betrieb der KI beibringt, zettel = die Handgriffe von heute, fertig = was die KI erledigt,
+  // kurz = dasselbe für die Liste am Handy, dort hat jeder Punkt eine Zeile,
   // nachher = was für Menschen übrig bleibt, gewinn = was der Betrieb davon hat, wer = wer es einrichtet.
   // Alle Beispiele sind erfunden. Bewusst keine Minuten: Es gibt noch keine gemessenen Zeiten.
   const LERNT = 'Das lernt Ihr Team bei mir.', BAUE = 'Das baue ich für Sie.';
@@ -34,6 +35,7 @@
       sagt: ['Das ist bei uns dringend.', 'Hier sind unsere Häuser und Handwerker.', 'So antworten wir.', FREI],
       zettel: ['16 Mails lesen, sortieren', 'Welches Haus? Wer kommt?', '16-mal antworten', 'Wasserschaden war Nr. 12!!'],
       fertig: ['Sortiert: 2 sofort, 5 diese Woche, 9 können warten.', 'Findet das Haus und den passenden Installateur.', 'Schreibt alle 16 Antworten vor.', 'Zeigt Ihnen das Dringende zuerst.'],
+      kurz: ['2 sofort, 5 diese Woche, 9 später.', 'Findet Haus und Installateur.', 'Schreibt alle 16 Antworten vor.', 'Zeigt Ihnen das Dringende zuerst.'],
       nachher: '16 Entwürfe prüfen, die dringenden zuerst.',
       gewinn: 'Der Wasserschaden steht ganz oben.', wer: BAUE },
     { name: 'Heizung', bild: 'heizung', frage: 'Wer trägt den Beleg vom Baumarkt ein?',
@@ -41,6 +43,7 @@
       sagt: ['So sehen unsere Belege aus.', 'Hier stehen unsere Aufträge.', 'So buchen wir Ausgaben.', 'Gebucht wird, was das Büro freigibt.'],
       zettel: ['Beleg aufheben, mitbringen', 'Für welchen Kunden war das?', 'im Büro abtippen', 'Wo ist der Beleg hin??'],
       fertig: ['Liest den Beleg vom Foto.', 'Weiß, zu welchem Kunden er gehört.', 'Bereitet die Ausgabe vor und setzt das Material auf die Rechnung.', 'Das Büro sagt nur noch Ja.'],
+      kurz: ['Liest den Beleg vom Foto.', 'Weiß, zu welchem Kunden er gehört.', 'Setzt das Material auf die Rechnung.', 'Das Büro sagt nur noch Ja.'],
       nachher: 'Ein Foto per WhatsApp, einmal freigeben.',
       gewinn: 'Ein Foto, und der Beleg ist im System.', wer: BAUE },
     { name: 'Maler', bild: 'maler', frage: 'Wer schreibt eigentlich die Kellertür auf?',
@@ -48,6 +51,7 @@
       sagt: ['So reden meine Leute auf der Baustelle.', 'Hier liegen unsere Angebote.', 'Das sind unsere Preise.', FREI],
       zettel: ['dran denken, im Büro melden', 'altes Angebot suchen', 'Nachtrag schreiben', 'steht das auf der Rechnung?'],
       fertig: ['Hört die Nachricht vom Gesellen ab: Kellertür extra, etwa 3 Stunden, Lack von uns.', 'Merkt: Die Kellertür steht nicht im Angebot.', 'Schreibt dem Kunden eine kurze Nachricht mit dem Preis.', 'Sie geben sie frei, der Kunde antwortet mit Ja, und die Kellertür kommt auf die Rechnung.'],
+      kurz: ['Hört ab: Kellertür extra, 3 Stunden.', 'Merkt: Steht nicht im Angebot.', 'Schreibt dem Kunden den Preis.', 'Kunde sagt Ja, kommt auf die Rechnung.'],
       nachher: 'Eine Sprachnachricht, einmal freigeben.',
       gewinn: 'Was extra war, steht auch auf der Rechnung.', wer: BAUE },
     { name: 'Dach', bild: 'dach', frage: 'Wer schreibt nach dem Sturm den Bericht?',
@@ -55,6 +59,7 @@
       sagt: ['Ich sage zu jedem Schaden einen Satz.', 'Hier stehen unsere Preise.', 'So sehen unsere Berichte aus.', 'Raus geht nur, was ich geprüft habe.'],
       zettel: ['60 Fotos sortieren. Wo war das?', 'Kosten rechnen', 'Bericht tippen', 'Versicherung wartet!!'],
       fertig: ['„Nordseite, drei Ziegel gebrochen“: Schreibt mit, direkt zum Foto.', 'Rechnet aus, was die Reparatur kostet.', 'Schreibt Bericht und Kostenvoranschlag, mit Fotos.', 'Legt Ihnen jede Stelle zum Abhaken vor.'],
+      kurz: ['Schreibt mit, direkt zum Foto.', 'Rechnet aus, was es kostet.', 'Schreibt Bericht und Kostenvoranschlag.', 'Legt Ihnen jede Stelle zum Abhaken vor.'],
       nachher: 'Beim Fotografieren sprechen, einmal prüfen.',
       gewinn: 'Aus 60 Fotos wird ein Bericht, den die Versicherung versteht.', wer: BAUE },
     { name: 'Bau', bild: 'bau', frage: 'Wer war heute wie lange auf welcher Baustelle?',
@@ -62,6 +67,7 @@
       sagt: ['So melden sich unsere Leute nach Feierabend.', 'Hier stehen unsere Baustellen und Mitarbeiter.', 'So sehen Stundenzettel und Tagesbericht aus.', 'Es zählt nur, was der Mitarbeiter bestätigt.'],
       zettel: ['Dienstag? Wo war ich da?', 'Zettel ausfüllen', 'im Büro abtippen', 'Zettel einsammeln!!'],
       fertig: ['Hört ab: „Sieben bis vier, Decke bei Familie Brandt betoniert.“', 'Weiß, welche Baustelle das ist, und fragt nach der Pause.', 'Füllt den Stundenzettel aus und schreibt den Tagesbericht.', 'Ein Ja vom Mitarbeiter, und alles ist im Büro.'],
+      kurz: ['Hört ab: „Sieben bis vier, Brandt.“', 'Kennt die Baustelle, fragt nach der Pause.', 'Füllt Stundenzettel und Tagesbericht aus.', 'Ein Ja vom Mitarbeiter genügt.'],
       nachher: 'Eine Sprachnachricht, einmal bestätigen.',
       gewinn: 'Einmal sprechen, Stunden erfasst.',
       wer: 'Arbeitszeiten zu erfassen ist Pflicht. Fehlt Ihnen dafür das passende Tool, baue ich Ihnen eins.' },
@@ -70,6 +76,7 @@
       sagt: ['So sieht unsere Bestellung aus.', 'Das hat der Lieferant bestätigt.', 'Darauf kommt es uns an.', FREI],
       zettel: ['Bestellung raussuchen', 'beide Listen nebeneinander', 'jede Zeile vergleichen', 'wird schon stimmen ...'],
       fertig: ['Liest Ihre Bestellung.', 'Vergleicht beides Zeile für Zeile.', 'Findet: 19 mm bestellt, 16 mm bestätigt. Schreibt die Mail an den Lieferanten vor.', 'Zeigt Ihnen nur die Abweichungen.'],
+      kurz: ['Liest Ihre Bestellung.', 'Vergleicht Zeile für Zeile.', 'Findet: 16 statt 19 mm. Schreibt die Mail.', 'Zeigt Ihnen nur die Abweichungen.'],
       nachher: 'Beide Dateien hochladen, Abweichungen ansehen.',
       gewinn: 'Der Fehler fällt auf, bevor das Holz geliefert wird.', wer: LERNT },
     { name: 'Solar', bild: 'solar', frage: 'Muss der Zettel erst ins Büro?',
@@ -77,6 +84,7 @@
       sagt: ['So sehen unsere Zettel aus.', 'Hier stehen Dachdaten und Preise.', 'So rechnen wir.', FREI],
       zettel: ['Zettel mitnehmen, übergeben', 'Dach und Preise raussuchen', 'rechnen lassen', 'Angebot tippen'],
       fertig: ['Liest den Zettel vom Foto.', 'Findet Dachrichtung, Sonnenstunden und Preise.', 'Plant die Module und schreibt das Angebot.', 'Schickt es Ihnen per WhatsApp zum Prüfen.'],
+      kurz: ['Liest den Zettel vom Foto.', 'Findet Dachrichtung, Sonne und Preise.', 'Plant Module, schreibt das Angebot.', 'Schickt es Ihnen zum Prüfen.'],
       nachher: 'Ein Foto, einmal prüfen.',
       gewinn: 'Das Angebot ist da, bevor Sie zurück im Betrieb sind.', wer: BAUE },
     { name: 'Nachlasspflege', bild: 'nachlass', frage: 'Was ist diese Kiste Münzen wert?',
@@ -84,6 +92,7 @@
       sagt: ['Wir fotografieren 50 Münzen auf einmal.', 'Diesen Quellen vertrauen wir.', 'So rechnen wir, lieber vorsichtig.', 'Wertvolles prüfen wir selbst.'],
       zettel: ['jede Münze einzeln anschauen', '50-mal nachschlagen', 'rechnen', 'in die Liste eintragen'],
       fertig: ['Macht daraus ein eigenes Bild pro Münze, vorne und hinten.', 'Findet heraus, was für eine Münze es ist.', 'Rechnet mit dem Gold- und Silberpreis von heute.', 'Sortiert die Liste nach Wert und markiert Unsicheres.'],
+      kurz: ['Macht ein Bild pro Münze.', 'Findet heraus, welche es ist.', 'Rechnet mit Gold- und Silberpreis.', 'Sortiert nach Wert, markiert Unsicheres.'],
       nachher: 'Zwei Fotos, dann nur die auffälligen Stücke prüfen.',
       gewinn: 'Sie wissen, welche Münzen einen zweiten Blick wert sind.', wer: BAUE },
   ];
@@ -118,24 +127,32 @@
     const bild = LQ.Skizze($('#skizze'));
     const absatz = [0, 1, 2, 3].map((i) => {
       const p = document.createElement('p');
-      const art = document.createElement('small');
-      const sag = document.createElement('span');
       const alt = document.createElement('span');
       const neu = document.createElement('span');
       p.className = 'b' + i;
       alt.className = 'alt';
       neu.className = 'neu';
-      art.textContent = `${i + 1} ${SCHRITTE[i]}`;
-      sag.className = 'sag';
-      p.append(art, sag, alt, neu);
+      p.append(alt, neu);
       brief.append(p);
-      return { p, sag, alt, neu, uhr: 0 };
+      return { p, alt, neu, uhr: 0 };
+    });
+    // Am Handy steht unter der Liste, was der Betrieb ihm in diesem Schritt beibringt
+    const saetze = [0, 1, 2, 3].map((i) => {
+      const p = document.createElement('p'), nr = document.createElement('i'), text = document.createElement('span'), art = document.createElement('small'), sag = document.createElement('span');
+      p.className = 'lehrsatz';
+      nr.textContent = i + 1;
+      art.textContent = SCHRITTE[i];
+      text.append(art, ' ', sag);
+      p.append(nr, text);
+      $('.schreibtisch', buehneEl).append(p);
+      return { p, sag };
     });
     function fuelle() {
       $('#fallfrage').textContent = g.frage;
       $('#heute').textContent = g.heute;
       $('#nachher').textContent = g.nachher;
-      absatz.forEach((a, i) => { a.sag.textContent = `„${g.sagt[i]}“`; a.alt.textContent = g.zettel[i]; a.neu.textContent = g.fertig[i]; });
+      absatz.forEach((a, i) => { a.alt.textContent = g.zettel[i]; });
+      saetze.forEach((a, i) => { a.sag.textContent = g.sagt[i]; });
       $('#gewinn').textContent = g.gewinn;
       $('#wer').textContent = g.wer;
       knoepfe.forEach((b, i) => { b.lastChild.lastChild.textContent = g.sagt[i]; });
@@ -175,31 +192,38 @@
       const blatt = $('.arbeitsblatt', buehneEl);
       if (blatt.animate) blatt.animate([{ transform: 'translate(34px, 26px) rotate(2.4deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
       schubse(1);
-      // Am Handy steht immer nur eine Karte da, also braucht jede genug Zeit zum Lesen
+      // Am Handy steht unter der Liste immer nur ein Satz, also braucht jeder genug Zeit zum Lesen
       let i = 0;
       const ende = knapp ? 5 : 4;
-      const naechster = () => { if (i >= ende) { spielt = 0; return; } if (i < 4) regel(i, true); zeige(++i); spielt = setTimeout(naechster, knapp ? 2900 : 1250); };
+      const naechster = () => { if (i >= ende) { spielt = 0; return; } if (i < 4) regel(i, true); zeige(++i); spielt = setTimeout(naechster, knapp ? 2500 : 1250); };
       spielt = setTimeout(naechster, knapp ? 3600 : 1100);
     }
     // Schrift so groß, dass der Brief in jedem Zustand aufs Blatt passt
+    const fest = document.createElement('i'); // so hoch wie der Bildschirm mit Browserleiste
+    fest.className = 'hoehenmass';
+    buehneEl.append(fest);
     function passe() {
       const hochkant = innerWidth < innerHeight;
       knapp = hochkant || innerWidth < 640 || innerHeight < 700;
       buehneEl.classList.toggle('knapp', knapp);
+      absatz.forEach((a, i) => { a.neu.textContent = ((knapp && g.kurz) || g.fertig)[i]; });
       const tisch = $('.schreibtisch', buehneEl), blatt = $('.arbeitsblatt', buehneEl);
       if (!tisch.clientHeight) return;
       buehneEl.style.setProperty('--regelhoch', $('#regeln').offsetHeight + 'px'); // lange Schritte dürfen höher werden, das Blatt rückt dann mit
-      if (knapp) { // Alle Karten liegen übereinander, die höchste bestimmt den Platz. Was übrig bleibt, bekommt die Zeichnung.
+      if (knapp) { // Die Liste steht immer ganz da. Darunter wechselt ein Text, der längste bestimmt den Platz. Was übrig bleibt, bekommt die Zeichnung.
+        brief.style.fontSize = '';
         const kopf = $('.fallkopf h3', buehneEl), wunsch = tisch.clientWidth * 0.35;
-        const karten = [$('.w-heute', buehneEl), $('.ergebnis', buehneEl), ...absatz.map((a) => a.p)];
+        const karten = [$('.w-heute', buehneEl), $('.ergebnis', buehneEl), ...saetze.map((a) => a.p)];
         const gross = innerWidth < 640 ? 17.5 : klemme(Math.min(innerWidth, innerHeight) * 0.028, 17.5, 26), klein = gross * 0.74;
+        const hoch = fest.offsetHeight - tisch.offsetTop - $('#zeitleiste').offsetHeight - 22; // immer für den kleinen Bildschirm gerechnet, sonst springt die Schrift, wenn die Browserleiste geht
         const probiere = (fs) => {
           buehneEl.style.setProperty('--kartenschrift', fs.toFixed(1) + 'px');
-          return tisch.clientHeight - kopf.offsetHeight - 8 - Math.max(...karten.map((k) => k.scrollHeight));
+          return hoch - kopf.offsetHeight - brief.offsetHeight - Math.max(...karten.map((k) => k.scrollHeight));
         };
-        const suche = (soll) => { let fs = gross, platz = probiere(fs); while (platz < soll && fs > klein) platz = probiere(fs -= 0.5); return platz; };
-        let platz = suche(Math.min(84, wunsch));
-        if (platz < 56) { suche(0); platz = 0; } // Handy quer: Da geht der Text vor der Zeichnung
+        const suche = (soll, ab = klein) => { let fs = gross, platz = probiere(fs); while (platz < soll && fs > ab) platz = probiere(fs -= 0.5); return platz; };
+        let platz = suche(Math.min(84, wunsch), gross * 0.82); // lesbar geht vor: erst wird die Zeichnung kleiner, dann die Schrift
+        if (platz < 56) platz = suche(48);
+        if (platz < 44) { suche(0); platz = 0; } // Handy quer: Da geht der Text vor der Zeichnung
         buehneEl.style.setProperty('--skizze', Math.min(platz, wunsch).toFixed(0) + 'px');
         bild.miss();
         return;
@@ -243,7 +267,7 @@
         const h1 = a.p.offsetHeight;
         if (!sofort && a.p.animate && !LQ.ruhig.matches && h0 !== h1) a.p.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 320, easing: 'cubic-bezier(.3,.8,.3,1)' });
       };
-      if (neu && !sofort && !LQ.ruhig.matches) { a.p.classList.add('streich'); a.uhr = setTimeout(tausche, knapp ? 900 : 430); } else tausche();
+      if (neu && !sofort && !LQ.ruhig.matches) { a.p.classList.add('streich'); a.uhr = setTimeout(tausche, knapp ? 650 : 430); } else tausche();
     }
 
     /* ---------- Schritte ---------- */
@@ -279,7 +303,7 @@
       wach = true;
     }
 
-    /* ---------- Zeitleiste am Handy: Heute, vier Schritte, Nachher. Es steht immer eine Karte da ---------- */
+    /* ---------- Zeitleiste am Handy: Heute, vier Schritte, Nachher ---------- */
     const marken = ['Heute', 1, 2, 3, 4, 'Nachher'].map((n, i) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -291,7 +315,7 @@
     });
     function zeige(n) { // 0 = Heute, 1 bis 4 = Schritte, 5 = Nachher
       buehneEl.dataset.karte = n;
-      absatz.forEach((a, i) => a.p.classList.toggle('jetzt', i === n - 1));
+      for (const teil of [absatz, saetze]) teil.forEach((a, i) => a.p.classList.toggle('jetzt', i === n - 1));
       marken.forEach((b, i) => { b.setAttribute('aria-pressed', i === n); b.classList.toggle('durch', i < n); });
     }
     function geheZu(n) {
