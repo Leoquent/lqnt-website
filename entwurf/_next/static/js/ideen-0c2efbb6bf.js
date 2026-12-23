@@ -60,10 +60,10 @@
   LQ.teile.Zimmerei = function () {
     const akt = $('#idee-zimmerei');
     const ort = $('.idee', akt);
-    const canvas = $('.haus', ort);
+    const canvas = $('.haus', ort), wort = $('h2', ort);
     let b = null, plan = null, lagen = [], baum = [];
     let dreh = 0, dv = 0, zieht = null, B = 0, H = 0, gelandet = [];
-    let bohle = 0, hoch = 100, unscharf = 3, neu = false, seit = -9, funke = 0, front0 = 0;
+    let bohle = 0, hoch = 100, spiel = 0, unscharf = 3, neu = false, seit = -9, funke = 0, front0 = 0;
 
     // Der Firmenname als Vorlage fürs Einbrennen, weiß auf schwarz, so groß wie er auf die Bohle passt
     function schablone() {
@@ -140,6 +140,8 @@
       // Ganz vorn im Bild: die Bohle für den Firmennamen
       bohle = balken.length;
       balken.push({ b: 0.17, h: 0.2, l: 5, stoff: 4, saat: 21.4, kante: 0.006 });
+      // Darunter liegt am Handy eine zweite ohne Schrift. Sie kommt zum Vorschein, wenn die Browserleiste einfährt.
+      balken.push({ b: 0.17, h: 0.4, l: 5, stoff: 4, saat: 8.7, marke: 1, kante: 0.006 });
       lagen = plan.teile;
       try { b = new LQ.Buehne(canvas, balken, { schatten: 1536, umfang: 5.6, dichteMax: 1.75 }); } catch (e) { einfach(); return; }
       gelandet = lagen.map(() => false);
@@ -156,6 +158,7 @@
       if (B !== ort.clientWidth || H !== ort.clientHeight || b.guete !== LQ.guete) {
         B = ort.clientWidth; H = ort.clientHeight; still = 0;
         b.groesse();
+        spiel = canvas.clientHeight - wort.offsetHeight; // so viel höher wird der Bildschirm ohne Browserleiste
         hoch = B < 760 ? klemme(H * 0.135, 74, 104) : klemme(H * 0.165, 64, 176);
         ort.style.setProperty('--bohle', hoch.toFixed(0) + 'px');
         schablone();
@@ -192,7 +195,7 @@
       const schmal = B / H;
       const wink = 0.52 + p * 0.42 + dreh;
       const fov = 0.5;
-      const hc = b.c.height / b.dichte, unten = (hoch * 1.14) / hc; // Anteil der Bohle am Bild
+      const hc = b.c.height / b.dichte - spiel, unten = (hoch * 1.14) / hc; // Anteil der Bohle am Bild
       // Abstand so, dass Haus und Richtbaum immer ganz im Bild sind
       const nah = Math.max((B < 760 ? 7.3 : 7.8) / Math.max(schmal, 0.2), 7.4 / (1.06 - unten)) / (2 * Math.tan(fov / 2)) * 0.98;
       const weg = nah * (1.16 - 0.05 * stufe(p, 0.1, 0.9));
@@ -213,19 +216,22 @@
       const fern = 3, sicht = 2 * fern * Math.tan(fov / 2);
       const k = ((hoch / hc) * sicht) / 0.2;
       const mi = V.plus(V.plus(auge, hinten, -(fern + 0.085 * k)), auf, (((hoch - 7) / hc - 1 - heben) * sicht) / 2);
-      b.setze(bohle, [0, 1, 2].flatMap((i) => [-hinten[i] * k, auf[i] * k, rechts[i] * k, mi[i]]), 1);
+      const lege = (nr, m, da) => b.setze(nr, [0, 1, 2].flatMap((i) => [-hinten[i] * k, auf[i] * k, rechts[i] * k, m[i]]), da);
+      lege(bohle, mi, 1);
+      lege(bohle + 1, V.plus(mi, auf, -0.3 * k), spiel > 0 ? 1 : 0);
       const zeitig = LQ.ruhig.matches ? 9 : t - seit;
       const front = Math.min(klemme((p - 0.6) / 0.27) * 1.35, Math.max(0, zeitig - 0.45) * 1.05);
-      const weite = (sicht * b.seite) / 2 / k;
+      const weite = (sicht * (b.c.width / b.dichte)) / hc / 2 / k;
       if (front > front0 && front < 1 && front > 0.06 && t - funke > 0.11 && !LQ.ruhig.matches) {
         funke = t;
         b.stoss(V.plus(V.plus(mi, hinten, 0.1 * k), rechts, (front * 2 - 1) * weite * k), { wucht: 0.62, spreiz: [0.01, 0.05 * k, 0.01], ton: [1, 0.66, 0.24], zahl: 11, korn: 0.42 }, t);
       }
       front0 = front;
       ort.classList.toggle('steht', p > 0.94);
+      const teil = hc / (hc + spiel); // oben bleibt das Bild, wie es ist, unten kommt nur etwas dazu
       b.zeichne({
-        auge, ziel, fov,
-        versatz: [0, heben],
+        auge, ziel, fov: 2 * Math.atan(Math.tan(fov / 2) / teil),
+        versatz: [0, 1 - teil + heben * teil],
         brand: [front, weite, front < 1.3 ? 0.9 + 0.1 * Math.sin(t * 23) : 0, unscharf],
         anriss: Math.min(klemme((p - 0.03) / 0.16), Math.max(0, zeitig) * 2.4),
         zeit: t,
