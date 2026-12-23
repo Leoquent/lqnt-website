@@ -159,7 +159,6 @@
           ruhe = 0;
           const u = (x - a5[0]) / (b5[0] - a5[0]), y = misch(a5[1], b5[1], u);
           for (let k = 0; k < 26 && staub.length < 260; k++) staub.push({ x: x + (Math.random() - 0.5) * 22, y: y + (Math.random() - 0.5) * 22, vx: (Math.random() - 0.35) * 120, vy: (Math.random() - 0.7) * 110, l: 0, d: 0.5 + Math.random() * 0.8, f: Math.random() < 0.55 ? '#ccff00' : '#eaeaea' });
-          LQ.klang && LQ.klang.holz(0.45, 1.1 + i * 0.12);
         }
       }
       let lebt = staub.length > 0;

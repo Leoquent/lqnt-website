@@ -332,7 +332,6 @@
       knopf.setAttribute('aria-pressed', an);
       knopf.setAttribute('aria-label', an ? 'Licht ausschalten' : 'Licht einschalten');
       ort.classList.toggle('an', an);
-      LQ.klang && LQ.klang.klick(an);
     };
     // Licht von Hand an: Ab hier geht es beim Scrollen direkt weiter
     const strecke = LQ.abkuerzen(akt, () => { zone = 0; vonHand = false; schalte(false, false); });

@@ -235,7 +235,6 @@
           if (war < ENDE && p >= ENDE) { // straff
             for (let i = 1; i < v.length - 1; i++) v[i] -= Math.sin((i / (v.length - 1)) * Math.PI) * 420;
             wolke(W < 700 ? 160 : 320);
-            LQ.klang && LQ.klang.schnur(0.4);
           }
         }
         war = p; still = 0;
@@ -251,7 +250,7 @@
       const r = feld.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       if (vor !== null) zeilen.forEach((z, nr) => {
         const h = bei(nr, x);
-        if ((vor - h) * (y - h) < 0) { zupfe(nr, x, klemme((y - vor) * 45, -1300, 1300)); LQ.klang && LQ.klang.schnur(0.12); }
+        if ((vor - h) * (y - h) < 0) zupfe(nr, x, klemme((y - vor) * 45, -1300, 1300));
       });
       vor = y;
     });

@@ -33,15 +33,18 @@
     });
     matchMedia('(min-width: 1000px)').addEventListener('change', zu);
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && k.classList.contains('offen')) { zu(); menue.focus(); } });
-    $('#wege').addEventListener('click', (e) => { if (e.target.closest('a')) zu(); });
+    k.addEventListener('click', (e) => { if (e.target.closest('.wege a, .marke') && k.classList.contains('offen')) zu(); });
 
-    // Beim Runterscrollen macht der Kopf Platz, beim Hochscrollen ist er wieder da.
+    // Breite Bildschirme: Beim Runterscrollen macht der Kopf Platz, beim Hochscrollen ist er wieder da.
+    // Handy: Die Leiste steht nur ganz oben. Danach bleiben Kontakt und Menü als zwei Knöpfe.
+    const schmal = matchMedia('(max-width: 999.98px)');
     LQ.beimScrollen(document.body, () => {
       const y = Math.max(0, window.scrollY);
       const d = y - y0;
       y0 = y;
       weg = performance.now() < still ? 0 : Math.sign(d) === Math.sign(weg) ? weg + d : d;
-      if (y < 80) k.classList.remove('weg');
+      if (schmal.matches) { if (y > 56) k.classList.add('weg'); else if (y < 28) k.classList.remove('weg'); }
+      else if (y < 80) k.classList.remove('weg');
       else if (weg > 14) k.classList.add('weg');
       else if (weg < -14) k.classList.remove('weg');
       k.classList.toggle('fest', y > 80);
@@ -162,11 +165,22 @@
     setTimeout(setze, 420);
   }
 
+  // Zurück auf die Startseite kommt man wie beim ersten Besuch: oben, an der durchhängenden Schnur.
+  // Nur wer weiter unten war, etwa am Formular, landet wieder dort.
+  const startHoehe = (welt, y) => {
+    const b = welt === 'start' && $('#einstieg').parentNode;
+    return b && y < b.offsetTop + b.offsetHeight - innerHeight * 0.4 ? 0 : y;
+  };
+
   async function geheZu({ welt, id }, von, hoehe) {
     const meiner = ++gang;
     const ziel = () => document.getElementById(id) || document.getElementById(welt);
     if (welt === jetzt) {
-      if (hoehe === undefined) springe(ziel(), LQ.ruhig.matches ? 'instant' : 'smooth'); else anStelle(hoehe);
+      if (hoehe !== undefined) { anStelle(hoehe); return; }
+      // Am Handy deckt eine grüne Fläche weite Wege ab, sonst liefen alle Szenen dazwischen im Zeitraffer durch
+      if (von && !LQ.ruhig.matches && innerWidth < 1000 && Math.abs(ziel().getBoundingClientRect().top) > innerHeight * 2.2) LQ.decke(von, () => { if (meiner === gang) { springe(ziel(), 'instant'); fokus(ziel()); } });
+      else springe(ziel(), LQ.ruhig.matches ? 'instant' : 'smooth');
+      if (ziel().id === 'start') document.dispatchEvent(new CustomEvent('heim')); // Logo auf der Startseite: von vorn
       return;
     }
     const da = setzeEin(welt);
@@ -177,7 +191,7 @@
       if (hoehe === undefined) springe(ziel(), 'instant');
       fokus(ziel());
       offen();
-      if (hoehe !== undefined) anStelle(hoehe);
+      if (hoehe !== undefined) anStelle(startHoehe(welt, hoehe));
       return;
     }
     da.catch(() => {}); // wird unten behandelt, sobald die Tür zu ist
@@ -199,7 +213,6 @@
     fuelle(0.3, 620);
     const W = innerWidth;
     const H = innerHeight;
-    LQ.klang && LQ.klang.holz(0.5, 0.7);
     await tor.animate([
       { clipPath: `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - unterkante)}px ${Math.max(0, r.left)}px)` },
       { clipPath: 'inset(0px 0px 0px 0px)' },
@@ -262,12 +275,19 @@
     });
     if (adressen) {
       merkeKopf(jetzt, document);
-      addEventListener('pageshow', (e) => { if (e.persisted && $('#tor').classList.contains('zu')) location.reload(); }); // hinter der Tür verlassen
+      addEventListener('pageshow', (e) => {
+        if (!e.persisted) return;
+        if ($('#tor').classList.contains('zu')) { location.reload(); return; } // hinter der Tür verlassen
+        if (jetzt !== 'start') return;
+        const oben = startHoehe(jetzt, scrollY); // von einer Unterseite zurück, der Browser hat die Seite aufgehoben
+        if (oben !== scrollY) window.scrollTo({ top: oben, behavior: 'instant' });
+        document.dispatchEvent(new CustomEvent('heim', { detail: true }));
+      });
     }
     const ziel = document.getElementById(location.hash.slice(1));
     const y = history.state && history.state.y;
     zeigeWelt(wo().welt);
-    if (y > 0) anStelle(y); // neu geladen: wieder an derselben Stelle
+    if (y > 0) anStelle(startHoehe(jetzt, y)); // neu geladen: wieder an derselben Stelle
     else if (ziel && !ziel.classList.contains('welt')) requestAnimationFrame(() => springe(ziel, 'instant'));
     const wurzel = document.documentElement;
     if (wurzel.classList.contains('sucht')) requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -316,7 +336,7 @@
       setze();
       const text = satz.textContent;
       schnur = new LQ.Schnur({
-        ort, canvas: $('.staub', ort), text: satz, schilder: $$('.schild', ort), anhang: $('.anhang', ort),
+        ort, canvas: $('.staub', ort), text: satz, schilder: $$('.schild', ort), anhang: $('.anhang', ort), zug: mit,
         auftritt: true, haelt: true,
         wende: { locker: text, straff: text.replace('?', '!') },
         gerissen() { clearTimeout(uhr); ort.classList.add('zieht-an'); schnur.verbinde(); },
@@ -431,6 +451,7 @@
   function arbeiten() {
     const bahn = $('#bahn');
     const werke = $$('.werk', bahn);
+    const pendel = werke.map((w) => w.firstElementChild);
     const lage = werke.map(() => ({ w: 0, v: 0 }));
     let x0 = bahn.scrollLeft;
     let y0 = window.scrollY;
@@ -444,7 +465,7 @@
         l.v += (-34 * l.w - 2.1 * l.v) * dt;
         l.w = klemme(l.w + l.v * dt, -0.16, 0.16);
         unruhe = Math.max(unruhe, Math.abs(l.v), Math.abs(l.w) * 4);
-        werke[i].style.setProperty('--dreh', l.w.toFixed(4) + 'rad');
+        pendel[i].style.transform = `rotate(${l.w.toFixed(4)}rad)`;
       });
       if (unruhe > 0.006) requestAnimationFrame(lauf); else laeuft = false;
     };
@@ -456,7 +477,29 @@
     bahn.addEventListener('scroll', () => { const d = bahn.scrollLeft - x0; x0 = bahn.scrollLeft; stoss(d * 1.6); }, { passive: true });
     LQ.beimScrollen(bahn, (h) => { const d = window.scrollY - y0; y0 = window.scrollY; const r = bahn.getBoundingClientRect(); if (r.top < h && r.bottom > 0) stoss(d * 0.35); });
     werke.forEach((w, i) => w.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { lage[i].v += 0.5; stoss(0.001); } }));
-    const blaettere = (r) => bahn.scrollBy({ left: r * (werke[1].offsetLeft - werke[0].offsetLeft), behavior: LQ.ruhig.matches ? 'instant' : 'smooth' });
+    // Blättern zielt auf eine feste Karte, nicht auf eine Strecke: So zählt auch jeder schnelle Doppelklick.
+    let ziel = -1;
+    let ruhe = 0;
+    const vergiss = () => { ziel = -1; };
+    const spaeter = () => { clearTimeout(ruhe); ruhe = setTimeout(vergiss, 160); };
+    const stelle = (i) => {
+      const w = werke[i];
+      const letzte = werke[werke.length - 1];
+      const rand = werke[0].offsetLeft - bahn.offsetLeft;
+      const ende = letzte.offsetLeft - bahn.offsetLeft + letzte.offsetWidth + rand - bahn.clientWidth;
+      return klemme(w.offsetLeft - bahn.offsetLeft + (w.offsetWidth - bahn.clientWidth) / 2, 0, Math.max(0, ende));
+    };
+    const naechste = () => {
+      const weit = werke.map((_, i) => Math.abs(stelle(i) - bahn.scrollLeft));
+      return weit.indexOf(Math.min(...weit));
+    };
+    const blaettere = (r) => {
+      ziel = klemme((ziel < 0 ? naechste() : ziel) + r, 0, werke.length - 1);
+      bahn.scrollTo({ left: stelle(ziel), behavior: LQ.ruhig.matches ? 'instant' : 'smooth' });
+      spaeter();
+    };
+    bahn.addEventListener('scroll', spaeter, { passive: true });
+    for (const art of ['pointerdown', 'wheel']) bahn.addEventListener(art, vergiss, { passive: true });
     for (const b of $$('.blaettern button')) b.addEventListener('click', () => blaettere(+b.dataset.weg));
     bahn.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); blaettere(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); blaettere(-1); } });
   }
@@ -476,18 +519,6 @@
     const stelleEin = () => { if (!gewaehlt && $('#gewaehlt').hidden) waehleAnliegen(jetzt === 'ki' ? 'KI im Betrieb' : 'Website'); };
     document.addEventListener('welt', stelleEin);
     stelleEin();
-  }
-
-  /* ---------- Ton ---------- */
-  function ton() {
-    const b = $('#ton');
-    if (!LQ.klang) { b.hidden = true; return; }
-    b.addEventListener('click', () => {
-      const an = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', an);
-      LQ.klang.schalte(an);
-      if (an) { LQ.klang.schnur(0.8); if (LQ.start && jetzt === 'start') LQ.start.zupfe(LQ.start.breite * 0.5, 900); }
-    });
   }
 
   const jedes = (n, f) => { try { f(); } catch (e) { console.error(n, e); } };
@@ -518,7 +549,6 @@
     starteTeile();
     document.documentElement.classList.add('bereit');
     jedes('Anfrage', anfrage);
-    jedes('Ton', ton);
     LQ.baue(jetzt);
     // Wer von einer Unterseite kommt, steht noch vor der geschlossenen Tür
     const tuer = LQ.ankunft;

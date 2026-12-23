@@ -356,7 +356,6 @@
       if (LQ.ruhig.matches) return;
       tool.vy += 95; tool.vs += 1.5; tool.vw += [-0.6, 0.1, 0.6][i]; last.vw += [0.13, -0.09, -0.13][i]; last.vy += 46;
       const [x, y] = amTool([-0.28, 0, 0.28][i] * m.tb, -m.th / 2 - 4); puste(x, y, 16, 90);
-      LQ.klang && LQ.klang.holz(0.45, 0.8 + i * 0.14);
     }
     const punkt = (s, u) => { const k = klemme(u) * (N - 1), j = Math.min(N - 2, Math.floor(k)), r = k - j; return [misch(s.X[j], s.X[j + 1], r), misch(s.Y[j], s.Y[j + 1], r)]; };
 
@@ -454,7 +453,7 @@
       vq += (soll - vq) * Math.min(1, dt * 9);
       const alt = q; q = klemme(q + vq * dt);
       if (Math.abs(ziel - q) < 0.0015 && Math.abs(vq) < 0.01) { q = ziel; vq = 0; }
-      if (alt < 0.85 && q >= 0.85) { last.vy += 130; last.vw += 0.13; tool.vy += 60; ruck = true; const [x, y] = amTool(0, m.th / 2 + 10); puste(x, y, 26, 120, 26); LQ.klang && LQ.klang.schnur(0.5); }
+      if (alt < 0.85 && q >= 0.85) { last.vy += 130; last.vw += 0.13; tool.vy += 60; ruck = true; const [x, y] = amTool(0, m.th / 2 + 10); puste(x, y, 26, 120, 26); }
       const unruhe = rechne(dt);
       zeichne();
       ruhe = q === ziel && unruhe < 1.2 ? ruhe + 1 : 0;
@@ -483,7 +482,7 @@
       if (!m || LQ.ruhig.matches) return;
       const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, dt = Math.max(0.008, (e.timeStamp - zt) / 1000), vx = klemme((x - zx0) / dt, -1400, 1400), frisch = dt < 0.12;
       if (frisch) {
-        for (const s of straenge) for (let j = 1; j < N - 1; j++) if ((s.X[j] - x) * (s.X[j] - zx0) < 0 && Math.abs(s.Y[j] - y) < 14) { for (let k = 1; k < N - 1; k++) s.vx[k] += vx * 0.42 * Math.exp(-((k - j) ** 2) / 14); LQ.klang && LQ.klang.schnur(0.22); break; }
+        for (const s of straenge) for (let j = 1; j < N - 1; j++) if ((s.X[j] - x) * (s.X[j] - zx0) < 0 && Math.abs(s.Y[j] - y) < 14) { for (let k = 1; k < N - 1; k++) s.vx[k] += vx * 0.42 * Math.exp(-((k - j) ** 2) / 14); break; }
         const hp = m.sh * rolle(q), oben = m.ty + m.th / 2 + 8;
         if (y > oben && y < oben + m.seil + hp && Math.abs(x - m.tx) < m.sb / 2) last.vw = klemme(last.vw + vx * 0.0003, -0.5, 0.5);
       }
