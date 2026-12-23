@@ -137,6 +137,20 @@ html:not(.js) .u-buehne { padding-bottom: clamp(26px, 6svh, 60px); }
 .u-bild.farbig + .u-teil, .u-bild { padding-bottom: var(--abschnitt); }
 .u-bild img { box-shadow: 0 24px 60px rgb(0 0 0 / .28); }
 
+/* Ast: Vom Faden am Rand zweigt eine kurze Leine ab, daran hängen runde Bilder. --weg misst seiten.js bis zum Faden. */
+.u-ast { --weg: calc(var(--rand) * .58); position: relative; display: grid; grid-template-columns: 2.5fr 1fr 1fr 1fr; gap: clamp(8px, 1.1vw, 22px); align-items: start; max-width: 780px; margin-top: clamp(28px, 4vw, 64px); }
+.u-ast > i { position: absolute; left: calc(var(--weg) * -1); right: 0; top: -1.5px; height: 3px; background: var(--strich); transform-origin: 0 50%; transition: transform .55s cubic-bezier(.5, 0, .2, 1); }
+.u-ast > i::after { content: ''; position: absolute; right: -5px; top: -5px; width: 13px; height: 13px; border-radius: 50%; background: inherit; }
+.js .u-ast:not(.da) > i { transform: scaleX(0); }
+.u-haengt.rund { margin-top: var(--faden); }
+.u-haengt.rund::before { height: calc(var(--faden) + 3px); }
+.u-ast .rund:nth-of-type(1) { --faden: clamp(30px, 3.4vw, 60px); }
+.u-ast .rund:nth-of-type(2) { --faden: clamp(70px, 8.6vw, 150px); }
+.u-ast .rund:nth-of-type(3) { --faden: clamp(38px, 4.4vw, 78px); }
+.u-ast .rund:nth-of-type(4) { --faden: clamp(92px, 11.4vw, 200px); }
+.js .u-teil .u-ast .rund.da { transition-delay: calc(.12s * var(--nr, 0) + .1s); }
+@media (min-width: 900px) { .u-mitast { display: grid; grid-template-columns: minmax(34%, 1fr) auto; gap: clamp(28px, 4vw, 80px); align-items: start; } .u-mitast .u-absatz { margin-right: 0; } }
+
 /* Marke: alle Anwendungen hängen einzeln, in ihrer Größe */
 .u-brett { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 clamp(12px, 1.6vw, 28px); align-items: start; }
 .u-brett .wort { grid-column: 1 / -1; background: #fff; padding: clamp(26px, 4vw, 60px); }

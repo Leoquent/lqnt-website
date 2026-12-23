@@ -20,6 +20,7 @@
   const LUECKEN = 0.36; // ab hier füllt sie nach eigenen Strichen die leeren Stellen
   const ABZIEHEN = [0.56, 0.73]; // danach fallen die Streifen der Überschrift
   const NAME_AB = [0.69, 0.79]; // zuletzt die Streifen des Firmennamens
+  const GEFALLEN = 0.97; // hier liegt auch der letzte unten
 
   // Buchstaben aus geraden Klebestreifen: [x1, y1, x2, y2] im Einheitsfeld
   const ZEICHEN = {
@@ -233,6 +234,7 @@
     let eigen = false, wand, wx, leer, lx;
     let fuellung = null, voll = 0, abLuecke = LUECKEN, nassBis = 0;
     let bandP = 0;       // So weit sind die Klebestreifen. Sie warten, bis die Wand voll ist.
+    let alleAb = false;  // Erst wenn alle unten sind, schiebt sich die nächste Idee darüber
     let strichZeit = 0;  // letzter Strich von Hand
     let letztes = {};
     // hand: Maus oder Finger führt sie gerade · kommt: Sie ist noch auf dem Weg dorthin und streicht nicht · stand: Scrollstelle der letzten Regung
@@ -700,7 +702,7 @@
         // Sie steht, wo man sie gelassen hat, bis die leeren Stellen dran sind. Wer gerade streicht, hat Vorrang.
         if (p >= abLuecke && !fuellung && t * 1000 - strichZeit > 260) planeFuellung();
         if (fuellung && fuellung.lang) {
-          const bis = klemme((p - abLuecke) / (Math.max(STREICHEN, abLuecke + 0.1) - abLuecke)), tempo = (dt * 7 * H) / fuellung.lang;
+          const bis = klemme((p - abLuecke) / (Math.max(STREICHEN, abLuecke + 0.1) - abLuecke)), tempo = dt * Math.max((7 * H) / fuellung.lang, 1.1);
           voll += klemme(bis - voll, -tempo, tempo);
           if (Math.abs(bis - voll) > 1e-4) wartet = true;
           ziel = ortDerFuellung();
@@ -728,11 +730,12 @@
       rolle.dreh += rolle.y - y0;
       rolle.kipp += (klemme((rolle.x - x0) * 0.012, -0.22, 0.22) - rolle.kipp) * (1 - Math.exp(-dt * 8));
 
-      // Die Klebestreifen lösen sich mit dem Scrollen, aber erst von einer vollen Wand
+      // Die Klebestreifen lösen sich mit dem Scrollen, aber erst von einer vollen Wand und nie schneller, als man zusehen kann
       const haelt = eigen && p > ABZIEHEN[0] && voll < 1;
-      if (!eigen) bandP = p;
-      else if (haelt) bandP = Math.min(p, Math.max(bandP, ABZIEHEN[0]));
-      else bandP += Math.min(p - bandP, dt * 0.5);
+      if (p > ABZIEHEN[0]) bandP = Math.max(bandP, ABZIEHEN[0]);
+      if (haelt) bandP = Math.min(p, bandP);
+      else bandP += LQ.ruhig.matches ? p - bandP : Math.min(p - bandP, dt * 0.6);
+      if (bandP >= GEFALLEN !== alleAb) { alleAb = !alleAb; warteAb(); }
 
       // 2. Nur zeichnen, wenn sich etwas tut
       const ruhig = !wartet && Math.abs(p - (letztes.p === undefined ? -1 : letztes.p)) < 1e-5 && (haelt || Math.abs(bandP - p) < 1e-5) && Math.abs(rolle.da - soll) < 0.004 && Math.hypot(rolle.x - x0, rolle.y - y0) < 0.05;
@@ -764,6 +767,7 @@
       gl.uniform3fv(u.uFarbe, rgb(FARBEN[farbeNr][1]));
       f.male();
     });
+    const warteAb = LQ.abwarten(szene, 1.4, () => bereit && !alleAb);
     LQ.maler = { szene, waehle, rolle, get stand() { return { eigen, voll, bandP, wege: fuellung && fuellung.wege.length }; } };
   };
 })();

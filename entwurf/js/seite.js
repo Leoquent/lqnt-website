@@ -16,6 +16,7 @@
     let weg = 0;
     let still = 0; // Ein neuer Firmenname verschiebt die Seite ein paar Pixel, das ist kein Hochscrollen
     document.addEventListener('betrieb', () => { still = performance.now() + 600; });
+    document.addEventListener('versetzt', (e) => { y0 += e.detail; });
     const schalte = (auf) => {
       k.classList.toggle('offen', auf);
       menue.setAttribute('aria-expanded', auf);

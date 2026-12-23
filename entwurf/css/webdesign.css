@@ -86,6 +86,7 @@
 .ideen { overflow-anchor: none; --leiste: 66px; --unten: calc(var(--leiste) + 100lvh - 100svh); position: relative; }
 .akt { position: relative; height: 340lvh; }
 .akt + .akt { margin-top: -100lvh; }
+.ideen [data-idee=maler] { height: 370lvh; } /* 140 zum Spielen, 30 für das fertige Bild, dann kommt die nächste */
 .akt:nth-child(4) { height: 250lvh; }
 @media (prefers-reduced-motion: reduce) { .ideen { --unten: 0px; } .ideen .akt { height: auto; margin-top: 0; } .ideen .idee { position: relative; height: calc(100svh - var(--leiste)); } }
 .idee { position: sticky; top: 0; height: 100lvh; overflow: hidden; border-top: 3px solid var(--lime); }

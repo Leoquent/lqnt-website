@@ -37,7 +37,9 @@
   function faden() {
     for (const s of $$('.u-teil')) {
       const f = $('.u-faden', s), ein = $('.ein', f), aus = $('.aus', f), svg = $('svg', f), pfad = $('path', f), punkt = $('b', f);
-      const haengt = $$('.u-haengt, .u-schieber', s);
+      const ast = $('.u-ast', s); // Was am Ast hängt, kommt mit dem Ast
+      const haengt = $$('.u-haengt, .u-schieber', s).filter((t) => !ast || !ast.contains(t));
+      let astY = 0;
       let W = 0, H = 0, e = 0, lang = 1, x0 = 0, x1 = 0;
       const miss = () => {
         W = s.clientWidth; H = s.clientHeight;
@@ -52,6 +54,11 @@
         pfad.setAttribute('d', `${auf}${quer}Q${x1} ${r} ${x1} ${r * 2}`);
         lang = pfad.getTotalLength();
         aus.style.top = e + r * 2 - 1 + 'px';
+        if (ast) {
+          const o = s.getBoundingClientRect(), a = ast.getBoundingClientRect();
+          astY = a.top - o.top;
+          ast.style.setProperty('--weg', a.left - o.left - x1 + 'px');
+        }
       };
       const zeige = (h) => {
         const q0 = LQ.ruhig.matches ? 1e5 : h * 0.76 - s.getBoundingClientRect().top;
@@ -66,6 +73,13 @@
         if (lebt) {
           const p = b <= 0 ? { x: x0, y: a * e } : b < 1 ? pfad.getPointAtLength(b * lang) : { x: x1, y: aus.offsetTop + c * aus.offsetHeight };
           punkt.style.transform = `translate(${p.x.toFixed(1)}px, ${(b > 0 && b < 1 ? p.y + e : p.y).toFixed(1)}px)`;
+        }
+        if (ast) {
+          const da = c > 0 && aus.offsetTop + c * aus.offsetHeight >= astY;
+          if (da !== ast.classList.contains('da')) {
+            ast.classList.toggle('da', da);
+            $$('.u-haengt', ast).forEach((t, i) => { t.style.setProperty('--nr', i); t.classList.toggle('da', da); if (da && t.schubs) t.schubs(0.7); });
+          }
         }
         // Was an der Leine hängt, kommt erst, wenn die Leine da ist
         for (const t of haengt) {

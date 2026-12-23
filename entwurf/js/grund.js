@@ -76,7 +76,7 @@
      lauf(p, dt, t) läuft nur, solange die Szene wirklich zu sehen ist.
      p folgt dem Scrollen weich, vorwärts wie rückwärts.                                   */
   LQ.akt = (el, lauf, buehne = el.firstElementChild) => {
-    const s = { p: 0, ziel: 0, sichtbar: false, laeuft: false, el };
+    const s = { p: 0, ziel: 0, sichtbar: false, laeuft: false, el, strecke: 0 }; // strecke: feste Länge in Bühnenhöhen, sonst zählt die Höhe von el
     let t0 = 0, n = 0;
     const naechster = el.nextElementSibling && el.nextElementSibling.classList.contains('akt') ? el.nextElementSibling : null;
     const schritt = (t) => {
@@ -91,7 +91,7 @@
     };
     LQ.beimScrollen(el, (h) => {
       const r = el.getBoundingClientRect();
-      const fahrt = r.height - (naechster ? 2 : 1) * buehne.offsetHeight;
+      const fahrt = s.strecke ? s.strecke * buehne.offsetHeight : r.height - (naechster ? 2 : 1) * buehne.offsetHeight;
       s.ziel = LQ.ruhig.matches ? 1 : klemme(-r.top / Math.max(1, fahrt));
       const war = s.sichtbar;
       s.sichtbar = r.top < h * 0.98 && (naechster ? naechster.getBoundingClientRect().top > 3 : r.bottom > 0);
@@ -122,6 +122,46 @@
         LQ.neuMessen();
       },
     };
+  };
+
+  /* Umgekehrt: Solange eine Idee noch etwas zu zeigen hat, kommt die nächste nicht herein, egal wie schnell jemand scrollt.
+     Die Strecke wächst dann unterhalb des Bildschirms mit und wird danach wieder kurz. Zu sehen ist davon nichts.
+     Sprünge über einen Link oder die Ende-Taste hält das nicht auf, sonst kämen sie am falschen Ort an.
+     Ist die Idee ganz verdeckt und ruht die Seite, wird die Strecke wieder so lang wie am Anfang, damit der Rückweg kurz bleibt. */
+  let springt = false, finger = false;
+  addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href^="#"]')) springt = true; }, true);
+  addEventListener('keydown', (e) => { springt = e.key === 'End' || e.key === 'Home'; }, true);
+  for (const was of ['wheel', 'touchstart', 'scrollend']) addEventListener(was, () => { springt = false; }, { passive: true, capture: true });
+  addEventListener('touchstart', () => { finger = true; }, { passive: true });
+  for (const was of ['touchend', 'touchcancel']) addEventListener(was, (e) => { finger = e.touches.length > 0; }, { passive: true });
+  LQ.abwarten = (szene, strecke, offen) => {
+    const RESERVE = 0.6, RUHE = 0.3; // in Bühnenhöhen: so weit bleibt die nächste Idee weg, so lange steht das fertige Bild
+    const { el } = szene, naechster = el.nextElementSibling;
+    let hoehe = 0;
+    const setze = (n) => { hoehe = n; el.style.height = n ? (n * 100).toFixed(1) + 'lvh' : ''; LQ.neuMessen(); };
+    const pruefe = () => {
+      if (LQ.ruhig.matches || springt) return;
+      const h = window.innerHeight, oben = el.getBoundingClientRect().top;
+      if (oben >= h) { if (hoehe) { szene.strecke = strecke; setze(0); } return; }
+      if (naechster.getBoundingClientRect().top < h) return; // sie ist schon zu sehen, jetzt darf sich nichts mehr verschieben
+      const b = el.firstElementChild.offsetHeight, weg = Math.max(0, -oben) / b;
+      if (offen()) { if (el.offsetHeight / b < weg + 2 + RESERVE) setze(weg + 2.5 + RESERVE); }
+      else if (hoehe && hoehe !== szene.strecke + RUHE + 2) { szene.strecke = Math.max(szene.strecke, weg); setze(szene.strecke + RUHE + 2); }
+    };
+    const kuerze = () => {
+      if (!hoehe || finger || springt || !el.offsetHeight || naechster.getBoundingClientRect().top > 0) return;
+      const y = window.scrollY, lang = el.getBoundingClientRect().height;
+      szene.strecke = strecke;
+      setze(0);
+      const um = el.getBoundingClientRect().height - lang;
+      window.scrollTo({ top: y + um, behavior: 'instant' });
+      document.dispatchEvent(new CustomEvent('versetzt', { detail: um })); // das ist kein Hochscrollen
+    };
+    let ruhe = 0;
+    addEventListener('scroll', () => { if (hoehe) { clearTimeout(ruhe); ruhe = setTimeout(kuerze, 240); } }, { passive: true });
+    szene.strecke = strecke;
+    LQ.beimScrollen(el, pruefe);
+    return pruefe;
   };
 
   /* ---------- WebGL ---------- */
