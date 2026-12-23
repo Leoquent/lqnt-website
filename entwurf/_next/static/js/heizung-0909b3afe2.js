@@ -377,6 +377,7 @@
   uniform float uRund, uRand, uHaube; // Radius der Kanten, Luft um die Buchstaben, Höhe der Schneehauben
   uniform vec3 uRegler;        // Mitte und Radius
   uniform float uGrad, uGlimm; // eingestellte Temperatur, Leuchten der Kerbe
+  uniform float uGanz;         // 1 am Handy: Dort ist auch die untere Hälfte des Reglers zu sehen
   const float SCHRITT = .144; // Skala: 8 bis 24 Grad auf 2 mal 66 Grad
   vec3 N(vec2 p){ return texture(tR, p).rgb; }
   vec3 hinten(vec2 p){ p /= uG; vec3 c = texture(tHinten, vec2(p.x, 1. - p.y)).rgb; return c * c * 4.; } // liegt gespiegelt da, weil es in ein Bild gemalt ist
@@ -462,21 +463,24 @@
     float ab = a - (uGrad - 16.) * SCHRITT;                        // Winkel zur Kerbe: Der Knopf dreht sich mit
     vec3 E = mix(vec3(.30, .46, .62), vec3(1.05, .56, .22), warm), LIME = vec3(.60, 1., 0.);
     vec3 stufe = mix(mix(vec3(.16, .62, 1.), vec3(1., .62, .34), smoothstep(8., 16., grad)), vec3(1., .30, .03), smoothstep(15., 23., grad));
-    float fein = N(vec2(r * 1.9, a * .015)).b - .5, grob = N(vec2(r * .55, a * .02 + .3)).g - .5;
+    float um = mix(a, abs(a), uGanz), fein = N(vec2(r * 1.9, um * .015)).b - .5, grob = N(vec2(r * .55, um * .02 + .3)).g - .5;
     // Gedrehtes Metall glänzt als Kegel: von oben links kräftig, von oben rechts schwächer
     float glanz = pow(max(cos(a + .72), 0.), 9.) * .95 + pow(max(cos(a - .95), 0.), 16.) * .5 + .10 + .10 * max(-q.y, 0.);
+    glanz += uGanz * smoothstep(-.10, .40, q.y) * (pow(max(-cos(a + .72), 0.), 9.) * .62 + pow(max(-cos(a - .95), 0.), 16.) * .40); // gegenüber spiegelt es noch einmal
     bool an = grad <= uGrad + .06 && grad > 7.9;
     // Skala
     vec3 s = E * (.010 + .055 * glanz * (1. + .9 * fein));
     float u = clamp(grad, 8., 24.), nah = abs(grad - floor(u + .5)) * SCHRITT * r, halb = abs(grad - floor(u) - .5) * SCHRITT * r;
     float strich = max(smoothstep(px, -px, max(nah - .0050, abs(r - .893) - .034)), step(8., grad) * step(grad, 24.) * smoothstep(px, -px, max(halb - .0030, abs(r - .910) - .017)));
     s = mix(s, an ? stufe * 1.7 : E * .30, strich);
+    float rest = abs(a) / SCHRITT; // unterhalb der Skala laufen die Striche ringsum weiter und verlieren sich
+    s = mix(s, E * .30, smoothstep(px, -px, max(abs(fract(rest * 2.) - .5) * SCHRITT * .5 * r - .0028, abs(r - .915) - .012)) * smoothstep(8.2, 8.8, rest) * smoothstep(21., 9., rest) * uGanz);
     float feld = floor((u - 8.) / 4. + .5);
     vec2 z = vec2((a - (feld * 4. - 8.) * SCHRITT) * .795, .795 - r) / vec2(.085, .048);
     if (max(abs(z.x), abs(z.y)) < 1.) s = mix(s, (feld * 4. + 8. <= uGrad + .06 ? stufe * 1.35 : E * .55), texture(tZahlen, vec2((feld + z.x * .5 + .5) * .2, .5 + z.y * .5)).r);
     // Knopf: gerändelter Rand, gedrehte Fläche, dunkles Glas mit der Zahl
     vec3 k = E * (.030 + .62 * glanz * (1. + 1.1 * fein + .5 * grob));
-    float rille = abs(fract(ab * 26.) - .5) * 2.;
+    float rille = abs(fract(ab * mix(26., 25.9423, uGanz)) - .5) * 2.; // ganz zu sehen sind es genau 163 Rillen, so schließt sich der Kreis
     vec3 rand = E * (.018 + .55 * glanz * smoothstep(.25, .95, rille) + .10 * smoothstep(.85, 1., rille));
     k = mix(k, rand, smoothstep(.640 - px, .640 + px, r));
     k *= 1. - .75 * smoothstep(.012, 0., abs(r - .640)) ;
@@ -486,6 +490,7 @@
     k = mix(k, LIME * (.75 + 1.5 * uGlimm), kerbe);
     k += LIME * uGlimm * .10 * exp(-length(vec2(ab * r, max(abs(r - .575) - .046, 0.))) * 22.);
     vec3 glas = vec3(.0035, .0050, .0085) + E * .020 * smoothstep(.3, -.5, q.y) + vec3(.030, .008, .001) * warm;
+    glas += uGanz * E * .16 * pow(clamp(r / .468, 0., 1.), 7.) * max(q.y / max(r, .01), 0.);
     k = mix(k, glas, smoothstep(px, -px, r - .468));
     k += E * .8 * glanz * smoothstep(px * 1.8, 0., abs(r - .470));
     // Rille mit Licht: zeigt, wie weit aufgedreht ist
@@ -616,15 +621,16 @@
     const regler = $('#temperatur');
     const grad = $('.grad', ort);
     const KALT = [...'Brrr.'], WARM = [...'Ahhh.'];
-    const ruhig = LQ.ruhig.matches;
+    const ruhig = LQ.ruhig.matches, nurFinger = matchMedia('(hover: none) and (pointer: coarse)').matches;
     let T = 8, ziel = 8, pHand = -1, vonHand = 8, p = 0; // pHand: bei welcher Scrolltiefe zuletzt jemand am Regler war
-    let maxName = 151, minName = 25, B = 0, H = 0, HL = 0, vorher = '', faul = true, gemalt = 0;
+    let maxName = 151, minName = 25, B = 0, H = 0, HL = 0, ganz = 0, vorher = '', faul = true, gemalt = 0;
     let wortbox = null, wachs = 0, haelt = 0;
     let werk = null, bild = null, prog = null, eisFormat = '', brich = () => {}, uhr = 0;
     const t = {};
 
     /* ---- Regler ---- */
-    // Er bleibt, wo man ihn hinstellt. Wer schon bei Ahhh. ist, kann direkt weiterscrollen.
+    // Die Maus kann ihn drehen. Er bleibt, wo man ihn hinstellt, und wer schon bei Ahhh. ist, kann direkt weiterscrollen.
+    // Der Finger scrollt nur: runter wird es heiß, hoch wieder kalt. Bei reduzierter Bewegung ändert Scrollen nichts, dann darf auch er drehen.
     const strecke = LQ.abkuerzen(akt, () => { pHand = -1; });
     regler.addEventListener('input', () => { pHand = p; vonHand = ziel = +regler.value; });
     regler.addEventListener('change', () => { if (vonHand >= 23.5) strecke.los(); });
@@ -638,7 +644,7 @@
     };
     knopf.addEventListener('pointerdown', (e) => {
       const r = knopf.getBoundingClientRect(), R = r.width / 2;
-      if (e.button || Math.hypot(e.clientX - r.left - R, e.clientY - r.top - R) > R * 1.08) return;
+      if (e.button || (e.pointerType === 'touch' && !ruhig) || Math.hypot(e.clientX - r.left - R, e.clientY - r.top - R) > R * 1.08) return;
       dreht = true;
       knopf.setPointerCapture(e.pointerId);
       knopf.classList.add('dreht');
@@ -670,6 +676,7 @@
     function passe() {
       if (!laut.clientWidth) return;
       B = ort.clientWidth; H = ort.clientHeight;
+      ganz = parseFloat(getComputedStyle(ort).getPropertyValue('--tief')) > 1 ? 1 : 0;
       const probe = document.createElement('span');
       probe.className = 'probe';
       ort.append(probe);
@@ -850,7 +857,7 @@
       werk.setze(f, {
         uG: [B, HL], uZeit: zeit % 3600, uW: w, uWachs: wachs, uTau: misch(-0.08, 1.35, stufe(w, 0.04, 0.72) * 0.35 + klemme((w - 0.04) / 0.68) * 0.65),
         uRund: misch(klemme(kap * 0.05, 7, 17), klemme(kap * 0.115, 14, 40), stufe(w, 0.2, 0.9)), uRand: sitz[0].rand, uHaube: kap * 0.055 * (1 - stufe(w, 0.03, 0.26)),
-        uRegler: sonne, uGrad: T, uGlimm: ruhig ? 0.5 : (0.55 + 0.45 * Math.sin(zeit * 2.6)) * (dreht ? 1.4 : pHand < 0 ? 1 : 0.35),
+        uRegler: sonne, uGrad: T, uGanz: ganz, uGlimm: ruhig || nurFinger ? 0.5 : (0.55 + 0.45 * Math.sin(zeit * 2.6)) * (dreht ? 1.4 : pHand < 0 ? 1 : 0.35),
       });
       gl.uniform4fv(f.u.uKachel, platz);
       gl.uniform4fv(f.u.uLage, lage);

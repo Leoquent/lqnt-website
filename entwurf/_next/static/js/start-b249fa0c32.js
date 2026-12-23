@@ -3,11 +3,16 @@
    Fährt man über eine Karte, rollt sie sich aus, und oben steht ihre Zeile. Die Schnur bleibt dabei, wie sie ist.
    Straff wird sie nur, wenn jemand zieht (an der Schnur, an einer Karte, am Knopf), auf eine Karte klickt oder
    scrollt. Dann wird aus „hängt?“ ein „sitzt!“, und danach wechselt auch dort die Zeile mit der Karte.
+   Mit dem Finger spannt schon der erste Tipp die Schnur und rollt die Karte aus: Während man liest, schreibt sich der
+   letzte Satz, und der zweite Tipp geht ohne Warten hinein. An der durchhängenden Schnur passte die Karte auch nicht aufs Handy.
+   Beim Scrollen zieht die Seite die Schnur erst sichtbar mit nach unten. Ab einer Schwelle schnappt sie hoch,
+   wer vorher anhält oder umkehrt, sieht sie wieder nachgeben.
    Sobald sie straff ist, setzt sich aus dem Kreidestaub des Rucks der letzte Satz zusammen.
    Hängt sie wieder durch, verweht er. Auf niedrigen Handys steht er zwischen Karten und Vorstellung. Dort macht
    er einer offenen Karte Platz, und wer nur an der Schnur zieht, bekommt erst den Satz.
    Durch eine Karte geht es erst, wenn der letzte Satz zu lesen war: Der Klick spannt die Schnur, aus „hängt?“ wird
    „sitzt!“, der Satz schreibt sich, und dann geht die Tür auf. Ein zweiter Klick geht sofort hinein.
+   Wer zurückkommt, findet alles wie beim ersten Besuch: Karten eingerollt, Schnur durchgehängt, Satz weg.
 
    Stand der Szene
    frage     Welche Zeile oben steht, solange keine Karte offen ist und die Schnur durchhängt: 0 Website, 1 Ablauf
@@ -17,11 +22,12 @@
   'use strict';
 
   const LQ = window.LQ;
-  const { stufe } = LQ;
+  const { stufe, klemme } = LQ;
   const $ = (s, w = document) => w.querySelector(s);
   const $$ = (s, w = document) => [...w.querySelectorAll(s)];
 
   const LESEN = 850;            // So lange steht der fertige Satz mindestens, bevor die Tür aufgeht, in Millisekunden
+  const STRECKE = 0.2;          // So weit zieht das Scrollen die Schnur mit, bis sie schnappt, als Anteil der Fensterhöhe
 
   LQ.einstieg = function (istStart) {
     const ort = $('#einstieg');
@@ -60,6 +66,7 @@
     }));
 
     const auf = (i) => offen[i] || stand[i] > 0.55;
+    const inHand = () => !!schnur.griff && !schnur.griff.mit; // Das Scrollen hält sie nur lose
     const locker = () => schnur.ist === 'locker';
     const sagt = (lang, kurz) => { $('.lang', wink).textContent = lang; $('.kurz', wink).textContent = kurz || lang; };
 
@@ -110,7 +117,7 @@
       if (locker()) oeffne(i, 0.28); else richte();
       const y = window.scrollY, spaetestens = performance.now() + 5500;
       uhrTuer = setInterval(() => {
-        if (!istStart() || Math.abs(window.scrollY - y) > 60 || (schnur.griff && !schnur.automat)) { lassSein(); return; } // hat es sich anders überlegt
+        if (!istStart() || Math.abs(window.scrollY - y) > 60 || (inHand() && !schnur.automat)) { lassSein(); return; } // hat es sich anders überlegt
         if (!lasSatz() && performance.now() < spaetestens) return;
         lassSein();
         hinein = true;
@@ -147,7 +154,7 @@
     function schliesse(ms = 260, danach) {
       clearTimeout(uhrZu);
       uhrZu = setTimeout(() => {
-        if (gewaehlt || schnur.griff || schnur.karte || performance.now() < bleibt) { schliesse(400, danach); return; }
+        if (gewaehlt || inHand() || schnur.karte || performance.now() < bleibt) { schliesse(400, danach); return; }
         naechste = null;
         offen[0] = offen[1] = false;
         richte();
@@ -160,12 +167,28 @@
     function zurueck() {
       for (const u of [uhr, uhrZu]) clearTimeout(u);
       naechste = null;
-      vomScrollen = false;
+      vomScrollen = gelesen = false;
       offen[0] = offen[1] = false;
       if (window.scrollY > 8) window.scrollTo({ top: 0, behavior: 'smooth' });
       frage = 0;
+      schnur.gibNach();
       schnur.lockere();
       richte();
+    }
+
+    /* Dasselbe ohne Übergang, während die Startseite noch hinter der Tür liegt. Mit los() fällt das Wort auf die Schnur. */
+    function vonVorn() {
+      if (LQ.ruhig.matches) return;
+      for (const u of [uhr, uhrSatz, uhrMaus, uhrZu, uhrNach]) clearTimeout(u);
+      lassSein();
+      naechste = null;
+      vomScrollen = vorgefuehrt = finger = gelesen = geschrieben = false;
+      offen[0] = offen[1] = war[0] = war[1] = false;
+      stand[0] = stand[1] = frage = antwort = bleibt = 0;
+      schnur.verwische();
+      schnur.vonVorn();
+      richte();
+      beginne();
     }
 
     // Wer eine Weile nichts tut, sieht einmal, was die Schnur kann. Danach hängt sie wieder durch und wartet.
@@ -173,7 +196,7 @@
       clearTimeout(uhr);
       uhr = setTimeout(() => {
         if (!istStart() || LQ.ruhig.matches) return;
-        if (!schnur.sichtbar || schnur.griff || document.hidden || performance.now() - regung < 2200) warte(1200, tu);
+        if (!schnur.sichtbar || inHand() || document.hidden || performance.now() - regung < 2200) warte(1200, tu);
         else tu();
       }, ms);
     };
@@ -241,10 +264,18 @@
     messe();
     new ResizeObserver(messe).observe(ort);
     addEventListener('resize', messe);
-    document.addEventListener('welt', () => { if (istStart()) requestAnimationFrame(messe); });
+    let weg = false; // war jemand inzwischen auf einer anderen Seite?
+    document.addEventListener('welt', () => {
+      if (!istStart()) { weg = true; return; }
+      requestAnimationFrame(messe);
+      if (weg) vonVorn();
+      weg = false;
+    });
+    document.addEventListener('offen', () => { if (istStart()) schnur.los(); });
+    document.addEventListener('heim', (e) => { if (LQ.ruhig.matches) return; if (e.detail) { vonVorn(); schnur.los(); } else zurueck(); });
 
     wink.addEventListener('click', () => {
-      if (LQ.ruhig.matches || schnur.griff) return;
+      if (LQ.ruhig.matches || inHand()) return;
       lassSein();
       if (locker()) schnur.zieheSelbst(); else zurueck();
     });
@@ -255,7 +286,7 @@
         if (e.pointerType !== 'mouse') return;
         clearTimeout(uhrMaus);
         clearTimeout(uhrZu);
-        uhrMaus = setTimeout(() => { if (!schnur.griff && !gewaehlt) oeffne(i); }, 90);
+        uhrMaus = setTimeout(() => { if (!inHand() && !gewaehlt) oeffne(i); }, 90);
       });
       k.addEventListener('pointerleave', (e) => {
         if (e.pointerType !== 'mouse') return;
@@ -271,16 +302,28 @@
     ort.addEventListener('click', (e) => { if (finger && (offen[0] || offen[1]) && !e.target.closest('.schild, .wink')) schliesse(0); });
 
     /* Scrollen erzählt dieselbe Szene Schritt für Schritt, vorwärts wie rückwärts */
+    let vorher = 0, uhrNach = 0, haelt = false; // haelt: Der Finger liegt noch auf dem Bild
+    const nach = () => { clearTimeout(uhrNach); uhrNach = setTimeout(() => { if (!haelt) schnur.gibNach(); }, 500); };
+    ort.addEventListener('touchstart', () => { haelt = true; }, { passive: true });
+    for (const art of ['touchend', 'touchcancel']) ort.addEventListener(art, () => { haelt = false; nach(); });
     LQ.beimScrollen(ort, (h) => {
       if (LQ.ruhig.matches) return;
       const y = window.scrollY;
       const zone = bahn.offsetHeight - ort.offsetHeight;
-      const p = (y - Math.max(0, ort.offsetHeight - h)) / Math.max(1, zone);
+      const ueber = Math.max(0, ort.offsetHeight - h);
+      const p = (y - ueber) / Math.max(1, zone);
+      const hinunter = y > vorher;
+      vorher = y;
       if (y > 8) clearTimeout(uhr);
-      if (locker() && y > h * 0.045 && naechste === null) { vomScrollen = true; frage = 0; schnur.zieheSelbst(0.5, 0.26); }
+      if (locker() && naechste === null && !gewaehlt && !inHand() && !schnur.automat && (hinunter || schnur.griff)) {
+        const zug = klemme((y - 4) / (ueber + h * STRECKE));
+        vomScrollen = zug > 0;
+        schnur.zieheMit(zug);
+        nach();
+      }
       if (vomScrollen && y < 4 && !locker() && !offen[0] && !offen[1] && !schnur.griff) { vomScrollen = false; schnur.lockere(); richte(); }
-      const a = stufe(p, 0.08, 0.4);
-      const b = stufe(p, 0.42, 0.74);
+      const a = stufe(p, 0.26, 0.52); // erst, wenn sie hochgeschnappt ist
+      const b = stufe(p, 0.54, 0.8);
       if (a === stand[0] && b === stand[1]) return;
       stand[0] = a;
       stand[1] = b;
@@ -298,8 +341,11 @@
     };
     LQ.ruhig.addEventListener('change', () => { if (LQ.ruhig.matches) { clearTimeout(uhr); clearTimeout(uhrFrage); steh(); } });
     if (LQ.ruhig.matches) { steh(); return; }
+    function beginne() {
+      wechsle(4300);
+      warte(9000, () => { if (locker() && !auf(0) && !auf(1)) zeigeVor(); });
+    }
     richte();
-    wechsle(4300);
-    warte(9000, () => { if (locker() && !auf(0) && !auf(1)) zeigeVor(); });
+    beginne();
   };
 })();

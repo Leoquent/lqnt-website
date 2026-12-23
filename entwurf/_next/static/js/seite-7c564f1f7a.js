@@ -162,11 +162,20 @@
     setTimeout(setze, 420);
   }
 
+  // Zurück auf die Startseite kommt man wie beim ersten Besuch: oben, an der durchhängenden Schnur.
+  // Nur wer weiter unten war, etwa am Formular, landet wieder dort.
+  const startHoehe = (welt, y) => {
+    const b = welt === 'start' && $('#einstieg').parentNode;
+    return b && y < b.offsetTop + b.offsetHeight - innerHeight * 0.4 ? 0 : y;
+  };
+
   async function geheZu({ welt, id }, von, hoehe) {
     const meiner = ++gang;
     const ziel = () => document.getElementById(id) || document.getElementById(welt);
     if (welt === jetzt) {
-      if (hoehe === undefined) springe(ziel(), LQ.ruhig.matches ? 'instant' : 'smooth'); else anStelle(hoehe);
+      if (hoehe !== undefined) { anStelle(hoehe); return; }
+      springe(ziel(), LQ.ruhig.matches ? 'instant' : 'smooth');
+      if (ziel().id === 'start') document.dispatchEvent(new CustomEvent('heim')); // Logo auf der Startseite: von vorn
       return;
     }
     const da = setzeEin(welt);
@@ -177,7 +186,7 @@
       if (hoehe === undefined) springe(ziel(), 'instant');
       fokus(ziel());
       offen();
-      if (hoehe !== undefined) anStelle(hoehe);
+      if (hoehe !== undefined) anStelle(startHoehe(welt, hoehe));
       return;
     }
     da.catch(() => {}); // wird unten behandelt, sobald die Tür zu ist
@@ -262,12 +271,19 @@
     });
     if (adressen) {
       merkeKopf(jetzt, document);
-      addEventListener('pageshow', (e) => { if (e.persisted && $('#tor').classList.contains('zu')) location.reload(); }); // hinter der Tür verlassen
+      addEventListener('pageshow', (e) => {
+        if (!e.persisted) return;
+        if ($('#tor').classList.contains('zu')) { location.reload(); return; } // hinter der Tür verlassen
+        if (jetzt !== 'start') return;
+        const oben = startHoehe(jetzt, scrollY); // von einer Unterseite zurück, der Browser hat die Seite aufgehoben
+        if (oben !== scrollY) window.scrollTo({ top: oben, behavior: 'instant' });
+        document.dispatchEvent(new CustomEvent('heim', { detail: true }));
+      });
     }
     const ziel = document.getElementById(location.hash.slice(1));
     const y = history.state && history.state.y;
     zeigeWelt(wo().welt);
-    if (y > 0) anStelle(y); // neu geladen: wieder an derselben Stelle
+    if (y > 0) anStelle(startHoehe(jetzt, y)); // neu geladen: wieder an derselben Stelle
     else if (ziel && !ziel.classList.contains('welt')) requestAnimationFrame(() => springe(ziel, 'instant'));
     const wurzel = document.documentElement;
     if (wurzel.classList.contains('sucht')) requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -316,7 +332,7 @@
       setze();
       const text = satz.textContent;
       schnur = new LQ.Schnur({
-        ort, canvas: $('.staub', ort), text: satz, schilder: $$('.schild', ort), anhang: $('.anhang', ort),
+        ort, canvas: $('.staub', ort), text: satz, schilder: $$('.schild', ort), anhang: $('.anhang', ort), zug: mit,
         auftritt: true, haelt: true,
         wende: { locker: text, straff: text.replace('?', '!') },
         gerissen() { clearTimeout(uhr); ort.classList.add('zieht-an'); schnur.verbinde(); },
@@ -431,6 +447,7 @@
   function arbeiten() {
     const bahn = $('#bahn');
     const werke = $$('.werk', bahn);
+    const pendel = werke.map((w) => w.firstElementChild);
     const lage = werke.map(() => ({ w: 0, v: 0 }));
     let x0 = bahn.scrollLeft;
     let y0 = window.scrollY;
@@ -444,7 +461,7 @@
         l.v += (-34 * l.w - 2.1 * l.v) * dt;
         l.w = klemme(l.w + l.v * dt, -0.16, 0.16);
         unruhe = Math.max(unruhe, Math.abs(l.v), Math.abs(l.w) * 4);
-        werke[i].style.setProperty('--dreh', l.w.toFixed(4) + 'rad');
+        pendel[i].style.transform = `rotate(${l.w.toFixed(4)}rad)`;
       });
       if (unruhe > 0.006) requestAnimationFrame(lauf); else laeuft = false;
     };
@@ -456,7 +473,29 @@
     bahn.addEventListener('scroll', () => { const d = bahn.scrollLeft - x0; x0 = bahn.scrollLeft; stoss(d * 1.6); }, { passive: true });
     LQ.beimScrollen(bahn, (h) => { const d = window.scrollY - y0; y0 = window.scrollY; const r = bahn.getBoundingClientRect(); if (r.top < h && r.bottom > 0) stoss(d * 0.35); });
     werke.forEach((w, i) => w.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { lage[i].v += 0.5; stoss(0.001); } }));
-    const blaettere = (r) => bahn.scrollBy({ left: r * (werke[1].offsetLeft - werke[0].offsetLeft), behavior: LQ.ruhig.matches ? 'instant' : 'smooth' });
+    // Blättern zielt auf eine feste Karte, nicht auf eine Strecke: So zählt auch jeder schnelle Doppelklick.
+    let ziel = -1;
+    let ruhe = 0;
+    const vergiss = () => { ziel = -1; };
+    const spaeter = () => { clearTimeout(ruhe); ruhe = setTimeout(vergiss, 160); };
+    const stelle = (i) => {
+      const w = werke[i];
+      const letzte = werke[werke.length - 1];
+      const rand = werke[0].offsetLeft - bahn.offsetLeft;
+      const ende = letzte.offsetLeft - bahn.offsetLeft + letzte.offsetWidth + rand - bahn.clientWidth;
+      return klemme(w.offsetLeft - bahn.offsetLeft + (w.offsetWidth - bahn.clientWidth) / 2, 0, Math.max(0, ende));
+    };
+    const naechste = () => {
+      const weit = werke.map((_, i) => Math.abs(stelle(i) - bahn.scrollLeft));
+      return weit.indexOf(Math.min(...weit));
+    };
+    const blaettere = (r) => {
+      ziel = klemme((ziel < 0 ? naechste() : ziel) + r, 0, werke.length - 1);
+      bahn.scrollTo({ left: stelle(ziel), behavior: LQ.ruhig.matches ? 'instant' : 'smooth' });
+      spaeter();
+    };
+    bahn.addEventListener('scroll', spaeter, { passive: true });
+    for (const art of ['pointerdown', 'wheel']) bahn.addEventListener(art, vergiss, { passive: true });
     for (const b of $$('.blaettern button')) b.addEventListener('click', () => blaettere(+b.dataset.weg));
     bahn.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); blaettere(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); blaettere(-1); } });
   }

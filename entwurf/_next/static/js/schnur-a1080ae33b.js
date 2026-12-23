@@ -320,15 +320,17 @@
        wende: { locker, straff } sind zwei gleich lange Wörter. Das erste steht da, solange die
        Schnur durchhängt, das zweite, sobald sie gespannt ist.
        haelt: Der Auftritt wartet, bis los() ihn freigibt.
+       zug: Hinweis unter der Schnur. Ein Finger, der darauf landet, greift die Schnur ebenso.
        gerissen: Die Schnur ist losgeschnappt · gezogen: Jemand hat an einem Schild gezogen und losgelassen
        anhang: hängt sich unter die Schilder, sobald verbinde() aus zweien eines gemacht hat · eins: dieser Moment */
-    constructor({ ort, canvas, text, schilder = [], auftritt = false, haelt = false, wende = null, gerissen, gezogen, anhang = null, eins }) {
+    constructor({ ort, canvas, text, schilder = [], auftritt = false, haelt = false, wende = null, gerissen, gezogen, anhang = null, zug = null, eins }) {
       this.ort = ort;
       this.text = text;
       this.gerissen = gerissen || (() => {});
       this.gezogenesSchild = gezogen || (() => {});
       this.anhang = anhang && { el: anhang, x: 0, tief: 0, hub: 0 };
       this.eins = eins || (() => {});
+      this.zug = zug;
       this.bund = null;
       this.naehe = 0;       // Wie weit zwei Schilder schon beim Ziehen aufeinander zurutschen, 1 ist beieinander
       this.schilder = schilder.map((el, i) => ({ el, i, rutsch: 0, zu: 0, w: 0, wv: 0, d: 0, dv: 0, k: 0, kv: 0, rollo: el.querySelector('.bogen') ? new LQ.Rollo(el) : null }));
@@ -591,6 +593,7 @@
       const schritte = Math.ceil(dt / SCHRITT);
       const h = dt / schritte;
       this.vonSelbst(dt);
+      if (this.griff && this.griff.reif && this.griff.y - this.griff.start > 0.8 * (this.griff.ziel - this.griff.start)) this.lasse();
       this.spannung += (this.zielSpannung - this.spannung) * Math.min(1, dt * 16);
       const feder = FEDER * this.spannung;
       const wucht = this.bund && this.bund.t < 0.7 ? 7 : 0; // das schwere gemeinsame Schild schluckt den Schwung
@@ -613,7 +616,7 @@
       for (let s = 0; s < schritte; s++) {
         if (this.griff) {
           const g = this.griff;
-          g.y += (g.ziel - g.y) * Math.min(1, h * 38);
+          g.y += (g.ziel - g.y) * Math.min(1, h * (g.mit ? 15 : 38));
           y[g.k] = g.y;
           v[g.k] = 0;
         }
@@ -785,9 +788,43 @@
 
     /* Die Schnur zieht sich selbst, wenn niemand anfasst oder jemand den Knopf nimmt */
     zieheSelbst(anteil = 0.62, dauer = 0.75) {
+      this.gibNach();
       if (this.griff || this.automat) return;
       this.automat = { t: 0, x: this.breite * anteil, dauer };
       this.wecke();
+    }
+
+    /* Das Scrollen zieht mit, anteil 0 bis 1: Erst geht sie mit nach unten und spannt sich, bei 1 schnappt sie hoch.
+       Eine Hand an der Schnur geht vor. */
+    zieheMit(anteil) {
+      if (this.ist !== 'locker' || this.automat || (this.griff && !this.griff.mit)) return;
+      if (anteil <= 0) { this.gibNach(); return; }
+      if (!this.griff) { this.greife(this.breite / 2); this.griff.mit = true; }
+      this.griff.reif = anteil >= 1;
+      this.ziehe(this.zugweg * 2.2 * Math.min(1, anteil));
+    }
+    gibNach() {
+      if (!this.griff || !this.griff.mit) return;
+      this.griff = null;
+      this.ort.classList.remove('gegriffen');
+      if (this.ist === 'locker') this.zielSpannung = this.locker;
+      this.wecke();
+    }
+
+    /* Alles wie beim ersten Mal: Die Schnur hängt durch, das Wort fällt gleich wieder darauf. Das wartet auf los(). */
+    vonVorn() {
+      this.griff = this.karte = this.satz = this.bild.schrift = null;
+      this.bild.stoesse.length = 0;
+      this.ort.classList.remove('gegriffen', 'zieht');
+      this.korn = 0;
+      this.text.classList.remove('bestaubt');
+      for (const s of this.schilder) if (s.rollo) Object.assign(s.rollo, { l: 0, v: 0, hand: null, stand: 0, offen: false });
+      for (const z of this.zeichen) z.puff = false;
+      this.stehend();
+      this.auftritt = this.haelt = true;
+      this.gespannt = false;
+      this.beginne();
+      this.zeige();
     }
 
     vonSelbst(dt) {
@@ -980,8 +1017,9 @@
     greife(x) {
       const k = klemme(Math.round((x / this.breite) * (N - 1)), 6, N - 7);
       this.griff = { k, y: this.y[k], ziel: this.y[k], start: this.y[k] };
-      this.auftritt = false;
+      this.auftritt = this.haelt = false; // eine Hand wartet nicht auf den Auftritt
       this.bis = 1;
+      this.ort.classList.add('gegriffen');
       this.wecke();
     }
 
@@ -1002,6 +1040,7 @@
       if (!this.griff) return;
       const g = this.griff;
       this.griff = null;
+      this.ort.classList.remove('gegriffen');
       const gewendet = this.ist === 'locker';
       const anteil = klemme(gewendet ? Math.abs(g.y - g.start) / (this.zugweg * TIEFER) : Math.abs(g.y - this.lage(g.k)) / this.zugweg, 0, 1);
       if (anteil < 0.06) { if (gewendet) this.zielSpannung = this.locker; return; }
@@ -1208,7 +1247,7 @@
         if (e.touches.length > 1) { t0 = null; return; }
         const p = lage(e.touches[0]);
         const ganzOben = window.scrollY <= 2 && this.auftrittsort;
-        t0 = ganzOben || nah(p, 40) ? { ...p, offen: true, s: nah(p, 24) ? null : schildAn(e) } : null;
+        t0 = ganzOben || nah(p, 40) || (this.zug && this.zug.contains(e.target)) ? { ...p, offen: true, s: nah(p, 24) ? null : schildAn(e) } : null;
       }, { passive: true });
       ort.addEventListener('touchmove', (e) => {
         if (!t0) return;
