@@ -6,6 +6,7 @@
    und die KI erinnert an die Freigabe. Beim Ja reißt die Schnur, und der Weg bleibt frei.
 
    Frei ist er auch für alle, die woanders hinwollen: Links, Zurück-Taste und Tabulator öffnen ihn von selbst.
+   Entschieden ist damit nichts: Wer danach wieder hochscrollt oder sich die Kette noch mal ansieht, steht wieder vor der Schnur.
    Bei reduzierter Bewegung gibt es keinen Halt.                                                                       */
 (function () {
   'use strict';
@@ -32,18 +33,19 @@
     sagt.setAttribute('role', 'status');
     buehne.append(cv, sagt);
 
-    let zu = false, frei = false;      // Endet die Seite gerade hier? Ist der Weg schon offen?
+    let zu = false, ja = false;        // Endet die Seite gerade hier? Ist entschieden?
+    let sprung = false, uhr = 0;       // Ist gerade jemand auf dem Weg an eine Stelle dahinter?
     let ende = 0, W = 0, H = 0, luft = 0, y0 = 0, M = 0; // Ende der Seite, Bildmaß, Platz bis zum nächsten Text, Höhe der Schnur, weitester Weg
 
     /* ---------- Hier endet die Seite ---------- */
     const messe = () => {
-      if (frei) return;
+      if (ja) return;
       luft = parseFloat(getComputedStyle(chef).paddingTop);
       ende = Math.round(kette.getBoundingClientRect().top - main.getBoundingClientRect().top + chef.offsetTop + luft);
       if (!zu) {
-        if (window.scrollY + window.innerHeight > ende + main.offsetTop + 4) { oeffne(); return; } // schon daran vorbei, etwa nach dem Neuladen
-        zu = true;
-        wurzel.classList.add('halt');
+        // Daran vorbei, etwa über das Menü oder nach dem Neuladen. Sobald die Stelle wieder unter dem Bild liegt, endet die Seite dort wieder.
+        if (sprung || window.scrollY + window.innerHeight > ende + main.offsetTop + 4) return;
+        schliesse();
       }
       if (wurzel.style.getPropertyValue('--halt') !== ende + 'px') wurzel.style.setProperty('--halt', ende + 'px');
       const nah = window.scrollY + window.innerHeight > ende + main.offsetTop - 60;
@@ -51,9 +53,18 @@
       if (cv.clientWidth !== W || cv.clientHeight !== H) { groesse(); wecke(); }
       if (nah && !text) komme();
     };
+    function schliesse() {
+      zu = true;
+      wurzel.classList.add('halt');
+      if (!cv.isConnected) buehne.append(cv);
+      gerissen = -1;
+      text = '';
+      zeichen = [];
+      staub = [];
+      W = 0;
+    }
     const amEnde = () => zu && wurzel.dataset.welt === 'ki' && Math.ceil(window.scrollY + window.innerHeight) >= ende + main.offsetTop - 3 && !$('#kopf').classList.contains('offen');
     function oeffne() {
-      frei = true;
       zu = false;
       wurzel.classList.remove('halt', 'am-halt');
       wurzel.style.removeProperty('--halt');
@@ -175,7 +186,7 @@
       const still = Math.abs(zug) < 0.05 && Math.abs(zugV) < 0.5;
       for (const e of gehtMit) e.style.transform = still ? '' : `translateY(${(-zug).toFixed(2)}px)`;
       chef.style.transform = still ? '' : `translateY(${(-zug * 0.78).toFixed(2)}px)`; // bleibt etwas zurück, damit die Schnur den Text nie kreuzt
-      chef.classList.toggle('lugt', !frei && zug > 6);
+      chef.classList.toggle('lugt', !ja && zug > 6);
     };
     const lauf = (jetzt) => {
       const dt = klemme((jetzt - letzte) / 1000, 0.001, 0.034);
@@ -219,9 +230,12 @@
       wecke();
     }
     document.addEventListener('kette', (e) => {
-      if (frei) return;
-      if (e.detail === 'wartet' && wurzel.classList.contains('am-halt')) { sage(BITTE[0]); wecke(); }
+      if (ja && (e.detail === 'steht' || e.detail === 'laeuft')) { ja = false; LQ.neuMessen(); } // noch mal ansehen
+      if (ja) return;
+      if (zu && e.detail === 'wartet' && wurzel.classList.contains('am-halt')) { sage(BITTE[0]); wecke(); }
       if (e.detail !== 'fertig') return;
+      ja = true;
+      if (!zu) return;
       const wartete = amEnde();
       oeffne();
       gerissen = 0;
@@ -231,7 +245,7 @@
       for (let i = 0; i < 110; i++) stoebe(zufall(0, W), y0, 1, 80);
       LQ.klang && LQ.klang.schnur(1);
       wecke();
-      if (wartete) setTimeout(() => window.scrollBy({ top: Math.min(window.innerHeight * 0.17, 140, $('#k-wort').offsetTop - 16), behavior: 'smooth' }), 900); // was dagegengedrückt hat, rückt ein Stück nach
+      if (wartete) setTimeout(() => ja && window.scrollBy({ top: Math.min(window.innerHeight * 0.17, 140, $('#k-wort').offsetTop - 16), behavior: 'smooth' }), 900); // was dagegengedrückt hat, rückt ein Stück nach
     });
 
     /* ---------- Rad, Finger, Tasten ---------- */
@@ -266,7 +280,15 @@
 
     /* ---------- Wer woanders hinwill, kommt durch ---------- */
     const dahinter = (e) => wurzel.dataset.welt === 'ki' && e.getBoundingClientRect().top + window.scrollY > ende + main.offsetTop - luft - 2;
-    const lassDurch = () => { oeffne(); cv.remove(); };
+    const angekommen = () => { sprung = false; LQ.neuMessen(); };
+    const lassDurch = () => {
+      oeffne();
+      cv.remove();
+      sprung = true;
+      clearTimeout(uhr);
+      uhr = setTimeout(angekommen, 700);
+    };
+    addEventListener('scroll', () => { if (sprung) { clearTimeout(uhr); uhr = setTimeout(angekommen, 300); } }, { passive: true });
     document.addEventListener('sprung', (e) => {
       if (zu && (e.detail.ziel ? dahinter(e.detail.ziel) : e.detail.y + window.innerHeight > ende + main.offsetTop + 4)) lassDurch();
     });
@@ -277,6 +299,7 @@
     });
 
     LQ.beimScrollen(kette, messe);
+    new ResizeObserver(LQ.neuMessen).observe(main); // Beim Laden rückt darüber noch einiges zurecht
     document.fonts.load('600 40px Outfit', 'Ch').then(() => { if (text) { setze(text, true); wecke(); } });
   };
 })();

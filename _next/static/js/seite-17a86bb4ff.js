@@ -140,7 +140,7 @@
   };
 
   /* Die Zurück-Taste führt genau dorthin, wo man war */
-  const merke = () => { try { history.replaceState({ ...history.state, y: Math.round(window.scrollY) }, ''); } catch { /* nicht erlaubt */ } };
+  const merke = () => { try { history.replaceState({ ...history.state, y: Math.round(LQ.stelle ? LQ.stelle.merken(window.scrollY) : window.scrollY) }, ''); } catch { /* nicht erlaubt */ } };
   let uhrMerke = 0;
   function erinnere() {
     try { history.scrollRestoration = 'manual'; } catch { return; }
@@ -151,6 +151,7 @@
   // An dieselbe Stelle zurück. Darüber richten sich gerade noch Szenen ein, deshalb zweimal nachfassen, außer es scrollt schon jemand.
   function anStelle(y) {
     let frei = true;
+    if (LQ.stelle) y = Math.round(LQ.stelle.finden(y));
     document.dispatchEvent(new CustomEvent('sprung', { detail: { y } }));
     const los = () => { frei = false; };
     for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, los, { once: true, passive: true });
