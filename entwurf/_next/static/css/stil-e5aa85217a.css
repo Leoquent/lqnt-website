@@ -4,7 +4,7 @@
 
    Diese Datei: Grundlagen, Kopf, Startseite, Kontakt, Fuß, Übergang zwischen den Seiten */
 
-@font-face { font-family: Outfit; src: url(../fonts/outfit.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: Outfit; src: url(/entwurf/_next/static/fonts/outfit-00b56869b5.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
 
 :root {
   color-scheme: dark;
@@ -506,11 +506,16 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 .tage .an { z-index: 2; animation: blatt-ab .55s cubic-bezier(.4, 0, .75, .5) calc(var(--i) * 55ms) reverse both; }
 @keyframes blatt-ab { 22% { transform: rotate(5deg) translateY(2px); opacity: 1; } to { transform: rotate(24deg) translateY(170px); opacity: 0; } }
 @media (hover: hover) { .tage button:enabled:not([aria-pressed=true]):hover, .zeiten button:not([aria-pressed=true]):hover { border-color: var(--lime); } .wochen button:hover { color: var(--bone); } }
-.zeiten { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 52px; padding-top: 4px; } .zeiten p { margin: 0; color: var(--stein); font-size: 1.0625rem; }
+.zeiten { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); align-items: center; gap: 8px; min-height: 52px; padding-top: 4px; } .zeiten p { grid-column: 1 / -1; margin: 0; color: var(--stein); font-size: 1.0625rem; }
 .termin-satz:empty { display: none; }
-.zeiten button { min-height: 48px; padding: 0 18px; background: none; border: 1px solid #55564e; color: var(--bone); font-weight: 600; font-size: 1.125rem; cursor: pointer; animation: herein .4s var(--sanft) calc(var(--i) * 60ms) backwards; }
+.zeiten button { min-height: 48px; padding: 0; background: none; border: 1px solid #55564e; color: var(--bone); font-weight: 600; font-size: 1.125rem; cursor: pointer; animation: herein .4s var(--sanft) calc(var(--i) * 22ms) backwards; }
 .zeiten button[aria-pressed=true] { background: var(--lime); border-color: var(--lime); color: var(--vanta); }
 @keyframes herein { from { opacity: 0; transform: translateY(14px); } }
+.anfrage #anfrage-antwort:empty { display: none; }
+.anfrage.raus > :not(.knopf, .klein) { opacity: .4; }
+.anfrage.raus .knopf { cursor: default; }
+.anfrage.raus #anfrage-antwort { color: var(--bone); font-size: 1.1875rem; font-weight: 500; }
+.anfrage .knopf[aria-disabled=true] { cursor: progress; }
 .termin-satz { font-size: 1.1875rem; font-weight: 500; line-height: 1.35; }
 .anfrage .fehlt { color: var(--lime); font-size: 1.0625rem; font-weight: 500; }
 @media (min-width: 640px) { .paarweise { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

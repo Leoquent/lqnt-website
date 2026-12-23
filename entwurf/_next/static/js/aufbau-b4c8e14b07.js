@@ -42,15 +42,17 @@
     });
   };
 
+  // Beim Seitenwechsel kommen neue Stellen dazu, deshalb läuft das mehrmals und lässt aus, was schon eingerichtet ist
+  const neue = (art) => $$(`[data-baut=${art}]`).filter((el) => !el.eingerichtet && (el.eingerichtet = true));
   LQ.teile.Aufbau = function () {
-    for (const el of $$('[data-baut=worte]')) {
+    for (const el of neue('worte')) {
       const worte = inWorte(el);
       LQ.beimScrollen(el, (h) => {
         const r = el.getBoundingClientRect();
         blende(worte, LQ.ruhig.matches ? 1 : klemme((h * 0.88 - r.top) / (h * 0.3 + r.height * 0.55)));
       });
     }
-    for (const el of $$('[data-baut=reihe]')) {
+    for (const el of neue('reihe')) {
       const teile = [...el.children];
       el.classList.add('baut');
       LQ.beimScrollen(el, (h) => {

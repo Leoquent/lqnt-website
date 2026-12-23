@@ -140,7 +140,7 @@
      Sprünge über einen Link oder die Ende-Taste hält das nicht auf, sonst kämen sie am falschen Ort an.
      Ist die Idee ganz verdeckt und ruht die Seite, wird die Strecke wieder so lang wie am Anfang, damit der Rückweg kurz bleibt. */
   let springt = false, finger = false;
-  addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href^="#"]')) springt = true; }, true);
+  addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href*="#"]')) springt = true; }, true);
   addEventListener('keydown', (e) => { springt = e.key === 'End' || e.key === 'Home'; }, true);
   for (const was of ['wheel', 'touchstart', 'scrollend']) addEventListener(was, () => { springt = false; }, { passive: true, capture: true });
   addEventListener('touchstart', () => { finger = true; }, { passive: true });

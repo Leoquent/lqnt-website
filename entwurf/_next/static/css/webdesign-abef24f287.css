@@ -3,12 +3,12 @@
    3. Arbeiten, Texte, Ablauf, Pakete, Über mich, Fragen                          */
 
 /* Jede Idee bringt ihre eigene Schrift mit. Geladen wird sie erst, wenn sie gebraucht wird. */
-@font-face { font-family: Pinsel; src: url(../fonts/pinsel.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
-@font-face { font-family: Schild; src: url(../fonts/schild.woff2) format('woff2'); font-weight: 500 900; font-display: swap; }
-@font-face { font-family: Rohr; src: url(../fonts/rohr.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
-@font-face { font-family: Dehnung; src: url(../fonts/dehnung.woff2) format('woff2'); font-weight: 100 1000; font-stretch: 25% 151%; font-display: swap; }
-@font-face { font-family: First; src: url(../fonts/first.woff2) format('woff2'); font-weight: 500 800; font-display: swap; }
-@font-face { font-family: Klotz; src: url(../fonts/klotz.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Pinsel; src: url(/entwurf/_next/static/fonts/pinsel-4b225193ce.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Schild; src: url(/entwurf/_next/static/fonts/schild-58536bea8e.woff2) format('woff2'); font-weight: 500 900; font-display: swap; }
+@font-face { font-family: Rohr; src: url(/entwurf/_next/static/fonts/rohr-3a64f7a78d.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Dehnung; src: url(/entwurf/_next/static/fonts/dehnung-2fa3ab226b.woff2) format('woff2'); font-weight: 100 1000; font-stretch: 25% 151%; font-display: swap; }
+@font-face { font-family: First; src: url(/entwurf/_next/static/fonts/first-e55a2765ec.woff2) format('woff2'); font-weight: 500 800; font-display: swap; }
+@font-face { font-family: Klotz; src: url(/entwurf/_next/static/fonts/klotz-b31f5618f5.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 
 /* ---------- Einstieg ---------- */
 
@@ -75,11 +75,12 @@
   .wd-form { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 31vw); column-gap: clamp(28px, 4vw, 64px); }
   #wd-titel { grid-area: 1 / 1 / 2 / 3; }
   .wd-lead { grid-area: 1 / 2 / 2 / 3; align-self: end; gap: 16px; padding-bottom: 10px; }
+  .wd-lead p:first-child { font-size: clamp(1rem, min(1rem + .35vw, 2.75svh), 1.3125rem); } /* bleibt auch auf niedrigen Bildschirmen unter der Linie */
   .wd-lead .klein { display: none; }
   .vorschau { grid-area: 2 / 1 / 3 / 3; margin: 0; }
   .vorschau a { height: 100%; min-height: 150px; }
 }
-@media (min-width: 1000px) and (max-width: 1279.98px) { .wd-form { grid-template-columns: minmax(0, 1fr) 37vw; column-gap: 24px; } .wd-lead { gap: 12px; padding-bottom: 6px; } }
+@media (min-width: 1000px) and (max-width: 1279.98px) { .wd-form { grid-template-columns: minmax(0, 1fr) 37vw; column-gap: 24px; } .wd-lead { gap: 12px; padding-bottom: 6px; } .wd-lead p:first-child { font-size: 1.0625rem; line-height: 1.4; } }
 
 /* ---------- Vier Ideen: Jede Seite schiebt sich beim Scrollen über die vorige ---------- */
 

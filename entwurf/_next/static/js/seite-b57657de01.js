@@ -5,7 +5,7 @@
   const LQ = window.LQ;
   const $ = (s, w = document) => w.querySelector(s);
   const $$ = (s, w = document) => [...w.querySelectorAll(s)];
-  const { klemme, stufe } = LQ;
+  const { klemme } = LQ;
   const bestelle = LQ.neuMessen;
 
   /* ---------- Kopf ---------- */
@@ -52,19 +52,24 @@
   }
 
   /* ---------- Seitenwechsel: Das angeklickte Schild geht als Tür auf ---------- */
-  const welten = $$('.welt');
   const farben = { start: ['#0e0f0c', '#eaeaea', ''], webdesign: ['#ccff00', '#050505', 'Können zeigen.'], ki: ['#e3e6d9', '#192016', 'Mehr können.'] };
-  let jetzt = 'start';
+  /* Auf dem Server hat jede Seite ihre eigene Adresse und enthält nur, was dort zu sehen ist (werkzeug/bau.mjs schreibt sie nach LQ.adressen).
+     Beim Wechsel kommt der Rest von der anderen Adresse dazu, neu geladen wird nichts. Im Quelltext liegt alles in einer Datei, dort genügt #. */
+  const adressen = LQ.adressen || null; // { start: '/', webdesign: '/webdesign/', ki: '/ki/' }
+  const weltAn = (pfad) => Object.keys(adressen).find((w) => adressen[w] === pfad);
+  const adresse = (welt, id = welt) => (adressen ? adressen[welt] + (id && id !== welt ? '#' + id : '') : '#' + (id || welt));
+  let jetzt = adressen ? document.documentElement.dataset.welt : 'start';
   let gang = 0; // zählt jeden Wechsel. Wer während der Tür „Zurück“ drückt, überholt sie damit.
 
   function zeigeWelt(id) {
     jetzt = id;
     document.documentElement.dataset.welt = id;
-    for (const w of welten) w.hidden = w.id !== id;
+    for (const w of $$('.welt')) w.hidden = w.id !== id;
     for (const e of $$('[data-auf]')) e.hidden = !e.dataset.auf.split(' ').includes(id);
     // „Preise“ führt auf der KI-Seite zur Antwort dort
-    for (const a of $$('[data-ki]')) { a.dataset.sonst = a.dataset.sonst || a.hash; a.href = id === 'ki' ? a.dataset.ki : a.dataset.sonst; }
-    for (const a of $$('.wege a')) { if (a.hash === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    for (const a of $$('[data-ki]')) { a.dataset.sonst = a.dataset.sonst || a.getAttribute('href'); a.href = id === 'ki' ? a.dataset.ki : a.dataset.sonst; }
+    for (const a of $$('.wege a')) { if (a.getAttribute('href') === adresse(id)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    if (koepfe[id]) koepfe[id]();
     document.dispatchEvent(new CustomEvent('welt', { detail: id }));
     LQ.baue(id);
     bestelle();
@@ -78,6 +83,49 @@
     const auf = w.dataset.auf.split(' ');
     return auf.includes(jetzt) ? jetzt : auf[0];
   };
+  // Wohin ein Link führt. Was schon auf dieser Seite steht, bleibt hier, etwa „Über mich“ auf beiden Unterseiten.
+  const wohin = (a) => {
+    const id = a.hash.slice(1), ziel = document.getElementById(id);
+    return { welt: ziel ? weltVon(ziel) || jetzt : (adressen && weltAn(a.pathname)) || 'start', id };
+  };
+  const wo = () => {
+    const id = location.hash.slice(1), ziel = document.getElementById(id);
+    return { welt: adressen ? weltAn(location.pathname) || jetzt : (ziel && weltVon(ziel)) || (id ? jetzt : 'start'), id };
+  };
+
+  /* Eine andere Seite dazuholen: Ihr Text wird früh geladen, aber erst eingesetzt, wenn jemand wirklich hinwill */
+  const geholt = {};
+  const koepfe = {}; // je Seite: Titel und Angaben im Kopf setzen
+  const merkeKopf = (welt, blatt) => {
+    const titel = blatt.title;
+    const angaben = ['link[rel=canonical]', 'meta[name=description]'].map((s) => [s, blatt.querySelector(s)]).filter(([, e]) => e).map(([s, e]) => [s, e.cloneNode()]);
+    koepfe[welt] = () => {
+      document.title = titel;
+      for (const [s, e] of angaben) { const da = $(s); if (da) da.replaceWith(e.cloneNode()); }
+    };
+  };
+  const hole = (welt) => geholt[welt] || (geholt[welt] = fetch(adressen[welt]).then(async (r) => {
+    if (!r.ok) throw new Error(welt + ': ' + r.status);
+    const blatt = new DOMParser().parseFromString(await r.text(), 'text/html');
+    // Ist inzwischen eine neue Fassung online, passen die Teile nicht mehr zusammen. Dann lädt die Seite ganz normal.
+    if (blatt.documentElement.dataset.fassung !== document.documentElement.dataset.fassung) throw new Error(welt + ': neue Fassung');
+    return blatt;
+  }).catch((e) => { delete geholt[welt]; throw e; }));
+  async function setzeEin(welt) {
+    if (!adressen || document.getElementById(welt)) return;
+    const blatt = await hole(welt);
+    if (document.getElementById(welt)) return;
+    merkeKopf(welt, blatt);
+    const main = $('#inhalt'), da = [...main.children];
+    for (const e of [...blatt.querySelectorAll('#inhalt > [data-nr]')]) {
+      if (da.some((x) => x.dataset.nr === e.dataset.nr)) continue;
+      if (LQ.betrieb) for (const n of e.querySelectorAll('[data-name]')) n.textContent = LQ.betrieb;
+      e.hidden = true;
+      main.insertBefore(e, da.find((x) => +x.dataset.nr > +e.dataset.nr) || null);
+    }
+    starteTeile();
+  }
+
   const springe = (ziel, art) => {
     if (ziel.tagName === 'DETAILS') ziel.open = true;
     document.dispatchEvent(new CustomEvent('sprung', { detail: { ziel } })); // halt.js gibt den Weg frei
@@ -93,11 +141,11 @@
 
   /* Die Zurück-Taste führt genau dorthin, wo man war */
   const merke = () => { try { history.replaceState({ ...history.state, y: Math.round(window.scrollY) }, ''); } catch { /* nicht erlaubt */ } };
+  let uhrMerke = 0;
   function erinnere() {
     try { history.scrollRestoration = 'manual'; } catch { return; }
-    let uhr = 0;
-    addEventListener('scroll', () => { clearTimeout(uhr); uhr = setTimeout(merke, 400); }, { passive: true });
-    addEventListener('popstate', () => clearTimeout(uhr));
+    addEventListener('scroll', () => { clearTimeout(uhrMerke); uhrMerke = setTimeout(merke, 400); }, { passive: true });
+    addEventListener('popstate', () => clearTimeout(uhrMerke));
   }
 
   // An dieselbe Stelle zurück. Darüber richten sich gerade noch Szenen ein, deshalb zweimal nachfassen, außer es scrollt schon jemand.
@@ -113,18 +161,25 @@
     setTimeout(setze, 420);
   }
 
-  async function geheZu(hash, von, hoehe) {
-    const ziel = document.getElementById(hash.slice(1) || 'start');
-    if (!ziel) return;
-    const welt = weltVon(ziel);
+  async function geheZu({ welt, id }, von, hoehe) {
     const meiner = ++gang;
-    if (hoehe !== undefined) { // zurück oder vor im Verlauf
-      if (welt && welt !== jetzt) { zeigeWelt(welt); fokus(ziel); offen(); }
-      anStelle(hoehe);
+    const ziel = () => document.getElementById(id) || document.getElementById(welt);
+    if (welt === jetzt) {
+      if (hoehe === undefined) springe(ziel(), LQ.ruhig.matches ? 'instant' : 'smooth'); else anStelle(hoehe);
       return;
     }
-    if (!welt || welt === jetzt) { springe(ziel, LQ.ruhig.matches ? 'instant' : 'smooth'); return; }
-    if (LQ.ruhig.matches || !von || !Element.prototype.animate) { zeigeWelt(welt); springe(ziel, 'instant'); fokus(ziel); offen(); return; }
+    const da = setzeEin(welt);
+    if (hoehe !== undefined || LQ.ruhig.matches || !von || !Element.prototype.animate) { // zurück oder vor im Verlauf, oder ohne Bewegung
+      try { await da; } catch { if (von) location.href = adresse(welt, id); else location.reload(); return; }
+      if (meiner !== gang) return;
+      zeigeWelt(welt);
+      if (hoehe === undefined) springe(ziel(), 'instant');
+      fokus(ziel());
+      offen();
+      if (hoehe !== undefined) anStelle(hoehe);
+      return;
+    }
+    da.catch(() => {}); // wird unten behandelt, sobald die Tür zu ist
 
     const tor = $('#tor');
     const [oben, unten] = $$('i', tor);
@@ -150,7 +205,8 @@
       { clipPath: `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - unterkante)}px ${Math.max(0, r.left)}px)` },
       { clipPath: 'inset(0px 0px 0px 0px)' },
     ], { duration: 460, easing: 'cubic-bezier(.7,0,.15,1)', fill: 'both' }).finished;
-    if (meiner === gang) { zeigeWelt(welt); springe(ziel, 'instant'); fokus(ziel); }
+    try { await da; } catch { if (meiner === gang) { location.replace(adresse(welt, id)); return; } } // nicht zu bekommen: ganz normal hingehen
+    if (meiner === gang) { zeigeWelt(welt); springe(ziel(), 'instant'); fokus(ziel()); }
     const ruh = (ms) => new Promise((q) => setTimeout(q, ms));
     if (text && meiner === gang) {
       let fertig = false;
@@ -174,26 +230,35 @@
   }
 
   function wege() {
+    let nurHash = false;
     document.addEventListener('click', (e) => {
-      const a = e.target.closest('a[href^="#"]');
-      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.classList.contains('sprung')) return;
+      const a = e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target || a.classList.contains('sprung')) return;
+      if (!(adressen ? a.origin === location.origin && weltAn(a.pathname) : a.getAttribute('href').startsWith('#'))) return;
       e.preventDefault();
       if ($('#tor').classList.contains('zu')) return; // Es geht schon eine Tür auf
       if (a.dataset.anliegen) waehleAnliegen(a.dataset.anliegen, a.dataset.paket);
-      const gleich = location.hash === a.hash;
+      const { welt, id } = wohin(a), neu = adresse(welt, id);
+      const gleich = neu === (adressen ? location.pathname : '') + location.hash;
       if (!gleich) merke();
-      geheZu(a.hash, a);
-      if (!gleich) { nurHash = true; location.hash = a.hash; }
+      geheZu({ welt, id }, a);
+      if (gleich) return;
+      clearTimeout(uhrMerke);
+      if (adressen) history.pushState(null, '', neu);
+      else { nurHash = true; location.hash = neu; }
     });
-    let nurHash = false;
-    addEventListener('hashchange', () => {
+    addEventListener(adressen ? 'popstate' : 'hashchange', () => {
       if (nurHash) { nurHash = false; return; }
       const y = history.state && history.state.y;
-      geheZu(location.hash || '#start', null, typeof y === 'number' ? y : undefined);
+      geheZu(wo(), null, typeof y === 'number' ? y : undefined);
     });
+    if (adressen) {
+      merkeKopf(jetzt, document);
+      addEventListener('pageshow', (e) => { if (e.persisted && $('#tor').classList.contains('zu')) location.reload(); }); // hinter der Tür verlassen
+    }
     const ziel = document.getElementById(location.hash.slice(1));
     const y = history.state && history.state.y;
-    zeigeWelt(weltVon(ziel) || 'start');
+    zeigeWelt(wo().welt);
     if (y > 0) anStelle(y); // neu geladen: wieder an derselben Stelle
     else if (ziel && !ziel.classList.contains('welt')) requestAnimationFrame(() => springe(ziel, 'instant'));
     const wurzel = document.documentElement;
@@ -279,6 +344,13 @@
 
   /* ---------- Name des Betriebs: einmal eintippen, überall eingesetzt ---------- */
   LQ.betrieb = '';
+  function nenne(w, davor) {
+    LQ.betrieb = w.trim();
+    for (const e of $$('[data-name]')) e.textContent = LQ.betrieb || e.dataset.name;
+    document.documentElement.style.setProperty('--wort', Math.max(1, ...LQ.betrieb.split(/[\s-]+/).map((x) => x.length)));
+    if (davor) davor();
+    document.dispatchEvent(new CustomEvent('betrieb', { detail: LQ.betrieb }));
+  }
   function name() {
     const feld = $('#betrieb');
     const klein = $('#betrieb-klein');
@@ -329,20 +401,15 @@
       zeige();
     };
     const setze = (w, von) => {
-      LQ.betrieb = w.trim();
-      for (const e of $$('[data-name]')) e.textContent = LQ.betrieb || e.dataset.name;
-      document.documentElement.style.setProperty('--wort', Math.max(1, ...LQ.betrieb.split(/[\s-]+/).map((x) => x.length)));
       if (von !== feld) feld.value = w;
       if (von !== klein) klein.value = w;
-      fertig();
-      passe();
-      document.dispatchEvent(new CustomEvent('betrieb', { detail: LQ.betrieb }));
+      nenne(w, () => { fertig(); passe(); });
     };
     feld.addEventListener('input', () => setze(feld.value, feld));
     klein.addEventListener('input', () => setze(klein.value, klein));
     klein.addEventListener('keydown', (e) => { if (e.key === 'Enter') klein.blur(); });
     addEventListener('resize', passe);
-    if (history.state && history.state.name) setze(history.state.name);
+    if (LQ.betrieb) setze(LQ.betrieb);
     document.addEventListener('welt', () => requestAnimationFrame(passe));
     $('#betrieb-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -386,14 +453,6 @@
     bahn.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); blaettere(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); blaettere(-1); } });
   }
 
-  /* ---------- Die Stufen auf der KI-Seite wachsen nacheinander mit ---------- */
-  function stufen() {
-    for (const l of $$('.stufen')) {
-      const s = [...l.children];
-      LQ.beimScrollen(l, (h) => s.forEach((e) => { const o = e.getBoundingClientRect().top; e.style.setProperty('--an', LQ.ruhig.matches ? 1 : stufe((h * 0.86 - o) / (h * 0.34), 0, 1).toFixed(3)); }));
-    }
-  }
-
   /* ---------- Anfrage ---------- */
   function waehleAnliegen(was, paket) {
     const r = $$('#anfrage input[name=anliegen]').find((i) => i.value === was);
@@ -424,24 +483,38 @@
   }
 
   const jedes = (n, f) => { try { f(); } catch (e) { console.error(n, e); } };
+  /* Jeder Teil startet einmal, sobald seine Stelle auf der Seite ist. Auf dem Server kommen die Stellen der anderen Seiten erst beim Wechsel dazu. */
+  const STELLE = {
+    Schlussbild: '#strang', Einstieg: '#einstieg', Name: '#betrieb', Arbeiten: '#bahn',
+    Maler: '#idee-maler', Elektro: '#idee-elektro', Heizung: '#idee-heizung', Zimmerei: '#idee-zimmerei', Leiste: '#leiste', Fuenfte: '#fuenfte',
+    Faden: '#ablauf', Texte: '#texte', Kacheln: '#preise', Lehrling: '#lehre', Kette: '#domino', Halt: '#kette', Zopf: '#zopf', Walze: '.kw-bahn',
+    Netz: '#netz', Rechner: '#rechner', Ich: '#ich', Hoehe: '#ms-bahn',
+  };
+  const einstieg = () => {
+    const los = () => LQ.einstieg(() => jetzt === 'start'); // start.js
+    if (jetzt === 'start') los();
+    else document.addEventListener('welt', function spaeter() { if (jetzt === 'start') { document.removeEventListener('welt', spaeter); jedes('Einstieg', los); } });
+  };
+  const gestartet = new Set();
+  function starteTeile() {
+    const { Aufbau, ...teile } = LQ.teile;
+    const reihe = { Schlussbild: strang, Einstieg: einstieg, Name: name, ...teile, Arbeiten: arbeiten };
+    for (const [n, f] of Object.entries(reihe)) if (!gestartet.has(n) && (!STELLE[n] || $(STELLE[n]))) { gestartet.add(n); jedes(n, f); }
+    jedes('Aufbau', Aufbau); // nimmt sich nur vor, was neu ist
+  }
   function los() {
     jedes('Kopf', kopf);
     jedes('Wege', wege);
     jedes('Bilder', frischeBilder);
-    jedes('Schlussbild', strang);
-    const einstieg = () => LQ.einstieg(() => jetzt === 'start'); // start.js
-    if (jetzt === 'start') jedes('Einstieg', einstieg);
-    else document.addEventListener('welt', function spaeter() { if (jetzt === 'start') { document.removeEventListener('welt', spaeter); jedes('Einstieg', einstieg); } });
+    if (history.state && history.state.name) nenne(history.state.name);
+    starteTeile();
     document.documentElement.classList.add('bereit');
-    jedes('Name', name);
-    for (const [n, f] of Object.entries(LQ.teile)) jedes(n, f);
-    jedes('Arbeiten', arbeiten);
-    jedes('Stufen', stufen);
     jedes('Anfrage', anfrage);
     jedes('Ton', ton);
     LQ.baue(jetzt);
     offen();
     setTimeout(LQ.bereiteVor, 1200);
+    if (adressen) setTimeout(() => { for (const w of Object.keys(adressen)) if (w !== jetzt) hole(w).catch(() => {}); }, 1500);
   }
   const schrift = document.fonts ? Promise.race([document.fonts.load('700 80px Outfit', 'hängt?sitzt!'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
   schrift.then(los, los);
