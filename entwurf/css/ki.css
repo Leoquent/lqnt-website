@@ -31,7 +31,7 @@
 .werkstatt.flach { --balken: calc(var(--kante) - 40px); } .flach #rahmen { visibility: hidden; }
 
 /* Bei wem lernt er? Die Auswahl steht im Bild, damit jeder Klick sofort zu sehen ist */
-.betriebswahl { position: absolute; z-index: 5; left: 0; right: 0; top: calc(var(--kopf) + 4px); opacity: var(--wort); }
+.betriebswahl { position: absolute; z-index: 5; left: 0; right: 0; top: calc(var(--kopf) + 8px); opacity: var(--wort); }
 .betriebswahl p { position: absolute; left: var(--rand); bottom: calc(100% + 8px); font-weight: 600; font-size: 1.1875rem; letter-spacing: -.015em; }
 .auswahl { display: flex; gap: 6px; padding: 0 var(--rand); overflow-x: auto; scrollbar-width: none; }
 .auswahl::-webkit-scrollbar { display: none; }
@@ -127,24 +127,26 @@
   .werkstatt { --kante: 36svh; }
   /* Die Auswahl rückt ganz nach oben und weicht nur, wenn die Kopfzeile zurückkommt */
   .betriebswahl { top: 10px; transition: transform .3s var(--sanft); } .betriebswahl p { display: none; }
-  :root:has(.kopf:not(.weg)) .betriebswahl { transform: translateY(calc(var(--kopf) - 4px)); }
+  :root:has(.kopf:not(.weg)) .betriebswahl { transform: translateY(calc(var(--kopf) - 2px)); }
+  /* Solange die Knöpfe dort stehen, liegt das große Wort dahinter: Es macht Platz, statt angeschnitten zu werden */
+  .stand { transition: color .3s, opacity .2s; } :root:has(.kopf:not(.weg)) .stand { opacity: 0; }
   .stand { --gross: min(21vw, 9.4svh); }
   .auswahl > * { font-size: .9375rem; padding: 0 11px; }
 }
 @media (max-width: 389.98px) { .schubs .weit { display: none; } }
 @media (min-width: 560px) and (orientation: landscape) {
-  .werkstatt { --tischoben: calc(var(--kopf) + 44px); --tief: 92lvh; }
+  .werkstatt { --tischoben: calc(var(--kopf) + 66px); --tief: 92lvh; }
   .stand { right: 45%; --gross: min(14.5vw, 24svh); }
   .werkstatt.flach { --balken: 52svh; }
   .waage { left: 27.5%; top: auto; bottom: calc(var(--rest) + clamp(128px, 19svh, 190px)); width: 210px; height: 26px; margin-left: -105px; }
   .waage::before { left: calc(50% - 21px); } .waage::after { left: calc(50% + 19px); }
   .waage i { width: 28px; height: 16px; border-radius: 8px; left: calc(50% - 14px); top: 5px; transform: translateX(calc(var(--blase) * 80px)); }
   .schubs { right: auto; left: 27.5%; transform: translateX(-50%); top: auto; bottom: calc(var(--rest) + clamp(82px, 12.6svh, 130px)); font-size: 1.0625rem; }
-  .betriebswahl { top: calc(var(--kopf) - 14px); }
+  .betriebswahl { top: calc(var(--kopf) + 10px); } /* auch unter der Kopfzeile ganz zu sehen */
   .betriebswahl p { font-size: clamp(1.125rem, 1.3vw, 1.5rem); }
   .auswahl { gap: clamp(5px, .6vw, 10px); }
   .auswahl > * { font-size: clamp(.9375rem, 1.12vw, 1.1875rem); padding: 0 clamp(9px, 1vw, 18px); }
-  .schreibtisch { left: 55%; top: calc(var(--kopf) + 44px); bottom: calc(var(--rest) + var(--regelhoch, 66px) + 34px); display: flex; flex-direction: column; justify-content: center; }
+  .schreibtisch { left: 55%; top: calc(var(--kopf) + 66px); bottom: calc(var(--rest) + var(--regelhoch, 66px) + 34px); display: flex; flex-direction: column; justify-content: center; }
   .fallkopf { padding-bottom: 14px; } .fallkopf h3 { font-size: clamp(1.375rem, 1.9vw, 2.25rem); }
   .w-heute { font-size: clamp(1rem, 1.14vw, 1.5rem); margin-top: 7px; }
   .w-nachher { font-size: clamp(1.0625rem, 1.3vw, 1.625rem); } .w-gewinn { font-size: clamp(1.1875rem, 1.65vw, 2rem); } .w-wer { font-size: clamp(.9375rem, 1.05vw, 1.25rem); }
@@ -167,7 +169,12 @@
   .ki-start .knopf { margin-top: 10px; }
   .stand { --gross: min(14.5vw, 27svh); }
   .werkstatt { --tischoben: 54px; }
-  .betriebswahl { top: 6px; } .betriebswahl p { display: none; } .auswahl > * { min-height: 40px; font-size: .875rem; }
+  .betriebswahl { top: 6px; transition: transform .3s var(--sanft); } .betriebswahl p { display: none; } .auswahl > * { min-height: 40px; font-size: .875rem; }
+  /* Kommt die Kopfzeile zurück, rückt die Auswahl darunter auf die linke Seite, und das Blatt gibt ein Stück nach */
+  .schreibtisch { transition: translate .3s var(--sanft); } .stand { transition: color .3s, opacity .2s; }
+  :root:has(.kopf:not(.weg)) .betriebswahl { right: 47%; transform: translateY(var(--kopf)); }
+  :root:has(.kopf:not(.weg)) .schreibtisch { translate: 0 14px; }
+  :root:has(.kopf:not(.weg)) .stand { opacity: 0; }
   .waage { bottom: calc(var(--rest) + 70px); width: 128px; height: 20px; margin-left: -64px; }
   .waage::before { left: calc(50% - 15px); } .waage::after { left: calc(50% + 13px); }
   .waage i { width: 20px; height: 12px; border-radius: 6px; left: calc(50% - 10px); top: 4px; transform: translateX(calc(var(--blase) * 48px)); }
@@ -268,48 +275,16 @@
 .kette { background: var(--vanta); color: var(--bone); padding: 0 0 var(--abschnitt); position: relative; }
 .k-text { padding: 0 var(--rand); display: grid; gap: 18px; }
 .k-text p { max-width: 34em; color: var(--stein); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
-.k-buehne { position: relative; margin-top: 14px; }
-#domino { display: block; width: 100%; height: min(58vw, 29svh); touch-action: pan-y; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
-.k-buehne.flach #domino { height: 1px; }
-
-/* Das Blatt: links oben die Nachricht, darunter die Antwort, ganz unten Ihr Ja */
-.vorgang { position: relative; margin: 0 var(--rand); background: var(--beton); color: var(--tinte); font-size: clamp(.9375rem, 2.1svh, 1.125rem); line-height: 1.36; }
-.v-rein, .v-raus { padding: 12px 16px 13px; }
-.v-rein { background: #cfd3c2; }
-.v-wer { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 3px; }
-.v-wer b { font-weight: 600; } .v-wer span { color: #4c5344; font-weight: 500; }
-.v-rein mark { color: inherit; background: linear-gradient(var(--lime), var(--lime)) 0 88% / 0 62% no-repeat; transition: background-size .5s var(--sanft); }
-.v-funde { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; font-size: .9375rem; font-weight: 500; }
-.v-funde span { padding: 3px 9px 4px; background: var(--tinte); color: var(--lime); opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .4s var(--sanft); }
-.v-text { min-height: 6.8em; }
-.v-text > span { opacity: .1; transition: opacity .35s; }
-.v-text > span:first-child, .v-text > span:last-child { display: block; }
-.v-text i { font-style: normal; } .v-text b { font-weight: 600; }
-.v-text b.neu { background: var(--lime); animation: v-neu .5s var(--sanft); }
-@keyframes v-neu { from { background: linear-gradient(var(--lime), var(--lime)) 0 0 / 0 100% no-repeat; } to { background: linear-gradient(var(--lime), var(--lime)) 0 0 / 100% 100% no-repeat; } }
-.vorgang:not([data-schritt="0"]) mark { background-size: 100% 62%; }
-.vorgang:is([data-schritt="2"], [data-schritt="3"], [data-schritt="4"], [data-schritt="5"], [data-schritt="6"]) .v-funde span:first-child,
-.vorgang:is([data-schritt="3"], [data-schritt="4"], [data-schritt="5"], [data-schritt="6"]) .v-funde span:last-child { opacity: 1; transform: none; }
-.vorgang:is([data-schritt="4"], [data-schritt="5"], [data-schritt="6"]) .v-text > span { opacity: 1; }
-.v-text > span:nth-child(2) { transition-delay: .12s; } .v-text > span:nth-child(3) { transition-delay: .24s; } .v-text > span:nth-child(4) { transition-delay: .36s; }
-.v-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 0 16px 14px; }
-.v-fuss .knopf { background: var(--tinte); border-color: var(--tinte); color: var(--lime); padding-inline: 18px; }
-.v-fuss .knopf.still { background: none; color: var(--tinte); }
-.v-fuss .knopf.still:hover { background: var(--tinte); color: var(--lime); }
-.v-fuss p { flex: 1 0 100%; min-height: 1.36em; font-weight: 500; font-variant-numeric: tabular-nums; }
-.vorgang #v-stand { transition: background .3s, color .3s; padding: 0 0 1px; }
-.vorgang[data-schritt="5"] #v-stand { color: var(--tinte); }
-.vorgang[data-schritt="6"] .v-raus, .vorgang[data-schritt="6"] .v-fuss { background: var(--lime); }
-.vorgang[data-schritt="6"] #v-stand { color: var(--vanta); font-weight: 700; }
-.v-raus, .v-fuss { transition: background .35s; }
-
-/* Die sechs Schritte: auf dem Handy als Leiste, nur der aktuelle steht ausgeschrieben da */
-.k-schritte { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 14px var(--rand) 0; padding-top: 30px; }
-.k-schritte li { height: 4px; background: #55564e; color: transparent; font-weight: 500; font-size: 1.0625rem; letter-spacing: -.01em; }
-.k-schritte li::before { content: ''; display: block; height: 4px; background: var(--lime); transform: scaleX(0); transform-origin: 0 0; transition: transform .45s var(--sanft); }
+.k-buehne { position: relative; margin-top: 10px; }
+.k-buehne.flach #domino { height: 1px; } .k-buehne.flach #anstossen { position: relative; left: 0; bottom: 0; transform: none; margin: 14px var(--rand) 0; }
+#domino { display: block; width: 100%; height: min(92vw, 62svh); touch-action: pan-y; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+#anstossen { position: relative; margin: 0 var(--rand); }
+.k-schritte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; margin: 14px var(--rand) 0; }
+.k-schritte li { position: relative; padding: 12px 0; border-bottom: 1px solid #55564e; color: #85867b; font-size: clamp(.9375rem, 4.1vw, 1.125rem); letter-spacing: -.01em; font-weight: 500; transition: color .15s; }
+.k-schritte li::before { content: ''; position: absolute; left: 0; bottom: -2px; height: 3px; width: 100%; background: var(--lime); transform: scaleX(0); transform-origin: 0 0; transition: transform .45s var(--sanft); }
+.k-schritte li.an { color: var(--bone); }
 .k-schritte li.an::before { transform: none; }
-.k-schritte li { font-size: 0; }
-.k-schritte li.jetzt::after { content: attr(data-text); position: absolute; left: 0; top: 0; color: var(--lime); font-size: 1.0625rem; line-height: 24px; }
+.k-schritte li.wartet { color: var(--lime); }
 .k-chef { display: grid; gap: 20px clamp(28px, 5vw, 96px); padding: clamp(56px, 7vw, 120px) var(--rand) 0; }
 .k-chef p:last-child { max-width: 34em; color: var(--stein); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
 .k-chef .gross { font-weight: 600; font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3.6rem); letter-spacing: -.035em; line-height: 1.08; text-wrap: balance; }
@@ -348,14 +323,10 @@
 #ki .fragen { background: var(--vanta); color: var(--bone); }
 @media (min-width: 1000px) {
   .k-text { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(28px, 5vw, 96px); align-items: end; }
-  #domino { height: min(43vw, 62svh); }
-  .vorgang { position: absolute; right: var(--rand); top: calc(min(43vw, 62svh) / 2); width: clamp(446px, 33vw, 560px); margin: 0; transform: translateY(-50%); font-size: clamp(.9375rem, .5rem + 1.35svh, 1.25rem); }
-  .v-rein, .v-raus { padding: clamp(10px, 1.9svh, 20px) clamp(18px, 1.6vw, 26px); } .v-fuss { padding: 0 clamp(18px, 1.6vw, 26px) clamp(12px, 2svh, 22px); }
-  .k-buehne.flach .vorgang { position: relative; top: 0; left: 0; margin: 0 var(--rand); transform: none; }
-  .k-schritte { gap: 14px; margin-top: 0; padding-top: 0; }
-  .k-schritte li { height: auto; background: none; font-size: clamp(.9375rem, .8rem + .35vw, 1.125rem); color: #85867b; border-top: 1px solid #55564e; line-height: 1.25; transition: color .15s; }
-  .k-schritte li::before { height: 3px; margin: -2px 0 10px; }
-  .k-schritte li.an { color: var(--bone); } .k-schritte li.wartet { color: var(--lime); }
-  .k-schritte li.jetzt::after { content: none; }
+  #domino { height: min(41vw, 60svh); }
+  #anstossen { position: absolute; left: 50%; bottom: calc(100% - min(41vw, 60svh) + 8px); margin: 0; transform: translateX(-50%); }
+  .k-schritte { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; border: 0; }
+  .k-schritte li { border-bottom: 0; border-top: 1px solid #55564e; line-height: 1.25; }
+  .k-schritte li::before { bottom: auto; top: -2px; }
   .k-chef { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; }
 }

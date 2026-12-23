@@ -570,7 +570,7 @@
 /* Hochkant und fast quadratisch: Das Leuchtschild ist zugleich der Firmenname oben links, die Lampe hängt daneben */
 @media (max-width: 759.98px), (max-aspect-ratio: 6/5) {
   .lampe { left: 79%; translate: -50% 0; height: 84%; }
-  .elektro .lage > .leucht { left: var(--rand); right: auto; width: 52vw; top: 12px; height: clamp(88px, 15.5svh, 190px); }
+  .elektro .lage > .leucht { left: var(--rand); right: auto; width: 52vw; top: calc(var(--kopf) + 8px); height: clamp(88px, 15.5svh, 190px); } /* bleibt auch unter der Kopfzeile ganz zu sehen */
   .elektro .i-kopf :is(b, span) { display: none; } .elektro .i-kopf a { margin-left: auto; }
 }
 /* Handy im Querformat */

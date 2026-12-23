@@ -216,14 +216,6 @@
       float korn = dot(c, vec3(.33));
       c = vec3(.585, 1., .0) * (.70 + .62 * korn);
       glanz = .16;
-      if (vArt.w > -90. && abs(vNL.y) > .5) { // Beschriftet: linke Hälfte der Tafel vorn, rechte hinten und dort auf dem Kopf
-        float vorn = step(0., vNL.y);
-        vec2 q = vec2(.25 - vL.x / (4. * vMass.x) + .5 * (1. - vorn), .5 - (vorn * 2. - 1.) * vL.z / (2. * vMass.z)), e = vec2(.0022, .0022);
-        float da = max(vorn, vArt.w), tinte = texture(tafel, q).r * da;
-        c *= 1. + .5 * da * (texture(tafel, q - e).r - texture(tafel, q + e).r);
-        c = mix(c, vec3(.016, .020, .010) * (.6 + .8 * faser), tinte);
-        glanz *= 1. - .6 * tinte;
-      }
     } else if (vArt.x < 2.5) {
       c = vec3(.040, .115, .035) * (.55 + 1. * faser) * (.8 + .5 * h1(vArt.y)); glanz = .05;
     } else if (vArt.x < 3.5) { c = vec3(.585, 1., .0); glanz = .2; }
@@ -508,7 +500,7 @@
       if (this.stoesse.length > 10) this.stoesse.shift();
     }
 
-    /* Schrift für die Bohle (Stoff 4) oder einen beschrifteten Stein (Stoff 1 mit Marke): weiß auf schwarz */
+    /* Schrift für die Bohle (Stoff 4): weiß auf schwarz */
     tafel(bild) {
       const gl = this.gl;
       this.schrift = this.schrift || gl.createTexture();

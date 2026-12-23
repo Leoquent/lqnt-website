@@ -158,13 +158,15 @@
     eigener.dataset.anliegen = 'KI im Betrieb';
     eigener.textContent = 'Ihr Betrieb?';
     auswahl.append(eigener);
+    // Der gewählte Betrieb bleibt in der Reihe zu sehen, auch wenn sie unter der Kopfzeile schmaler wird
+    const zurWahl = (art) => { const k = wahl[BETRIEBE.indexOf(g)]; auswahl.scrollTo({ left: k.offsetLeft - (auswahl.clientWidth - k.offsetWidth) / 2, behavior: art }); };
+    new ResizeObserver(() => zurWahl('instant')).observe(auswahl);
     function halt() { clearTimeout(spielt); spielt = 0; }
     function waehle(x) {
       halt();
       g = x;
       wahl.forEach((k, i) => k.setAttribute('aria-pressed', BETRIEBE[i] === g));
-      const k = wahl[BETRIEBE.indexOf(g)];
-      auswahl.scrollTo({ left: k.offsetLeft - (auswahl.clientWidth - k.offsetWidth) / 2, behavior: LQ.ruhig.matches ? 'instant' : 'smooth' });
+      zurWahl(LQ.ruhig.matches ? 'instant' : 'smooth');
       LQ.klang && LQ.klang.klick();
       if (LQ.ruhig.matches) { fuelle(); if (knapp) geheZu(0); else for (let i = 0; i < 4; i++) bild.schritt(i, true, true); return; }
       for (let i = 0; i < 4; i++) regel(i, false, false, true);
