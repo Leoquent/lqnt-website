@@ -1,8 +1,9 @@
 /* faden.js
    „Vom ersten Gespräch bis zur fertigen Seite.“ als eine einzige Bewegung.
    Der Punkt springt aus der Überschrift und zieht einen Faden durch ein Gespräch. Der Faden strafft sich,
-   das Beiläufige fällt herunter, der beste Satz bleibt stehen. Daran rollt sich die Website ab, das Dach
-   wird gedeckt, und der letzte Ziegel kommt, nachdem jemand den Knopf gedrückt hat.
+   das Beiläufige fällt herunter, der beste Satz bleibt stehen. Was nur nebenbei gesagt war, wird durchgestrichen
+   und in eine Botschaft übersetzt. Daran rollt sich die Website ab, das Dach wird gedeckt, und der letzte Ziegel
+   kommt, nachdem jemand den Knopf gedrückt hat.
    Alles hängt am Scrollen und läuft rückwärts genauso. Nur das Schwingen hat eine eigene Zeit.           */
 (function () {
   'use strict';
@@ -18,21 +19,22 @@
   const ueber = (t, c = 1.5) => { const q = t - 1; return 1 + (c + 1) * q * q * q + c * q * q; };
 
   // Was in eckigen Klammern steht, hebt der Faden auf
-  const REDE = 'Also, Dächer halt. [Neu decken]. [Dämmen]. [Gauben]. Alles. [Mein Vater hat damit angefangen]. Und: [Wir kommen auch für einen Ziegel]. Da sagen ja die meisten, lohnt sich nicht. Wie man das schreibt? Keine Ahnung. Ich kann Dach, nicht Werbung.';
+  const REDE = 'Also, Dächer halt. [Neu decken]. [Dämmen]. [Gauben]. Alles. [Mein Opa hat damit angefangen]. Und: [Wir kommen auch für einen Ziegel]. Da sagen ja die meisten, lohnt sich nicht. Wie man das schreibt? Keine Ahnung. Ich kann Dach, nicht Werbung.';
 
   /* Wann passiert was? In Bildschirmen, die gescrollt sind. */
-  const WEITE = 5.2;
+  const WEITE = 5.7; // dazu passt die Höhe von .ab-bahn in webdesign.css
   const Z = {
     los: 0.14, rede: 0.46, stille: 1.4, zug: [1.48, 1.78], satz: [1.53, 1.94], punkt: [1.92, 2.18],
-    hoch: [2.34, 2.58], roll: [2.42, 2.9], flug: [2.4, 2.88], wisch: [2.96, 3.26], knopf: [3.26, 3.36],
-    ziegel: [3.28, 3.86], handy: [3.92, 4.14], druck: 4.2, post: [4.22, 4.38], nachricht: 4.39, antwort: 4.5, letzter: [4.52, 4.8],
+    streich: [2.16, 2.32], wandel: [2.32, 2.66],
+    hoch: [2.84, 3.08], roll: [2.92, 3.4], flug: [2.9, 3.38], wisch: [3.46, 3.76], knopf: [3.76, 3.86],
+    ziegel: [3.78, 4.36], handy: [4.42, 4.64], druck: 4.7, post: [4.72, 4.88], nachricht: 4.89, antwort: 5, letzter: [5.02, 5.3],
   };
   const EILE = 1.4; // So viel schneller als die Seite geht die Überschrift hinaus
-  const SCHRITT = [Z.rede - 0.08, 1.5, 2.38, 3.9, 4.9];
+  const SCHRITT = [Z.rede - 0.08, 1.5, 2.88, 4.4, 5.4];
 
   const BILD = `
     <div class="ab-rede"><p class="ab-notiz">So kann ein erstes Gespräch klingen.</p><p class="ab-worte"></p></div>
-    <div class="ab-satz"><p class="as-gross">Wir kommen auch für einen Ziegel</p><p class="as-klein"><span>Neu decken</span><span>Dämmen</span><span>Gauben</span><span>Mein Vater hat damit angefangen</span></p></div>
+    <div class="ab-satz"><p class="as-gross">Wir kommen auch für einen Ziegel</p><p class="as-klein"><span>Neu decken</span><span>Dämmen</span><span>Gauben</span><span class="as-wandel"><span class="as-alt">Mein Opa hat damit angefangen</span><span class="as-neu">Familienbetrieb. <br>Seit drei Generationen auf dem Dach.</span></span></p></div>
     <div class="ab-fenster">
       <div class="af-leiste"><i></i><i></i><i></i><b>Ihre Website</b></div>
       <div class="af-seite">
@@ -41,7 +43,7 @@
           <b class="af-logo">Dachdeckerei Muster</b>
           <p class="af-nav"><span>Neu decken</span><span>Dämmen</span><span>Gauben</span></p>
           <p class="af-titel">Wir kommen auch für einen Ziegel<span class="af-punkt">.</span></p>
-          <p class="af-zeile">Mein Vater hat damit angefangen</p>
+          <p class="af-zeile">Familienbetrieb. <br>Seit drei Generationen auf dem Dach.</p>
         </div>
       </div>
     </div>
@@ -130,16 +132,23 @@
         worte.append(s, ' ');
       }
     }
-    // Wo jedes gewählte Wort im Satz (B) und auf der Website (C) landet, nach Gruppen: decken, dämmen, gauben, vater, satz
-    const inB = [...$$('.as-klein span', bild).map((e) => inWorte(e, 'z')), inWorte($('.as-gross', bild), 'z')];
-    const inC = [...$$('.af-nav span', bild).map((e) => inWorte(e, 'z')), inWorte($('.af-zeile', bild), 'z'), inWorte($('.af-titel', bild), 'z')];
-    const flieger = wort.filter((w) => w.wahl).map((w) => {
+    // Wo jedes gewählte Wort im Satz (B) und auf der Website (C) landet, nach Gruppen: decken, dämmen, gauben, opa, satz.
+    // Der Opa kommt nicht bis auf die Website: An seine Stelle tritt die Botschaft, die in seinem Satz steckt.
+    const inB = [...$$('.as-klein > span:not(.as-wandel)', bild), $('.as-alt', bild), $('.as-gross', bild)].map((e) => inWorte(e, 'z'));
+    const inC = [...$$('.af-nav span', bild), null, $('.af-titel', bild)].map((e) => e && inWorte(e, 'z'));
+    const fluegge = (text, mehr) => {
       const s = document.createElement('span');
-      s.textContent = w.el.textContent;
+      s.textContent = text;
       fliegt.append(s);
-      return { el: s, wort: w, g: w.wahl[0], b: inB[w.wahl[0]][w.wahl[1]], c: inC[w.wahl[0]][w.wahl[1]], versatz: 0 };
-    });
-    flieger.forEach((f, i) => { f.nr = i; });
+      return { el: s, ...mehr };
+    };
+    const OPA = 3;
+    const flieger = wort.filter((w) => w.wahl).map((w, nr) => { const [g, i] = w.wahl; return fluegge(w.el.textContent, { wort: w, g, i, nr, b: inB[g][i], c: inC[g] && inC[g][i] }); });
+    const opa = flieger.filter((f) => f.g === OPA);
+    const neuC = inWorte($('.af-zeile', bild), 'z');
+    const botschaft = inWorte($('.as-neu', bild), 'z').map((b, i) => fluegge(b.textContent, { g: OPA, i, nr: OPA + i, b, c: neuC[i], neu: true }));
+    botschaft.forEach((f) => { f.el.className = 'ab-neu'; });
+    const worteAlle = [...flieger, ...botschaft];
     const zettel = $$('.as-klein > span', bild);
 
     /* ---------- Messen ---------- */
@@ -168,8 +177,8 @@
       m.r = Math.max(4, (pm.actualBoundingBoxAscent + pm.actualBoundingBoxDescent) / 2);
       m.kopf = { x: hp.x + (pm.actualBoundingBoxRight - pm.actualBoundingBoxLeft) / 2, y: hp.b - m.r };
       for (const w of wort) w.a = lage(w.el);
-      for (const f of flieger) {
-        f.A = f.wort.a; f.B = lage(f.b); f.C = lage(f.c);
+      for (const f of worteAlle) {
+        f.B = lage(f.b); f.A = f.neu ? f.B : f.wort.a; f.C = f.c ? lage(f.c) : f.B;
         f.fs = Math.max(f.A.fs, f.B.fs, f.C.fs);
         f.el.style.fontSize = f.fs + 'px';
         f.hoehe = 0.5 + (AUF - AB) / 2;
@@ -180,7 +189,9 @@
       m.linie = Math.max(...flieger.filter((f) => f.g === 4).map((f) => f.B.b)) + Math.max(2, letztes.B.fs * 0.03);
       m.rSatz = Math.max(4, letztes.B.fs * 0.079);
       m.satzEnde = { x: letztes.B.x + letztes.B.w + m.rSatz * 1.7, y: m.linie - m.rSatz - 2 };
-      m.zettel = zettel.map((e) => { const l = lage(e); return { x: l.x + l.w / 2, y: l.y, w: l.w }; });
+      m.zettel = zettel.map((e) => { const l = lage(e); return { x: l.x + l.w / 2, y: l.y, w: l.w, h: l.h }; });
+      // Auf dem Handy hängt die Botschaft unter einem anderen Zettel: Dann beginnt ihre Schnur an dessen Unterkante
+      m.haken = m.zettel.findIndex((z, i) => i < OPA && z.y + z.h < m.zettel[OPA].y && Math.abs(z.x - m.zettel[OPA].x) < z.w / 2 + 6);
       const fl = lage(fenster), sl = lage(seite), kl = lage(knopf), hl = lage(handy);
       const zl = lage($('.af-zeile', bild));
       m.zeileUnten = zl.y + zl.h;
@@ -334,10 +345,10 @@
       zeige(fliegt, fliegtDa);
       const zettelDa = stufe(s, Z.satz[1] - 0.16, Z.satz[1] + 0.04) * (1 - stufe(s, Z.hoch[0], Z.hoch[0] + 0.1));
       const zettelY = m.zettel.map((z, i) => { const da = stufe(s, Z.satz[0] + 0.16 + i * 0.03, Z.satz[1] + 0.02 + i * 0.03); return linieBei(z.x, s, yL) - m.linie - (1 - ueber(da, 1.1)) * 30; });
-      if (fliegtDa) for (const f of flieger) {
+      if (fliegtDa) for (const f of worteAlle) {
         const v = f.nr * 0.012;
-        const e1 = teil(s, Z.satz[0] + v, Z.satz[0] + v + 0.24);
-        const e2 = teil(s, Z.flug[0] + 0.02 + v * 0.9, Z.flug[0] + v * 0.9 + 0.3);
+        const e1 = f.neu ? 1 : teil(s, Z.satz[0] + v, Z.satz[0] + v + 0.24);
+        const e2 = f.c ? teil(s, Z.flug[0] + 0.02 + v * 0.9, Z.flug[0] + v * 0.9 + 0.3) : 0;
         const a = f.A, b = f.B, z = f.C;
         const k1 = e1 < 1 ? ueber(raus(e1), 0.55) : 1, k2 = stufe(e2, 0, 1) * 0.35 + ueber(raus(e2), 0.35) * 0.65;
         const lose = f.g === 4 ? linieBei(b.x + b.w / 2, s, yL) - m.linie : zettelY[f.g];
@@ -348,10 +359,17 @@
           y -= Math.sin(Math.PI * e2) * H * 0.05;
           x += Math.sin(Math.PI * e2) * ((f.nr % 2) - 0.5) * 40;
         }
-        const da = klemme((q - f.wort.zeit) * 26);
-        deck(f.el, da);
+        const da = f.neu ? 1 : klemme((q - f.wort.zeit) * 26);
+        let sicht = da, kipp = 0;
+        if (f.g === OPA) {
+          // Die alten Worte fallen durchgestrichen herunter, die neuen klappen an ihrer Stelle auf
+          const e = f.neu ? teil(s, Z.wandel[0] + 0.1 + f.i * 0.02, Z.wandel[1] - 0.12 + f.i * 0.02) : teil(s, Z.wandel[0] + f.i * 0.01, Z.wandel[0] + 0.15 + f.i * 0.01);
+          if (f.neu) { sicht = stufe(e, 0, 0.5); y -= (1 - ueber(raus(e), 1.4)) * f.B.fs * 0.9; }
+          else { sicht = da * (1 - stufe(e, 0.35, 1)); y += e * e * H * 0.2; kipp = e * e * (f.i % 2 ? 24 : -30); }
+        }
+        deck(f.el, sicht);
         const k = g / f.fs;
-        const dreh = (Math.sin(Math.PI * e1) * ((f.nr * 5) % 7 - 3) * 2.4 + Math.sin(Math.PI * e2) * ((f.nr * 3) % 5 - 2) * 3).toFixed(2);
+        const dreh = (kipp + Math.sin(Math.PI * e1) * ((f.nr * 5) % 7 - 3) * 2.4 + Math.sin(Math.PI * e2) * ((f.nr * 3) % 5 - 2) * 3).toFixed(2);
         setze(f.el, `translate3d(${x.toFixed(2)}px,${(y - f.hoehe * f.fs * k + (1 - da) * 9).toFixed(2)}px,0) scale(${k.toFixed(4)}) rotate(${dreh}deg)`);
       }
 
@@ -400,6 +418,8 @@
 
       /* Ereignisse */
       ruck(s, Z.zug[1], (r) => { zupfe(W * 0.8, 900 * r, 0.05); zupfe(W * 0.35, -520 * r, 0.09); puste(W / 2, m.linie, 170, 120, W); LQ.klang && LQ.klang.schnur(0.9); });
+      ruck(s, Z.streich[1], (r) => { zupfe(m.zettel[OPA].x, 340 * r, 0.04); LQ.klang && LQ.klang.schnur(0.4); });
+      ruck(s, Z.wandel[1], (r) => { zupfe(m.zettel[OPA].x, -620 * r, 0.05); puste(m.zettel[OPA].x, m.linie, 40, 70, m.zettel[OPA].w); LQ.klang && LQ.klang.holz(0.5, 1.2); });
       ruck(s, Z.punkt[1] - 0.09, () => zupfe(m.satzEnde.x, 420, 0.03));
       ruck(s, Z.punkt[1], () => { zupfe(m.satzEnde.x, 220, 0.03); puste(m.satzEnde.x, m.linie, 26, 60); LQ.klang && LQ.klang.holz(0.4, 1.4); });
       ruck(s, Z.hoch[1], (r) => { zupfe(W * 0.5, -700 * r, 0.12); puste(W / 2, oben, 90, 90, W); LQ.klang && LQ.klang.schnur(0.6); });
@@ -480,7 +500,13 @@
         const linie = [];
         for (let i = 0; i <= N; i++) { const x = (i / N) * W; linie.push([i === 0 ? -4 : i === N ? W + 4 : x, yL + ys[i] + durchhang(i / N, s)]); }
         // Schnüre: Zettel, Fenster, Handy
-        if (zettelDa > 0.01) m.zettel.forEach((z, i) => { const y = linieBei(z.x, s, yL); const e = z.y + zettelY[i]; if (e > y) strich([[z.x, y], [z.x, e - 1]], dick * 0.6, zettelDa); });
+        if (zettelDa > 0.01) m.zettel.forEach((z, i) => { const an = i === OPA && m.haken >= 0 ? m.haken : -1; const y = an < 0 ? linieBei(z.x, s, yL) : m.zettel[an].y + m.zettel[an].h + zettelY[an]; const e = z.y + zettelY[i]; if (e > y) strich([[z.x, y], [z.x, e - 1]], dick * 0.6, zettelDa); });
+        // Der Faden streicht durch, was nur nebenbei gesagt war. Der Strich fällt mit den Worten.
+        const st = teil(s, Z.streich[0], Z.streich[1]), weg2 = teil(s, Z.wandel[0], Z.wandel[0] + 0.12);
+        if (st > 0 && weg2 < 1) {
+          const a = opa[0].B, b2 = opa[opa.length - 1].B, x0 = a.x - a.fs * 0.2, x1 = b2.x + b2.w + a.fs * 0.2, y = a.b - a.fs * 0.26 + zettelY[OPA] + weg2 * weg2 * H * 0.1;
+          strich([[x0, y + a.fs * 0.06], [misch(x0, x1, stufe(st, 0, 1)), y - a.fs * 0.06 * st]], dick * 1.1, 1 - weg2);
+        }
         if (fensterDa) for (const u of [0.08, 0.92]) { const x = F.x + F.w * u; strich([[x, linieBei(x, s, yL)], [x - Math.sin(pendel.f.w) * 20, F.y + fensterY + (u - 0.5) * F.w * Math.sin(pendel.f.w) + 1]], dick * 0.7); }
         if (handyDa) { const x = m.handy.x + m.handy.w / 2; strich([[x, linieBei(x, s, yL)], [x, m.handy.y + hy + 1]], dick * 0.7); }
         strich(linie, dick);

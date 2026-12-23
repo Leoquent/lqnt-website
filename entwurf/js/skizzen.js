@@ -1,6 +1,6 @@
 /* skizzen.js
    Zu jedem Betrieb eine kleine Zeichnung, die mit den vier Schritten fertig wird:
-   Dach mit Modulen, Typenschild, Sicherungskasten, Sturmfotos, Nachtrag, Stückliste, Bautagebuch, Münzen, Postfach.
+   Wallbox, Postfach, Beleg, Kellertür, Sturmfotos, Stundenzettel, zwei Listen, Dach mit Modulen, Münzen.
    Jede Zeichnung bekommt c (Zeichenfläche, 400 × 140 Einheiten) und s, den Fortschritt der vier Schritte (0 bis 1). */
 (function () {
   'use strict';
@@ -41,10 +41,15 @@
   const weich = (k) => k * k * (3 - 2 * k);
   const nach = (k, i, n, breit = 0.45) => weich(klemme((k - (i / n) * (1 - breit)) / breit)); // einer nach dem anderen
 
+  const sprich = (c, x, y, b, h, o) => { kasten(c, x, y, b, h, { f: H, ...o }); zug(c, [[x + 8, y + h], [x + 8, y + h + 11], [x + 21, y + h]], { f: H }); c.fillStyle = H; c.fillRect(x + 9, y + h - 2, 11, 3); };
+  const frage = (c, x, y, k, r = 10) => blass(c, k, () => { kreis(c, x, y, r + 4 * Math.sin(k * Math.PI), { f: W, s: R, d: 2.5 }); wort(c, '?', x, y + 0.8, r * 1.4, { an: 'center', f: R }); });
+  const ja = (c, x, y, k, r = 9) => blass(c, k, () => { kreis(c, x, y, r + 4 * Math.sin(k * Math.PI), { f: L, d: 2 }); haken(c, x, y, r, stufe(k, 0.3, 1), { d: 2.4 }); });
+
   const Z = {};
 
-  /* Solar: Dach aus der Karte, Maße vom Zettel, Module, Angebot im Chat */
-  Z.solar = (c, s) => {
+  /* Solar: Maße vom Zettel, Dachdaten aus der Karte, Module, Angebot im Chat */
+  Z.solar = (c, schritte) => {
+    const s = [schritte[1], schritte[0], schritte[2], schritte[3]]; // zuerst der Zettel mit den Maßen, dann die Dachdaten
     const zit = 1 - s[0], A = [22, 112], B = [246, 112], C = [212, 34], D = [56, 34];
     const f = (u, v) => [misch(misch(D[0], C[0], u), misch(A[0], B[0], u), v), misch(D[1], A[1], v)];
     const bogen = Math.PI * (1.08 + 0.5 * s[0]), sx = 134 + Math.cos(bogen) * 128, sy = 112 + Math.sin(bogen) * 100;
@@ -67,118 +72,134 @@
     blass(c, k, () => { blatt(c, x, y + 6, 58, 66, { f: W }); wort(c, 'Angebot', x + 7, y + 19, 11); zeilen(c, x + 7, y + 32, 44, 4, k, 8); siegel(c, x + 50, y + 74, stufe(k, 0.4, 1)); });
   };
 
-  /* Heizung: Typenschild lesen, Seite finden, Teile zeigen, Bericht */
+  /* Heizung: Beleg lesen, dem Kunden zuordnen, buchen und berechnen, freigeben */
   Z.heizung = (c, s) => {
-    kasten(c, 18, 10, 92, 100, { f: H }); for (const x of [34, 56, 78, 96]) zug(c, [[x, 110], [x, 130]]);
-    kasten(c, 36, 22, 56, 22, { f: T }); wort(c, 'E12', 64, 34, 15, { an: 'center', f: L });
-    kasten(c, 32, 90, 64, 13, { f: W, d: 1.5 }); zeilen(c, 37, 94.5, 50, 2, 1, 4.5, M);
-    // Suchrahmen
-    const a = weich(s[0]), o = 10 * (1 - a) + 4;
-    blass(c, s[0], () => { for (const [x, y, dx, dy] of [[32 - o, 90 - o, 1, 1], [96 + o, 90 - o, -1, 1], [32 - o, 103 + o, 1, -1], [96 + o, 103 + o, -1, -1]]) zug(c, [[x + dx * 9, y], [x, y], [x, y + dy * 9]], { d: 3 }); });
-    blass(c, a, () => { const x = misch(60, 136, a), y = misch(88, 78, a); zug(c, [[100, 96], [x, y + 20]], { d: 1.5 }); blatt(c, x, y, 92 * a, 46 * a); if (a > 0.7) { wort(c, 'Gerät', x + 8, y + 12, 10); wort(c, 'Baujahr', x + 8, y + 24, 10); wort(c, 'Serie', x + 8, y + 36, 10); for (let i = 0; i < 3; i++) zug(c, [[x + 52, y + 12 + i * 12], [x + 82, y + 12 + i * 12]], { s: L, d: 7 }); } });
-    // Handbuch
-    const b = s[1], bx = 254, by = 16;
-    blass(c, 0.28 + b, () => { const g = b > 0 ? T : M; zug(c, [[bx, by + 6], [bx + 64, by], [bx + 128, by + 6], [bx + 128, by + 98], [bx + 64, by + 92], [bx, by + 98]], { zu: 1, f: W, s: g }); zug(c, [[bx + 64, by], [bx + 64, by + 92]], { s: g }); });
-    blass(c, b, () => {
-      zeilen(c, bx + 10, by + 20, 44, 7, b, 10); zeilen(c, bx + 74, by + 38, 44, 2, b, 10);
-      const u = b < 1 ? Math.abs(Math.cos(b * Math.PI * 3)) : 0; if (b < 0.98) zug(c, [[bx + 64, by], [bx + 64 + 60 * Math.cos(b * Math.PI * 3), by + 5 - 14 * (1 - u)], [bx + 64 + 60 * Math.cos(b * Math.PI * 3), by + 95 - 14 * (1 - u)], [bx + 64, by + 92]], { zu: 1, f: H, d: 1.5 });
-      if (b > 0.7) { kasten(c, bx + 72, by + 13, 48 * stufe(b, 0.7, 1), 14, { f: L, s: null }); wort(c, 'E12', bx + 76, by + 20.5, 11); }
-      wort(c, 'S. 48', bx + 86, by + 87, 10);
+    const a = s[0], b = weich(s[1]);
+    gedreht(c, 58, 68, -0.045 * (1 - weich(a)), () => {
+      const z = [[-34, 58], [-34, -58], [34, -58], [34, 58]]; for (let i = 1; i < 8; i++) z.push([34 - i * 8.5, i % 2 ? 51 : 58]);
+      c.fillStyle = 'rgb(40 48 30 / .14)'; c.fillRect(-31, -54, 68, 108); zug(c, z, { zu: 1, f: W });
+      const mark = (y, b1, i) => { const k = nach(a, i, 4); kasten(c, -28, y - 7.5, b1 * k, 15, { f: L, s: null }); };
+      mark(-44, 56, 0); mark(-28, 40, 1); mark(-4, 48, 2); mark(33, 56, 3);
+      wort(c, 'Baumarkt', 0, -43.5, 12, { an: 'center' }); wort(c, '15.12.', -25, -27.5, 11); wort(c, '2 Ventile', -25, -3.5, 11); zug(c, [[-26, 12], [22, 12]], { s: M, d: 2.4 }); zug(c, [[-26, 20], [24, 20]], { s: T, d: 1.4 }); wort(c, 'Summe', -25, 33.5, 11); zug(c, [[14, 34], [25, 34]], { d: 2.5 });
     });
-    blass(c, s[2], () => { const k = weich(s[2]); kasten(c, 130, 12, 100, 52, { f: W }); zug(c, [[110, 54], [130, 40]], { d: 1.5 }); zug(c, [[146, 38], [152, 24], [158, 38], [164, 24], [170, 38]], { k, d: 3.5 }); kreis(c, 206, 32, 10, { k }); zug(c, [[206, 42], [206, 50]], { k }); wort(c, '1', 150, 53, 12); wort(c, '2', 192, 53, 12); kasten(c, 140, 18, 38, 26, { s: L, d: 4 }); });
-    siegel(c, bx + 122, by + 100, s[3]);
-    blass(c, s[3], () => { blatt(c, bx + 74, by + 50, 44, 30, { d: 1.5 }); zeilen(c, bx + 80, by + 58, 32, 3, s[3], 7, T); });
+    ['Weber', 'Brandt', 'Klein'].forEach((n, i) => { const j = i === 1; kasten(c, 142, 12 + i * 42, 82, 30, { f: j && b > 0.5 ? L : W, s: b > 0 ? (j ? T : M) : M, d: j ? 2.4 : 1.8 }); wort(c, 'Fam. ' + n, 151, 27.5 + i * 42, 12, { f: j || b === 0 ? T : '#7d846c' }); });
+    if (b > 0) zug(c, [[96, 66], [120, 69], [140, 69]], { k: b, d: 2.4 }), b > 0.9 && zug(c, [[132, 62], [141, 69], [132, 76]], { d: 2.4 });
+    const k = s[2];
+    if (k > 0) { zug(c, [[224, 69], [240, 69], [240, 34], [256, 34]], { k, d: 2.4 }); zug(c, [[240, 69], [240, 102], [256, 102]], { k, d: 2.4 }); }
+    [['Ausgabe', 8], ['Rechnung', 76]].forEach(([n, y], i) => { const q = nach(k, i, 2); blass(c, 0.3 + q, () => blatt(c, 258, y, 126, 54, { s: q > 0 ? T : M })); blass(c, q, () => { wort(c, n, 268, y + 15, 13); if (i) { kasten(c, 266, y + 26, 82 * q, 18, { f: L, s: null }); wort(c, '+ 2 Ventile', 270, y + 35.5, 12); } else zeilen(c, 268, y + 32, 84, 2, q, 11, T); }); });
+    siegel(c, 372, 66, s[3]);
   };
 
-  /* Elektro: Sicherungskasten, der sich selbst beschriftet */
+  /* Elektro: Was fehlt noch? Preisliste, Angebot, abschicken */
   Z.elektro = (c, s) => {
-    const raum = [['Küche', 0, 3], ['Bad', 3, 2], ['Flur', 5, 1], ['Wohnen', 7, 3], ['Keller', 10, 2]];
-    kasten(c, 14, 8, 372, 88, { f: H }); zug(c, [[22, 40], [378, 40]], { s: M, d: 4 });
-    for (let i = 0; i < 12; i++) {
-      const x = 24 + i * 29.6, k = nach(s[0], i, 12), frage = i === 6;
-      kasten(c, x, 18, 24, 44, { f: W }); kasten(c, x + 8, 28 + (frage && s[2] < 1 ? 8 : 0), 8, 14, { f: T, d: 1 });
-      blass(c, k, () => wort(c, 'F' + (i + 1), x + 12, 74, 11, { an: 'center' }));
-      if (frage && s[2] > 0) { kasten(c, x - 3, 14, 30, 68, { s: s[3] > 0 ? T : R, d: 3 }); }
-    }
-    blass(c, 1 - s[0], () => welle(c, 128, 118, 146, 30, 1 - s[0] * 0.8));
-    raum.forEach(([n, i, z], j) => {
-      const k = nach(s[1], j, 5), x = 24 + i * 29.6, b = z * 29.6 - 5.6; if (k <= 0) return;
-      blass(c, k, () => { zug(c, [[x, 98], [x, 103], [x + b, 103], [x + b, 98]], { k }); wort(c, n, x + b / 2, 117 + 8 * (1 - k), n === 'Flur' ? 11 : 13, { an: 'center' }); });
-      if (s[3] > 0) { const q = nach(s[3], j, 5); c.save(); c.beginPath(); c.rect(x, 106, b * q, 24); c.clip(); kasten(c, x, 106, b, 24, { f: L }); wort(c, n, x + b / 2, 118.5, n === 'Flur' ? 11 : 13, { an: 'center' }); c.restore(); }
-    });
-    blass(c, s[2], () => { const g = 10 + 5 * Math.sin(s[2] * Math.PI), x = 24 + 6 * 29.6 + 12; const da = s[3] > 0.6; kreis(c, x, 117, g, { f: da ? L : W, s: da ? T : R, d: 2.5 }); if (da) haken(c, x, 117, 10, stufe(s[3], 0.6, 1), { d: 2.4 }); else wort(c, '?', x, 118, 14, { an: 'center', f: R }); });
+    const da = s[2], lampe = s[3] > 0.5;
+    zug(c, [[10, 126], [214, 126]], { d: 2 });
+    // Zählerschrank, Leitung, Wallbox
+    kasten(c, 18, 46, 34, 58, { f: H }); zug(c, [[24, 60], [46, 60]]); for (let i = 0; i < 4; i++) kasten(c, 25 + i * 5.4, 66, 3.4, 9, { f: T, d: 0.8 }); zug(c, [[24, 88], [46, 88]], { s: M });
+    zug(c, [[35, 46], [35, 24], [132, 24], [132, 58]], { dash: da > 0.5 ? null : [5, 6], s: s[0] > 0 && da < 0.5 ? R : T, d: 2.4 });
+    kasten(c, 119, 58, 26, 36, { f: W, d: 2.4 }); kreis(c, 132, 70, 5, { f: lampe ? L : H, d: 1.6 }); zug(c, [[126, 84], [138, 84]], { d: 1.6 });
+    // Auto am Kabel
+    zug(c, [[132, 94], [132, 108], [143, 114], [152, 108]], { d: 2.4 });
+    zug(c, [[152, 118], [152, 104], [163, 100], [174, 86], [198, 86], [208, 100], [212, 104], [212, 118]], { zu: 1, f: W }); zug(c, [[168, 100], [177, 90], [187, 90], [187, 100]], { zu: 1, f: H, d: 1.6 }); zug(c, [[191, 100], [191, 90], [197, 90], [203, 100]], { zu: 1, f: H, d: 1.6 });
+    for (const x of [166, 198]) { kreis(c, x, 118, 8, { f: T }); kreis(c, x, 118, 3, { f: W, d: 0 }); }
+    // Das fehlt: Foto vom Schrank und Länge vom Kabel
+    const e = (k, f) => blass(c, k, () => { for (const [x, y, dx, dy] of [[12, 40, 1, 1], [58, 40, -1, 1], [12, 110, 1, -1], [58, 110, -1, -1]]) zug(c, [[x + dx * 9, y], [x, y], [x, y + dy * 9]], { d: 3, s: f }); });
+    e(s[0] * (1 - da), R); e(da, T);
+    frage(c, 84, 24, s[0] * (1 - da), 12); frage(c, 35, 76, stufe(s[0], 0.4, 1) * (1 - da), 12);
+    blass(c, da, () => { kasten(c, 62, 13, 46, 21, { f: L }); wort(c, '14 m', 85, 24.5, 13, { an: 'center' }); }); ja(c, 35, 76, da, 10);
+    // Preisliste
+    blass(c, 0.3 + s[1], () => blatt(c, 230, 12, 68, 104, { s: s[1] > 0 ? T : M }));
+    blass(c, s[1], () => { wort(c, 'Preise', 239, 27, 13); ['Wallbox', 'Kabel', 'Arbeit'].forEach((n, i) => { const k = nach(s[1], i, 3); kasten(c, 236, 40 + i * 24, 56 * k, 18, { f: L, s: null }); blass(c, k, () => wort(c, n, 240, 49.5 + i * 24, 12)); }); });
+    // Angebot
+    blass(c, 0.3 + s[2], () => blatt(c, 316, 6, 70, 118, { s: s[2] > 0 ? T : M }));
+    blass(c, s[2], () => { wort(c, 'Angebot', 324, 22, 13); zeilen(c, 324, 40, 54, 5, s[2], 11, T); zug(c, [[324, 98], [324 + 54 * s[2], 98]], { d: 2.5 }); });
+    siegel(c, 376, 118, s[3]);
   };
 
-  /* Dach: Fotos ordnen, Schäden finden, im Dach eintragen, Bericht */
+  /* Dach: Satz zum Foto, Preise, Bericht mit Dachplan, jede Stelle abhaken */
   Z.dach = (c, s) => {
-    const schaden = [2, 7, 9], ziel = [[296, 60], [346, 80], [262, 98]];
-    const a = s[2];
-    blass(c, 0.28 + a, () => { const f = a > 0 ? T : M; blatt(c, 232, 6, 152, 126, { s: s[3] > 0 ? T : f }); zug(c, [[244, 108], [270, 34], [348, 34], [374, 108]], { zu: 1, s: f, f: a > 0 ? H : null }); for (let i = 1; i < 5; i++) zug(c, [[270 - i * 5.2, 34 + i * 14.8], [348 + i * 5.2, 34 + i * 14.8]], { s: M, d: 1.5 }); });
+    const schaden = [2, 7, 9], ziel = [[290, 66], [318, 90], [262, 100]], a = s[2];
+    blass(c, 0.28 + a, () => { const f = a > 0 ? T : M; blatt(c, 226, 6, 122, 126, { s: f }); zug(c, [[236, 114], [258, 48], [316, 48], [338, 114]], { zu: 1, s: f, f: a > 0 ? H : null }); for (let i = 1; i < 4; i++) zug(c, [[258 - i * 5.5, 48 + i * 16.5], [316 + i * 5.5, 48 + i * 16.5]], { s: M, d: 1.5 }); });
+    blass(c, a, () => wort(c, 'Schadensbericht', 236, 24, 13));
     for (let i = 0; i < 12; i++) {
-      const k = nach(s[0], i, 12), x = misch(50 + zufall(i) * 130, 34 + (i % 4) * 48, k), y = misch(38 + zufall(i + 20) * 66, 28 + Math.floor(i / 4) * 42, k), w = (zufall(i + 40) - 0.5) * 1.5 * (1 - k), j = schaden.indexOf(i);
+      const j = schaden.indexOf(i), k = nach(s[0], i, 12), x = misch(48 + zufall(i) * 120, 34 + (i % 4) * 47, k), y = misch(38 + zufall(i + 20) * 62, 24 + Math.floor(i / 4) * 44, k), w = (zufall(i + 40) - 0.5) * 1.5 * (1 - k);
       gedreht(c, x, y, w, () => {
-        kasten(c, -20, -16, 40, 32, { f: W, d: 1.8 }); c.save(); c.beginPath(); c.rect(-17, -13, 34, 26); c.clip(); c.fillStyle = H; c.fillRect(-17, -13, 34, 26); for (let q = -3; q < 5; q++) { zug(c, [[-22, q * 8 + (i % 3) * 2], [22, q * 8 - 7]], { s: M, d: 2 }); } if (j >= 0) zug(c, [[-6, -4], [2, 2], [-2, 8]], { d: 3 }); c.restore();
-        if (j >= 0 && s[1] > 0) kreis(c, 0, 1, 11, { s: R, d: 3, k: nach(s[1], j, 3) });
+        kasten(c, -20, -16, 40, 32, { f: W, d: j >= 0 && s[0] > 0.6 ? 2.6 : 1.6, s: s[0] > 0.6 && j < 0 ? M : T }); c.save(); c.beginPath(); c.rect(-17, -13, 34, 26); c.clip(); c.fillStyle = H; c.fillRect(-17, -13, 34, 26); for (let q = -3; q < 5; q++) zug(c, [[-22, q * 8 + (i % 3) * 2], [22, q * 8 - 7]], { s: M, d: 2 }); if (j >= 0) zug(c, [[-6, -6], [2, 0], [-2, 6]], { d: 3 }); c.restore();
+        // Der gesprochene Satz klebt am Foto, danach der Preis
+        if (j >= 0) { const q = stufe(s[0], 0.6, 1), e = nach(s[1], j, 3); blass(c, q, () => { kasten(c, -20, 9, 40, 13, { f: L, d: 1.6 }); welle(c, -15, 15.5, 30, 8, 1); }); blass(c, e, () => { kreis(c, 19, -14, 9 + 3 * Math.sin(e * Math.PI), { f: T }); wort(c, '€', 19, -13.5, 12, { an: 'center', f: L }); }); }
       });
     }
     schaden.forEach((i, j) => {
-      const k = nach(s[2], j, 3); if (k <= 0) return;
-      const x0 = 34 + (i % 4) * 48, y0 = 28 + Math.floor(i / 4) * 42, [x, y] = ziel[j], px = misch(x0, x, k), py = misch(y0, y, k) - Math.sin(k * Math.PI) * 18;
-      zug(c, [[px, py], [px - 7, py - 14], [px + 7, py - 14]], { zu: 1, f: L }); kreis(c, px, py - 19, 9, { f: L }); wort(c, String(j + 1), px, py - 18.5, 12, { an: 'center' });
+      const k = nach(a, j, 3); if (k <= 0) return;
+      const [x, y] = ziel[j], px = misch(34 + (i % 4) * 47, x, k), py = misch(24 + Math.floor(i / 4) * 44, y, k) - Math.sin(k * Math.PI) * 18;
+      zug(c, [[px, py], [px - 7, py - 13], [px + 7, py - 13]], { zu: 1, f: L }); kreis(c, px, py - 18, 9, { f: L }); wort(c, String(j + 1), px, py - 17.5, 12, { an: 'center' });
+      const q = nach(s[3], j, 3); kasten(c, 362, 18 + j * 38, 22, 22, { f: q > 0.3 ? L : W, s: k > 0.8 ? T : M }); haken(c, 373, 29 + j * 38, 17, q);
     });
-    blass(c, s[3], () => { wort(c, 'Schadensbericht', 242, 20, 12); zeilen(c, 244, 119, 90, 2, s[3], 7, T); });
-    siegel(c, 370, 120, s[3]);
   };
 
-  /* Maler: Was steht im Angebot, was ist extra? */
+  /* Maler: Sprachnachricht, Blick ins Angebot, Zusatzangebot, zweimal Ja, dann wird gestrichen */
   Z.maler = (c, s) => {
     const tuer = (x, y, g, f) => { kasten(c, x, y, 26 * g, 48 * g, { f }); kasten(c, x + 5 * g, y + 6 * g, 16 * g, 15 * g, { d: 1.5 }); kasten(c, x + 5 * g, y + 26 * g, 16 * g, 15 * g, { d: 1.5 }); };
-    blatt(c, 16, 10, 112, 118); wort(c, 'Angebot', 26, 25, 12);
-    ['Wohnzimmer', 'Flur'].forEach((n, i) => { const y = 50 + i * 26, k = nach(s[0], i, 2); kasten(c, 26, y - 7, 14, 14, { d: 1.8, f: k > 0.5 ? H : null }); haken(c, 33, y, 13, k); wort(c, n, 47, y + 1, 12); });
-    zeilen(c, 26, 102, 88, 2, 1, 10);
-    // Sprachnachricht
-    kasten(c, 146, 24, 98, 38, { f: H }); zug(c, [[152, 62], [152, 74], [166, 62]], { f: H }); welle(c, 156, 43, 80, 22, 1);
-    const k = weich(s[1]), x = misch(182, 290, k), y = misch(40, 44, weich(s[1]));
-    if (s[1] > 0) { zug(c, [[244, 43], [284, 60]], { k, dash: [4, 5], d: 1.8 }); }
-    blatt(c, 262, 10, 122, 118, { s: s[3] > 0 ? T : M });
-    blass(c, k, () => { tuer(x, y, 1.05, L); });
-    blass(c, stufe(s[1], 0.6, 1), () => gedreht(c, 296, 27, -0.05, () => { kasten(c, -24, -10, 50, 20, { f: L }); wort(c, 'extra', 1, 1, 13, { an: 'center' }); }));
-    blass(c, s[2], () => { wort(c, '3 Std.', 328, 56, 13); wort(c, '+ Lack', 328, 74, 13); zug(c, [[328, 86], [328 + 44 * s[2], 86]], { d: 2.5 }); });
-    blass(c, s[3], () => { wort(c, 'Nachtrag', 290, 112, 13); });
-    siegel(c, 372, 118, s[3]);
+    sprich(c, 12, 16, 104, 40); blass(c, 1 - s[0], () => welle(c, 22, 36, 86, 22, 1)); blass(c, s[0], () => { wort(c, 'Kellertür,', 22, 28, 13); wort(c, '3 Std., Lack', 22, 44, 13); });
+    blatt(c, 130, 8, 112, 122); wort(c, 'Angebot', 140, 24, 13);
+    ['Wohnzimmer', 'Flur'].forEach((n, i) => { const y = 48 + i * 24, k = nach(s[1], i, 3); kasten(c, 140, y - 7, 14, 14, { d: 1.8, f: k > 0.5 ? H : null }); haken(c, 147, y, 13, k); wort(c, n, 160, y + 1, 12); });
+    const f = nach(s[1], 2, 3); blass(c, f, () => { kasten(c, 137, 85, 96, 24, { s: R, dash: [4, 4], d: 1.8 }); wort(c, 'Kellertür?', 144, 97.5, 13, { f: R }); });
+    const k = weich(s[2]), zu = stufe(s[3], 0.45, 1);
+    if (s[2] > 0) zug(c, [[234, 97], [262, 74]], { k, d: 2.4 });
+    blass(c, 0.3 + k, () => blatt(c, 262, 8, 122, 122, { s: k > 0 ? T : M }));
+    blass(c, k, () => { wort(c, 'Extra', 272, 24, 13); tuer(misch(250, 274, k), 42, 1.45, W); });
+    if (zu > 0) { c.save(); c.beginPath(); c.rect(272, 40, 42, 74 * zu); c.clip(); tuer(274, 42, 1.45, L); c.restore(); }
+    blass(c, k, () => { wort(c, '3 Std.', 324, 54, 13); wort(c, '+ Lack', 324, 72, 13); });
+    ja(c, 334, 100, stufe(s[3], 0, 0.4)); ja(c, 360, 100, stufe(s[3], 0.25, 0.65));
   };
 
-  /* Tischlerei: Skizze, Stückliste, Zuschnitt */
+  /* Tischlerei: Bestellung und Bestätigung Zeile für Zeile */
   Z.tischler = (c, s) => {
-    const zit = 1 - s[0], x0 = 22, y0 = 16, teile = [];
-    for (let i = 0; i < 3; i++) teile.push([x0 + 3 + i * 40, y0 + 3, 37, 94, 176 + i * 21, 14, 17, 92, 270 + i * 34, 16, 31, 78]);
-    for (let i = 0; i < 4; i++) teile.push([x0 + i * 40 - (i === 3 ? 3 : 0), y0, 5, 100, 243, 14 + i * 12, 0, 0, 270 + i * 0, 98 + 0, 0, 0]);
-    for (let i = 0; i < 6; i++) teile.push([x0 + 5 + (i % 3) * 40, y0 + 34 + Math.floor(i / 3) * 32, 34, 5, 178 + (i % 3) * 21, 112 + Math.floor(i / 3) * 10, 16, 6, 270 + (i % 3) * 34, 98 + Math.floor(i / 3) * 13, 31, 10]);
-    kasten(c, x0, y0, 123, 100, { zit, f: null, s: T });
-    zug(c, [[x0 + 41, y0], [x0 + 41, y0 + 100]], { zit }); zug(c, [[x0 + 82, y0], [x0 + 82, y0 + 100]], { zit });
-    for (let i = 0; i < 6; i++) zug(c, [[x0 + (i % 3) * 41, y0 + 36 + Math.floor(i / 3) * 32], [x0 + 41 + (i % 3) * 41, y0 + 36 + Math.floor(i / 3) * 32]], { zit, d: 1.6, s: s[0] > 0.6 ? T : '#8f957f' });
-    blass(c, s[0], () => { zug(c, [[x0, 125], [x0 + 123, 125]], { d: 1.5, k: s[0] }); wort(c, '240', x0 + 62, 134, 11, { an: 'center' }); wort(c, '200', x0 + 130, 66, 11); });
-    blass(c, 0.28 + s[2], () => kasten(c, 264, 10, 114, 118, { s: s[2] > 0 ? T : M, f: s[2] > 0 ? H : null }));
-    teile.forEach((t, i) => {
-      if (i >= 3 && i < 7) return;
-      const k = nach(s[1], i, teile.length), q = nach(s[2], i, teile.length); if (k <= 0) return;
-      const m = (a, b, d) => misch(misch(a, b, k), d, q);
-      blass(c, Math.min(1, k * 2), () => kasten(c, m(t[0], t[4], t[8]), m(t[1], t[5], t[9]), m(t[2], t[6], t[10]), m(t[3], t[7], t[11]), { f: q > 0.5 ? L : W, d: 1.6 }));
+    const zeile = [['12 Platten', '12 Platten'], ['Eiche', 'Eiche'], ['19 mm', '16 mm'], ['geölt', 'geölt']], y = (i) => 42 + i * 24;
+    const ruhe = s[3], b = weich(s[1]);
+    blatt(c, 14, 6, 104, 126); wort(c, 'Bestellung', 24, 21, 13);
+    const x2 = misch(156, 138, b); blass(c, 0.3 + b, () => blatt(c, x2, 6, 104, 126, { s: b > 0 ? T : M })); blass(c, 0.3 + b, () => wort(c, 'Bestätigung', x2 + 10, 21, 13));
+    zeile.forEach(([l, r], i) => {
+      const k = nach(s[0], i, 4), q = nach(s[1], i, 4), falsch = i === 2, matt = falsch ? 1 : 1 - 0.72 * ruhe;
+      blass(c, matt, () => {
+        if (falsch && s[2] > 0) kasten(c, 18, y(i) - 11, (x2 + 100 - 18) * weich(s[2]), 22, { f: '#ffe1d6', s: R, d: 2 });
+        else kasten(c, 20, y(i) - 9, 92 * k, 18, { f: k > 0 ? L : null, s: null });
+        if (k < 1) blass(c, 1 - k, () => zug(c, [[24, y(i)], [24 + 60, y(i)]], { s: M, d: 2.5 }));
+        blass(c, k, () => wort(c, l, 24, y(i) + 0.5, 13)); blass(c, q, () => wort(c, r, x2 + 24, y(i) + 0.5, 13, { f: falsch && s[2] > 0.4 ? R : T }));
+        if (!falsch) haken(c, x2 + 14, y(i), 11, q, { d: 2.4 }); else if (q > 0.5) blass(c, 1, () => wort(c, '≠', x2 + 14, y(i) + 0.5, 15, { an: 'center', f: s[2] > 0.2 ? R : T }));
+      });
     });
-    siegel(c, 372, 122, s[3]);
+    // Zwei Platten im Schnitt: So sieht der Unterschied aus. Darunter die Mail.
+    const k = s[2];
+    blass(c, k, () => { kasten(c, 268, 16, 74, 19, { f: '#e9d7b4' }); wort(c, '19', 352, 26, 14); kasten(c, 268, 42, 74 * weich(k), 13, { f: '#e9d7b4', s: R }); wort(c, '16', 352, 49, 14, { f: R }); });
+    blass(c, 0.3 + k, () => { kasten(c, 264, 72, 110, 58, { f: W, s: k > 0 ? T : M }); zug(c, [[264, 72], [319, 106], [374, 72]], { s: k > 0 ? T : M }); });
+    siegel(c, 372, 124, s[3]);
   };
 
-  /* Bau: Aus Sprachnachrichten wird das Bautagebuch */
+  /* Bau: Feierabendnachricht wird zur Uhr, Baustelle und Pause, Stundenzettel, Ja */
   Z.bau = (c, s) => {
-    for (let i = 0; i < 4; i++) {
-      const k = nach(s[0], i, 4), y = 8 + i * 32, x = misch(16 + (i % 2) * 14, 118, k * 0.8);
-      blass(c, 1 - k * 0.9, () => { kasten(c, x, y, 96, 25, { f: H, d: 1.8 }); welle(c, x + 10, y + 12.5, 76, 15, 1 - k * 0.6); });
-    }
-    blatt(c, 160, 6, 124, 126); wort(c, 'Dienstag', 170, 22, 13);
-    zeilen(c, 170, 44, 104, 4, s[0], 11, T);
-    blass(c, s[1], () => { const k = weich(s[1]); c.save(); c.translate(256, 20 - 10 * (1 - k)); kreis(c, -6, 0, 6, { f: W }); kreis(c, 4, -3, 8, { f: W }); c.fillStyle = W; c.fillRect(-10, -1, 20, 7); zug(c, [[-10, 6], [12, 6]]); for (let i = 0; i < 3; i++) zug(c, [[-6 + i * 7, 9], [-9 + i * 7, 9 + 7 * k]], { s: T, d: 1.8 }); c.restore(); wort(c, '6 Grad', 170, 90, 11); });
-    blass(c, s[2], () => { const g = 9 + 5 * Math.sin(s[2] * Math.PI); kasten(c, 170, 104, 104, 18, { s: R, d: 1.8, dash: [4, 4] }); wort(c, 'Lieferschein', 178, 113.5, 11); kreis(c, 262, 113, g, { f: s[3] > 0 ? L : W, s: s[3] > 0 ? T : R }); if (s[3] > 0) haken(c, 262, 113, 9, s[3]); else wort(c, '?', 262, 114, 12, { an: 'center', f: R }); });
-    ['Mo', 'Di', 'Mi', 'Do', 'Fr'].forEach((n, i) => { const x = 306, y = 8 + i * 25; kasten(c, x, y, 76, 20, { s: i < 2 ? T : M, f: i === 0 || (i === 1 && s[3] > 0) ? (i ? L : H) : null, d: 1.8 }); wort(c, n, x + 8, y + 11, 11, { f: i < 2 ? T : '#7d846c' }); if (i === 0) haken(c, x + 62, y + 10, 10); if (i === 1) haken(c, x + 62, y + 10, 10, s[3]); });
+    const mx = 66, my = 72, r = 50, a = weich(s[0]), w = (h) => ((h % 12) / 12) * Math.PI * 2 - Math.PI / 2;
+    blass(c, 1 - a, () => { sprich(c, 14, 44, 104, 42); welle(c, 24, 65, 86, 26, 1); });
+    blass(c, a, () => {
+      kreis(c, mx, my, r, { f: W });
+      c.beginPath(); c.moveTo(mx, my); c.arc(mx, my, r - 5, w(7), w(7) + (Math.PI * 1.5) * a); c.closePath(); c.fillStyle = L; c.fill();
+      if (s[2] > 0) { c.beginPath(); c.moveTo(mx, my); c.arc(mx, my, r - 5, w(12), w(12) + (Math.PI / 12) * s[2]); c.closePath(); c.fillStyle = W; c.fill(); }
+      for (let i = 0; i < 12; i++) zug(c, [[mx + Math.cos(w(i)) * (r - 5), my + Math.sin(w(i)) * (r - 5)], [mx + Math.cos(w(i)) * r, my + Math.sin(w(i)) * r]], { d: 2 });
+      for (const h of [7, 16]) zug(c, [[mx, my], [mx + Math.cos(w(h)) * (r - 9), my + Math.sin(w(h)) * (r - 9)]], { d: 3 });
+      kreis(c, mx, my, 3, { f: T });
+      wort(c, '7', mx + Math.cos(w(7)) * (r + 10), my + Math.sin(w(7)) * (r + 10), 14, { an: 'center' }); wort(c, '16', mx + Math.cos(w(16)) * (r + 12), my + Math.sin(w(16)) * (r + 10), 14, { an: 'center' });
+    });
+    frage(c, mx + 13, my - 45, stufe(s[1], 0.5, 1) * (1 - s[2]), 11);
+    const b = weich(s[1]);
+    ['Halle', 'Brandt', 'Schule'].forEach((n, i) => { const j = i === 1, y = 12 + i * 42; zug(c, [[148, y + 14], [148, y], [166, y - 1], [184, y], [184, y]], { s: null }); kasten(c, 146, y, 80, 30, { f: j && b > 0.5 ? L : W, s: j && b > 0 ? T : M, d: j ? 2.4 : 1.8 }); zug(c, [[153, y + 22], [153, y + 14], [160, y + 8], [167, y + 14], [167, y + 22]], { zu: 1, d: 1.6, s: j || !b ? T : '#7d846c' }); wort(c, n, 174, y + 15.5, 13, { f: j || !b ? T : '#7d846c' }); });
+    if (b > 0) zug(c, [[120, 69], [143, 69]], { k: b, d: 2.4 });
+    const k = s[2]; if (k > 0) zug(c, [[226, 69], [250, 69]], { k, d: 2.4 });
+    blass(c, 0.3 + k, () => blatt(c, 252, 6, 132, 126, { s: k > 0 ? T : M }));
+    blass(c, k, () => {
+      [['Beginn', '7:00'], ['Ende', '16:00'], ['Pause', '0:30']].forEach(([n, z], i) => { const q = nach(k, i, 5), y = 22 + i * 19; blass(c, q, () => { wort(c, n, 262, y, 13, { w: 500 }); kasten(c, 322, y - 8.5, 48, 16, { f: H, s: null }); wort(c, z, 366, y + 0.5, 13, { an: 'right' }); }); });
+      zug(c, [[262, 74], [374, 74]], { s: M, d: 1.5 }); blass(c, stufe(k, 0.5, 0.8), () => wort(c, 'Bericht vom Tag', 262, 86, 12)); zeilen(c, 262, 100, 104, 3, stufe(k, 0.6, 1), 10, T);
+    });
+    siegel(c, 374, 122, s[3]);
   };
 
   /* Nachlass: fünfzig Münzen, ein Haufen, dann eine Liste */
@@ -197,21 +218,25 @@
       kreis(c, x, y, r, { f: k > 0.5 ? (m.g ? L : '#d5dac8') : W, d: 1.7 }); kreis(c, x, y, r * 0.66, { d: 1, k: Math.max(0.55, k) });
       if (z > 0.6) blass(c, (z - 0.6) * 2.5, () => { zug(c, [[x - 8, y + 15], [x + 8, y + 15]], { s: T, d: 2 }); zug(c, [[x - 8, y + 20], [x + 3, y + 20]], { s: M, d: 2 }); });
     });
+    [1, 6, 23].forEach((j) => { const a = stufe(s[3], 0.75, 1); blass(c, a, () => { const x = 21 + (j % 17) * 22.4 + 8, y = 24 + Math.floor(j / 17) * 42 - 9; kreis(c, x, y, 6.5, { f: W, s: R, d: 1.8 }); wort(c, '?', x, y + 0.5, 9.5, { an: 'center', f: R }); }); });
     siegel(c, 384, 124, stufe(s[3], 0.7, 1));
   };
 
-  /* Hausverwaltung: Post sortieren, Vorgang, Handwerker, Antworten */
+  /* Hausverwaltung: Post sortieren, Haus und Handwerker finden, Antworten vorschreiben, Dringendes zuerst */
   Z.haus = (c, s) => {
     const brief = (x, y, w, f, d = 1.8, g = 1) => gedreht(c, x, y, w, () => { kasten(c, -17 * g, -11 * g, 34 * g, 22 * g, { f, d }); zug(c, [[-17 * g, -11 * g], [0, 3 * g], [17 * g, -11 * g]], { d }); });
-    const kopf = [['brennt', 40], ['diese Woche', 112], ['kann warten', 184]];
+    const kopf = [['sofort', 40], ['diese Woche', 112], ['kann warten', 184]];
     blass(c, s[0], () => kopf.forEach(([n, x]) => { zug(c, [[x - 30, 22], [x + 30, 22]], { d: 2 }); wort(c, n, x, 11, 11, { an: 'center' }); }));
     if (s[1] > 0) zug(c, [[58, 40], [60 + 170 * weich(s[1]), 40]], { dash: [4, 5], d: 1.8 });
     const faecher = [2, 5, 9]; let nr = 0;
     faecher.forEach((z, f) => { for (let i = 0; i < z; i++, nr++) { const k = nach(s[0], nr, 16); brief(misch(46 + zufall(nr + 5) * 140, kopf[f][1], k), misch(28 + zufall(nr + 33) * 86, 40 + i * (f === 2 ? 10 : f ? 17 : 34), k), (zufall(nr + 70) - 0.5) * 1.6 * (1 - k), f === 0 && k > 0.6 ? L : W); } });
-    blass(c, s[1], () => { const k = weich(s[1]); kasten(c, 236, 14, 52, 14, { f: L }); blatt(c, 236, 26, 148, 46); zug(c, [[262, 36], [270, 50], [262, 60], [254, 50]], { zu: 1, f: T, d: 1 }); wort(c, 'Wasser, 3. OG', 280, 42, 12); zeilen(c, 280, 57, 90, 1, k); });
-    blass(c, s[2], () => { const k = weich(s[2]); zug(c, [[262, 72], [262, 72 + 16 * k]], { d: 2 }); kasten(c, 236, 88, 148, 38, { f: H }); zug(c, [[250, 114], [264, 100]], { d: 5 }); kreis(c, 268, 97, 6, { f: H, d: 3 }); wort(c, 'Installateur', 284, 102, 12); wort(c, 'heute, 14 Uhr', 284, 116, 11); });
-    if (s[3] > 0) { nr = 0; faecher.forEach((z, f) => { for (let i = 0; i < z; i++, nr++) { const k = nach(s[3], nr, 16); if (i === z - 1 || f < 2) blass(c, k, () => { const x = kopf[f][1] + 20, y = 40 + i * (f === 2 ? 10 : f ? 17 : 34); kreis(c, x, y, 6.5, { f: L, d: 1.5 }); haken(c, x, y, 7, k, { d: 2 }); }); } }); }
-    siegel(c, 380, 126, stufe(s[3], 0.5, 1));
+    const haus = stufe(s[1], 0, 0.6), wer = stufe(s[1], 0.45, 1);
+    blass(c, haus, () => { const k = weich(haus); kasten(c, 236, 14, 52, 14, { f: L }); blatt(c, 236, 26, 148, 46); zug(c, [[262, 36], [270, 50], [262, 60], [254, 50]], { zu: 1, f: T, d: 1 }); wort(c, 'Wasser, 3. OG', 280, 42, 13); zeilen(c, 280, 57, 90, 1, k); });
+    blass(c, wer, () => { const k = weich(wer); zug(c, [[262, 72], [262, 72 + 16 * k]], { d: 2 }); kasten(c, 236, 88, 148, 36, { f: H }); zug(c, [[250, 114], [264, 100]], { d: 5 }); kreis(c, 268, 97, 6, { f: H, d: 3 }); wort(c, 'Installateur', 284, 107, 13); });
+    // Jede Mail bekommt ihre Antwort, abgehakt wird zuerst das Dringende
+    nr = 0;
+    faecher.forEach((z, f) => { for (let i = 0; i < z; i++, nr++) { const k = nach(s[2], nr, 16); if (k <= 0 || (f === 2 && i < z - 1)) continue; const x = kopf[f][1] + 20, y = 40 + i * (f === 2 ? 10 : f ? 17 : 34), r = 7; blass(c, k, () => { kreis(c, x, y, r, { f: W, d: 1.5 }); zug(c, [[x + 3.5, y - 2.5], [x + 3.5, y + 1.5], [x - 3, y + 1.5]], { d: 1.6 }); zug(c, [[x - 0.5, y - 1.2], [x - 3.4, y + 1.5], [x - 0.5, y + 4.2]], { d: 1.6 }); }); if (f === 0) ja(c, x, y, nach(s[3], i, 2), 9); } });
+    siegel(c, 378, 124, stufe(s[3], 0.5, 1));
   };
 
   /* ---------- Zeichenfläche ---------- */

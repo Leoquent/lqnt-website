@@ -10,8 +10,8 @@
 <meta name="theme-color" content="#050505">
 <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/stil.css?92c20a26">
-<link rel="stylesheet" href="css/webdesign.css?13ae07d1">
-<link rel="stylesheet" href="css/ki.css?2dbd9da4">
+<link rel="stylesheet" href="css/webdesign.css?c46b3255">
+<link rel="stylesheet" href="css/ki.css?a3ccaa77">
 <script>
   // Nur wenn Skripte laufen, wird der Auftritt vorbereitet. Ohne Skript steht alles sofort da.
   document.documentElement.classList.add('js');
@@ -101,7 +101,7 @@
   <section class="wd-start" data-grund="dunkel" aria-labelledby="wd-titel">
     <form id="betrieb-form" class="wd-form" autocomplete="off">
       <h1 id="wd-titel">
-        <span class="feld"><label for="betrieb">Tippen Sie hier Ihren Firmennamen ein</label><span class="masz" id="masz" aria-hidden="true">Ihr Betrieb</span><input id="betrieb" name="betrieb" type="text" maxlength="45" placeholder="Ihr Betrieb" aria-label="Name Ihres Betriebs" enterkeyhint="done" spellcheck="false"></span>
+        <span class="feld"><label for="betrieb">Tippen Sie hier Ihren Firmennamen ein</label><span class="masz" id="masz" aria-hidden="true">Ihr Betrieb</span><input id="betrieb" name="betrieb" type="text" maxlength="64" placeholder="Ihr Betrieb" aria-label="Name Ihres Betriebs" enterkeyhint="done" spellcheck="false"></span>
         <span class="rest">kann was.</span>
         <span class="rest zwei">Zeigen wir es.</span>
       </h1>
@@ -177,7 +177,7 @@
 
     <div class="leiste" id="leiste">
       <p><b class="l-nr">Idee 1 von 4</b> <span class="l-text">Ihr Name entsteht beim Streichen.</span></p>
-      <label class="l-name"><span>Firmenname</span><input id="betrieb-klein" type="text" maxlength="45" placeholder="Ihr Betrieb" autocomplete="off" spellcheck="false"></label>
+      <label class="l-name"><span>Firmenname</span><input id="betrieb-klein" type="text" maxlength="64" placeholder="Ihr Betrieb" autocomplete="off" spellcheck="false"></label>
       <a id="weiter" href="#idee-elektro">Weiter</a>
     </div>
   </div>
@@ -243,7 +243,7 @@
         <div class="ab-bild" aria-hidden="true"></div>
         <ol class="ab-schritte">
           <li><h3>Erst verstehen.</h3><p>Sie erzählen, ich höre zu und frage nach. Das Erstgespräch ist kostenlos, danach wissen wir beide, ob es passt.</p></li>
-          <li><h3>Dann auf den Punkt.</h3><p>Den besten Satz sagen Sie oft selbst. Ich höre ihn heraus und baue das Konzept darum. Umfang und Festpreis stehen vor dem Start schriftlich fest.</p></li>
+          <li><h3>Dann auf den Punkt.</h3><p>Den besten Satz sagen Sie oft selbst. Was nebenbei fällt, mache ich zur Botschaft. Umfang und Festpreis stehen vor dem Start schriftlich fest.</p></li>
           <li><h3>Sichtbar machen.</h3><p>Ich schreibe, gestalte und baue. Sie sehen Zwischenstände im Browser und sagen, was Sie denken.</p></li>
           <li><h3>Gut übergeben.</h3><p>Ich prüfe Darstellung, Bedienung und Kontaktwege. Danach bekommen Sie die vereinbarten Dateien und Zugänge.</p></li>
         </ol>
@@ -327,11 +327,15 @@
       <button class="schubs" id="schubs" type="button">Schubsen<span class="weit"> erlaubt</span></button>
       <div class="betriebswahl"><p id="w-frage">Bei wem lernt er?</p><div class="auswahl" id="auswahl" role="group" aria-labelledby="w-frage"></div></div>
       <div class="schreibtisch">
-        <p class="post" id="p-von"></p>
+        <div class="fallkopf">
+          <h3 id="fallfrage"></h3>
+          <p class="w-heute"><b>Heute:</b> <span id="heute"></span></p>
+        </div>
         <div class="arbeitsblatt"><canvas id="skizze" aria-hidden="true"></canvas><div class="brief" id="brief" aria-live="off"></div></div>
-        <p class="ergebnis"><b id="gewinn"></b> <span id="wer"></span></p>
+        <div class="ergebnis"><p class="w-nachher"><b>Nachher:</b> <span id="nachher"></span></p><p class="w-gewinn" id="gewinn"></p><p class="w-wer" id="wer"></p></div>
       </div>
       <div class="regeln" role="group" aria-label="Die vier Schritte" id="regeln"></div>
+      <div class="zeitleiste" role="group" aria-label="Von heute bis nachher" id="zeitleiste"></div>
     </div>
   </section>
 
@@ -342,7 +346,7 @@
     </div>
     <div class="a-leicht">
       <h3>So einfach fängt es an.</h3>
-      <p>Aus Ihren Notizen wird ein Angebot. Dafür reicht eine gute Arbeitsanweisung. Fachleute sagen Skill dazu, aber es ist kein Hexenwerk: klare Worte, wie bei einem Lehrling. Kopieren Sie diese hier in Claude, ChatGPT oder Gemini und probieren Sie es aus.</p>
+      <p>Eine Kundin schreibt, und Sie haben gerade keine Hand frei. Kopieren Sie diese Anweisung in Claude, ChatGPT oder Gemini, fügen Sie die Mail ein und schauen Sie, was passiert.</p>
       <pre id="zettel" tabindex="0" aria-label="Arbeitsanweisung"></pre>
       <button class="knopf" type="button" id="kopieren"><span>Arbeitsanweisung kopieren</span></button>
       <p class="klein" id="kopiert" role="status"></p>
@@ -442,6 +446,7 @@
         <details name="ki"><summary>Wir haben für KI keine Zeit.</summary><p>Deshalb fangen wir mit einer einzigen Aufgabe an, die Sie sowieso erledigen müssen.</p></details>
         <details name="ki"><summary>Ich bin kein Computermensch. Geht das trotzdem?</summary><p>Wenn Sie einem Lehrling erklären können, wie eine Arbeit gemacht wird, können Sie auch einer KI sagen, was sie tun soll. Genau das üben wir, an Ihren Aufgaben.</p></details>
         <details name="ki"><summary>Claude, ChatGPT oder Gemini?</summary><p>Das ist fast egal. Ich arbeite mit allen, auch mit Perplexity und Grok und mit eigenen KI-Agenten wie Hermes auf einem eigenen Server. Wir nehmen, was zu Ihrer Aufgabe, Ihren Daten und Ihrem Budget passt. Was Sie dabei lernen, bleibt, auch wenn das Werkzeug wechselt.</p></details>
+        <details name="ki"><summary>Passt das zu unserer Software?</summary><p>In vielen Fällen ja. Ich verbinde KI mit den Programmen, die Sie schon haben. Ob Ihre Programme das zulassen, prüfe ich vorher. Und wenn etwas fehlt, baue ich es neu.</p></details>
         <details name="ki"><summary>Was ist mit den Daten meiner Kunden?</summary><p>Das klären wir zuerst: welche Angaben in die KI dürfen, welche draußen bleiben und wie Ihr Team Namen und Adressen weglässt. Daraus werden feste Regeln für Ihren Betrieb. Für automatische Abläufe legen wir das genauso vorher fest.</p></details>
         <details name="ki"><summary>Und wenn die KI Fehler macht?</summary><p>Das kommt vor. Deshalb bekommt sie klare Regeln, und ein Mensch sagt Ja, bevor etwas rausgeht. Auch das üben wir.</p></details>
       </div>
@@ -584,21 +589,21 @@
 
 <div class="tor" id="tor" aria-hidden="true"><i></i><i></i><b></b></div>
 
-<script src="js/grund.js?f491b893" defer></script>
+<script src="js/grund.js?95e9dac6" defer></script>
 <script src="js/ton.js?e2abf371" defer></script>
 <script src="js/rollo.js?080899fa" defer></script>
 <script src="js/schnur.js?745da337" defer></script>
 <script src="js/start.js?38e855a1" defer></script>
 <script src="js/bau3d.js?cce69fe1" defer></script>
-<script src="js/maler.js?60a0972f" defer></script>
-<script src="js/ideen.js?17e7e817" defer></script>
-<script src="js/skizzen.js?05b3d12e" defer></script>
-<script src="js/lehrling.js?6f53b686" defer></script>
+<script src="js/maler.js?b9cebba7" defer></script>
+<script src="js/ideen.js?84c67962" defer></script>
+<script src="js/skizzen.js?1cd14524" defer></script>
+<script src="js/lehrling.js?6e906a8e" defer></script>
 <script src="js/domino.js?a9d5a982" defer></script>
 <script src="js/ki.js?5bca2eba" defer></script>
-<script src="js/faden.js?6887cca1" defer></script>
+<script src="js/faden.js?796d00cc" defer></script>
 <script src="js/aufbau.js?24e95231" defer></script>
-<script src="js/kontakt.js?e314da40" defer></script>
-<script src="js/seite.js?811d82ab" defer></script>
+<script src="js/kontakt.js?78630d39" defer></script>
+<script src="js/seite.js?d2199f67" defer></script>
 </body>
 </html>

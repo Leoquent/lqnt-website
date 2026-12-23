@@ -273,9 +273,13 @@
         const t = dick || klemme(Math.min(h * 0.17, ((W - 2 * rx) / zs.length) * 0.26), 3.4, 24);
         let lu = t * (hoch || !dick ? 0.62 : 0.8);
         let breite = (W - 2 * rx - zs.length * t - (zs.length - 1) * lu) / weit;
-        // Kurze Namen werden nicht beliebig breit gezogen, sondern gesperrt
-        if (!dick && breite > h * 1.35) { breite = h * 1.35; lu = Math.min((W - 2 * rx - zs.length * t - weit * breite) / Math.max(1, zs.length - 1), h * 0.9); }
         let x = rx;
+        // Kurze Namen werden nicht beliebig breit gezogen, sondern etwas gesperrt und stehen dann in der Mitte
+        if (!dick && breite > h * 1.35) {
+          breite = h * 1.35;
+          lu = Math.min((W - 2 * rx - zs.length * t - weit * breite) / Math.max(1, zs.length - 1), h * 0.6);
+          x = (W - weit * breite - zs.length * t - (zs.length - 1) * lu) / 2;
+        }
         for (const { c, striche, breit } of zs) {
           const b = breit * breite;
           striche.forEach(([x1, y1, x2, y2]) => {

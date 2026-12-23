@@ -70,7 +70,9 @@
       if (an && knopf.animate && !LQ.ruhig.matches) for (const s of ort.querySelectorAll('.strom')) s.animate([{ strokeDashoffset: 0.2, opacity: 1 }, { strokeDashoffset: -1, opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.35,0,.75,1)' });
       LQ.klang && LQ.klang.klick(an);
     };
-    knopf.addEventListener('click', () => schalte(!an, true));
+    // Licht von Hand an: Ab hier geht es beim Scrollen direkt weiter
+    const strecke = LQ.abkuerzen(akt, () => { zone = 0; vonHand = false; schalte(false, false); });
+    knopf.addEventListener('click', () => { schalte(!an, true); if (an) strecke.los(); });
     ort.addEventListener('pointermove', (e) => {
       const r = ort.getBoundingClientRect();
       const nx = e.clientX - r.left, ny = e.clientY - r.top;
@@ -84,7 +86,7 @@
     if (LQ.ruhig.matches) schalte(true, false);
     LQ.akt(akt, (p, dt, t) => {
       if (!B || B !== ort.clientWidth || H !== ort.clientHeight) { B = ort.clientWidth; H = ort.clientHeight; verlege(); }
-      const z = p > 0.56 ? 1 : p < 0.5 ? 0 : zone;
+      const z = strecke.kurz ? zone : p > 0.56 ? 1 : p < 0.5 ? 0 : zone;
       if (z !== zone) { zone = z; if (!vonHand || (z === 1) !== an) schalte(z === 1, false); vonHand = false; }
 
       // Die Taschenlampe sucht selbst, bis jemand sie in die Hand nimmt
@@ -235,11 +237,14 @@
       laut.append(e);
       return { e, g, i, warm: false, jx: 0, jy: 0 };
     });
-    let T = 8, ziel = 8, hand = false, p0 = 0;
+    let T = 8, ziel = 8, pHand = -1, vonHand = 8, p = 0; // pHand: bei welcher Scrolltiefe zuletzt jemand am Regler war
     let max = 151, maxName = 151, fs = 100, streck = 1, B = 0, H = 0, vorher = '', frostig = '';
     let f = null, eis = null, bereit = false;
 
-    regler.addEventListener('input', () => { hand = true; ziel = +regler.value; });
+    // Der Regler bleibt, wo man ihn hinstellt. Wer schon bei Ahhh. ist, kann direkt weiterscrollen.
+    const strecke = LQ.abkuerzen(akt, () => { pHand = -1; });
+    regler.addEventListener('input', () => { pHand = p; vonHand = ziel = +regler.value; });
+    regler.addEventListener('change', () => { if (vonHand >= 19) strecke.los(); });
 
     function passe() {
       const w = laut.clientWidth;
@@ -298,10 +303,14 @@
     addEventListener('resize', () => { if (Math.abs(ort.clientWidth - B) > 1 || Math.abs(ort.clientHeight - H) > 1) passe(); });
     document.addEventListener('betrieb', () => { if (B) passe(); });
 
-    LQ.akt(akt, (p, dt, t) => {
+    LQ.akt(akt, (tiefe, dt, t) => {
+      p = tiefe;
       if (f && f.guete !== LQ.guete) f.groesse();
-      if (Math.abs(p - p0) > 0.02) { p0 = p; hand = false; }
-      if (!hand) { ziel = misch(8, 23, stufe(p, 0.1, 0.86)); regler.value = ziel; }
+      if (pHand < 0) { ziel = misch(8, 24, stufe(p, 0.1, 0.86)); regler.value = ziel; }
+      else if (!strecke.kurz) { // Von der eingestellten Temperatur aus wärmt das Scrollen nur noch weiter, es springt nie zurück
+        const neu = misch(vonHand, 24, stufe(p, pHand + 0.02, Math.max(0.86, pHand + 0.12)));
+        if (Math.abs(neu - ziel) > 0.01) { ziel = neu; regler.value = ziel; }
+      }
       T += (ziel - T) * (1 - Math.exp(-dt * 5));
       const w = klemme((T - 8) / 15);
       regler.style.setProperty('--w', klemme((+regler.value - 8) / 16).toFixed(3));

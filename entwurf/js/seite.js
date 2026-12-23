@@ -181,7 +181,7 @@
     const setze = () => {
       const s = name.parentNode, stil = getComputedStyle(s);
       const w = s.clientWidth - 2 * parseFloat(stil.paddingLeft);
-      LQ.setzeEin(name, LQ.betrieb || name.dataset.name, w, s.clientHeight * 0.46, { zeile: 1, max: Math.min(104, w * 0.2) });
+      LQ.setzeEin(name, LQ.betrieb || name.dataset.name, w, s.clientHeight * 0.46, { zeile: 1, max: Math.min(104, w * 0.2), vier: true });
     };
     const baue = () => {
       if (schnur || !ort.offsetWidth) return;
@@ -218,14 +218,20 @@
     const titel = $('#wd-titel');
     const passe = () => {
       masz.textContent = feld.value || feld.placeholder;
-      titel.style.setProperty('--eng', 1);
+      masz.classList.toggle('vorgabe', !feld.value);
+      titel.style.setProperty('--eng', 1); titel.style.setProperty('--luft', 0);
       const platz = titel.clientWidth;
       const braucht = masz.scrollWidth + 8;
-      if (platz && braucht > platz) titel.style.setProperty('--eng', (platz / braucht).toFixed(3));
+      if (platz && braucht > platz) { // Lange Namen werden kleiner, aber nie kleiner als 17 Pixel. Dann stehen auch die Buchstaben weiter auseinander.
+        const gross = parseFloat(getComputedStyle(titel).fontSize), luft = klemme((1 - platz / braucht) * 1.6);
+        titel.style.setProperty('--luft', luft.toFixed(2));
+        titel.style.setProperty('--eng', Math.max(17 / gross, platz / (braucht + 0.035 * luft * gross * masz.textContent.length)).toFixed(3));
+      }
     };
     const setze = (w, von) => {
       LQ.betrieb = w.trim();
       for (const e of $$('[data-name]')) e.textContent = LQ.betrieb || e.dataset.name;
+      document.documentElement.style.setProperty('--wort', Math.max(1, ...LQ.betrieb.split(/[\s-]+/).map((x) => x.length)));
       if (von !== feld) feld.value = w;
       if (von !== klein) klein.value = w;
       passe();

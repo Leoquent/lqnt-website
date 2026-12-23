@@ -23,10 +23,11 @@
     const strich = text[mitte] === '-' ? 1 : 0;
     return [text.slice(0, mitte + strich).trim(), text.slice(mitte + strich).trim()];
   };
-  // Text so groß wie möglich in einen Kasten setzen, ein- oder zweizeilig
-  LQ.setzeEin = (el, text, w, h, { zeile = 0.9, max = 400, zwei = true } = {}) => {
+  // Text so groß wie möglich in einen Kasten setzen, ein- oder zweizeilig, mit „vier“ auch in bis zu vier Zeilen
+  LQ.setzeEin = (el, text, w, h, { zeile = 0.9, max = 400, vier = false } = {}) => {
     let best = null;
-    for (const zeilen of zwei ? [[text], LQ.inZeilen(text)] : [[text]]) {
+    const halb = LQ.inZeilen(text);
+    for (const zeilen of [[text], halb, ...(vier ? [halb.flatMap((z) => LQ.inZeilen(z))] : [])]) {
       el.replaceChildren(...zeilen.flatMap((z, i) => (i ? [document.createElement('br'), z] : [z])));
       el.style.fontSize = '100px';
       const fs = Math.min(max, (w / Math.max(1, el.offsetWidth)) * 100, h / (zeilen.length * zeile));
@@ -98,6 +99,29 @@
       if (s.sichtbar && !s.laeuft) { s.laeuft = true; n = 0; t0 = performance.now(); requestAnimationFrame(schritt); }
     });
     return s;
+  };
+
+  /* Wer eine Idee selbst zu Ende gespielt hat, muss nicht mehr warten: Der Rest der Strecke entfällt,
+     und beim nächsten Scrollen kommt schon die nächste. Zu sehen ist davon nichts, weil die Bühne gerade steht.
+     Erst wenn jemand wieder ganz vor die Idee scrollt, ist alles wie am Anfang.                          */
+  LQ.abkuerzen = (el, vonVorn) => {
+    let kurz = false, gespielt = false;
+    LQ.beimScrollen(el, (h) => {
+      const davor = el.getBoundingClientRect().top >= h;
+      if (davor && gespielt) { kurz = false; el.style.height = ''; vonVorn(); }
+      gespielt = !davor;
+    });
+    return {
+      get kurz() { return kurz; },
+      los() {
+        if (kurz || LQ.ruhig.matches) return;
+        const weg = Math.max(0, -el.getBoundingClientRect().top);
+        if (weg + 2 * el.firstElementChild.offsetHeight >= el.offsetHeight) return;
+        kurz = true;
+        el.style.height = `calc(${weg.toFixed(0)}px + 200lvh)`;
+        LQ.neuMessen();
+      },
+    };
   };
 
   /* ---------- WebGL ---------- */

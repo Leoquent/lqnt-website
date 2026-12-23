@@ -15,9 +15,9 @@
 .wd-start { display: flex; min-height: 100svh; padding: calc(var(--kopf) + clamp(6px, 3svh, 34px)) var(--rand) clamp(18px, 3.4svh, 38px); }
 .wd-form { flex: 1; display: flex; flex-direction: column; gap: clamp(22px, 4svh, 48px); }
 #wd-titel { --eng: 1; font-weight: 600; letter-spacing: -.045em; line-height: 1; font-size: min(15vw, 13svh); }
-.feld { display: block; position: relative; }
+.feld { display: block; position: relative; overflow-x: clip; overflow-clip-margin: 12px; }
 .feld label { display: block; margin-bottom: 10px; font-size: 1.0625rem; font-weight: 500; letter-spacing: 0; line-height: 1.3; color: var(--lime); }
-.feld input, .masz { font: inherit; font-size: calc(1em * var(--eng)); letter-spacing: inherit; line-height: 1.14; padding: 0; }
+.feld input, .masz { font: inherit; font-size: calc(1em * var(--eng)); letter-spacing: calc(-.045em + .035em * var(--luft, 0)); line-height: 1.14; padding: 0; }
 .feld input {
   display: block; width: 100%; background: none; border: 0; border-bottom: 3px solid var(--lime); border-radius: 0;
   color: var(--bone); caret-color: var(--lime); text-overflow: ellipsis;
@@ -26,8 +26,11 @@
 .feld input:focus { outline: 0; }
 .feld:focus-within input::placeholder { color: #55564e; }
 .masz { position: absolute; left: 0; bottom: 3px; white-space: pre; color: transparent; pointer-events: none; }
-.masz::after { content: ''; display: inline-block; width: max(3px, .035em); height: .84em; margin-left: .05em; background: var(--lime); vertical-align: -.1em; animation: blink 1.1s steps(1) infinite; }
-.feld:focus-within .masz::after { display: none; }
+.masz::after { content: ''; position: absolute; left: calc(100% + .05em); bottom: .15em; width: max(3px, .035em); height: .84em; background: var(--lime); animation: blink 1.1s steps(1) infinite; }
+/* Solange noch „Ihr Betrieb“ dasteht, ist es markiert wie Text am Computer: Wer lostippt, ersetzt es */
+.masz.vorgabe { background: var(--lime); color: #0a0b0d; animation: markiere .7s .5s var(--sanft) both; }
+@keyframes markiere { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -.2em 0 0); } }
+.feld:focus-within .masz:not(.vorgabe)::after { display: none; }
 @keyframes blink { 50% { opacity: 0; } }
 .rest { display: block; }
 .rest:not(.zwei) { margin-top: .1em; }
@@ -40,7 +43,7 @@
   --z: 0; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
   height: clamp(140px, 19svh, 160px); padding: 11px 12px 12px; overflow: hidden; text-decoration: none; line-height: 1;
 }
-.vorschau i { flex: none; font-style: normal; font-size: .9375rem; font-weight: 700; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-bottom: 2px; }
+.vorschau i { flex: none; font-style: normal; font-size: .9375rem; font-weight: 700; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding-bottom: 2px; }
 .vorschau b { display: block; font-weight: inherit; transition: transform .5s var(--sanft); transform-origin: 0 100%; }
 .vorschau a:hover b, .vorschau a:focus-visible b { transform: scale(1.14); }
 .v-maler { background: #c8402a; color: #ece5d8; font-family: Pinsel; }
@@ -61,7 +64,7 @@
 }
 @media (min-width: 1000px) {
   #wd-titel { font-size: min(9.2vw, 16.5svh); }
-  .wd-form { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 26vw); column-gap: clamp(28px, 4vw, 64px); }
+  .wd-form { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 31vw); column-gap: clamp(28px, 4vw, 64px); }
   #wd-titel { grid-area: 1 / 1 / 2 / 3; }
   .wd-lead { grid-area: 1 / 2 / 2 / 3; align-self: end; gap: 16px; padding-bottom: 10px; }
   .wd-lead .klein { display: none; }
@@ -72,7 +75,7 @@
 
 /* ---------- Vier Ideen: Jede Seite schiebt sich beim Scrollen über die vorige ---------- */
 
-.ideen { --leiste: 66px; --unten: calc(var(--leiste) + 100lvh - 100svh); position: relative; }
+.ideen { overflow-anchor: none; --leiste: 66px; --unten: calc(var(--leiste) + 100lvh - 100svh); position: relative; }
 .akt { position: relative; height: 340lvh; }
 .akt + .akt { margin-top: -100lvh; }
 .akt:nth-child(4) { height: 250lvh; }
@@ -80,9 +83,9 @@
 .idee { position: sticky; top: 0; height: 100lvh; overflow: hidden; border-top: 3px solid var(--lime); }
 .idee canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .i-kopf { position: relative; z-index: 3; display: flex; align-items: center; gap: clamp(16px, 2.4vw, 40px); min-height: 58px; padding: 0 var(--rand); font-size: 1.0625rem; font-weight: 500; line-height: 1.1; }
-.i-kopf b { margin-right: auto; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+.i-kopf b { margin-right: auto; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.1; padding-bottom: .1em; }
 .i-kopf span { display: none; }
-.i-kopf a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; padding: 0 14px; border: 1.5px solid; text-decoration: none; }
+.i-kopf a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; padding: 0 14px; border: 1.5px solid; text-decoration: none; }
 .i-kopf a:hover { text-decoration: underline; text-underline-offset: .25em; }
 .i-kopf a:focus-visible { outline-color: currentColor; }
 .i-fuss { z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 14px 24px; font-size: 1rem; line-height: 1.35; }
@@ -141,7 +144,9 @@
 /* ---------- Die fünfte Idee: vier Kreidestriche, der fünfte geht quer ---------- */
 
 .fuenfte { padding-bottom: var(--abschnitt); }
-.fuenfte .lime { color: var(--lime); overflow-wrap: anywhere; }
+.fuenfte .lime { color: var(--lime); }
+.fuenfte h2 { container-type: inline-size; }
+.fuenfte [data-name] { font-size: min(1em, calc(100cqw / (var(--wort, 1) * .6))); } /* --wort: Buchstaben im längsten Wort des Namens, damit nichts mitten im Wort bricht */
 .fu-buehne { display: grid; gap: clamp(20px, 3.4svh, 40px) clamp(28px, 4vw, 72px); padding: calc(var(--kopf) + clamp(8px, 2.4svh, 28px)) var(--rand) clamp(18px, 4svh, 44px); }
 .fuenfte h2 { font-size: clamp(2.3rem, min(1.2rem + 5vw, 10.4svh), 6.6rem); line-height: 1.02; text-wrap: balance; }
 .fu-satz { display: block; }
@@ -230,7 +235,7 @@
 @media (min-width: 760px) { .ab-schritte { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 .lebt { --ab-oben: calc(var(--kopf) + clamp(14px, 3.4svh, 34px)); --ab-unten: calc(9.9rem + clamp(14px, 3svh, 30px)); padding: 0; }
-.lebt .ab-bahn { height: 620svh; }
+.lebt .ab-bahn { height: 670svh; }
 .lebt .ab-buehne { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .lebt .ab-kopf { position: absolute; left: var(--rand); right: var(--rand); top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; will-change: transform; }
 .lebt .ab-kopf h2 { font-size: clamp(2.6rem, 1.2rem + 5.4vw, 6.6rem); max-width: 11.5em; }
@@ -266,6 +271,8 @@
 .as-gross { font-size: min(5.75vw, 15svh); line-height: 1.02; white-space: nowrap; }
 .as-klein { display: flex; justify-content: space-between; gap: 20px; margin-top: min(7.4svh, 70px); padding: 0 3% 0 4%; font-size: min(2vw, 3.6svh); line-height: 1.2; }
 .as-klein > span:nth-child(2) { margin-top: 2.1em; } .as-klein > span:nth-child(3) { margin-top: .7em; } .as-klein > span:nth-child(4) { margin-top: 1.7em; }
+.as-wandel { display: grid; justify-items: center; } .as-wandel > span { grid-area: 1 / 1; text-align: center; white-space: nowrap; }
+.ab-fliegt .ab-neu { color: var(--lime); }
 
 /* Das Fenster nimmt drei Spalten ein, das Handy die vierte. Darunter stehen die passenden Schritte. */
 .ab-fenster, .ab-vorn { position: absolute; left: var(--rand); width: calc((100% - 2 * var(--rand) - 84px) * .75 + 30px); top: calc(var(--ab-oben) + 22px); bottom: calc(var(--ab-unten) + 6px); transform-origin: 50% -22px; }
@@ -281,7 +288,8 @@
 .af-logo { font-weight: 800; font-size: clamp(1rem, 1.6vw, 1.6rem); letter-spacing: -.01em; }
 .af-nav { display: flex; gap: clamp(14px, 2vw, 30px); font-size: clamp(.85rem, 1.12vw, 1.125rem); font-weight: 600; }
 .af-titel { grid-column: 1 / -1; margin-top: clamp(8px, 1.5svh, 18px) !important; max-width: 9.4em; font-size: min(4.9vw, 8.8svh); line-height: .94; font-weight: 800; letter-spacing: -.03em; }
-.af-zeile { grid-column: 1 / -1; margin-top: clamp(6px, 1.4svh, 14px) !important; font-size: min(1.6vw, 2.7svh); font-weight: 600; }
+.af-zeile { grid-column: 1 / -1; margin-top: clamp(6px, 1.4svh, 14px) !important; font-size: min(2vw, 3.3svh); font-weight: 600; }
+@media (min-width: 760px) { .af-zeile br { display: none; } }
 .af-knopf { position: absolute; right: clamp(16px, 2.2vw, 36px); top: calc(34px + clamp(12px, 2.1svh, 22px) + 1.6vw + clamp(8px, 1.5svh, 18px) + min(4.9vw, 8.8svh) * .94 + .5rem); padding: .8em 1.3em; background: var(--lime); color: #131a05; font-weight: 600; font-size: clamp(.95rem, 1.3vw, 1.25rem); white-space: nowrap; }
 .ab-rolle { position: absolute; left: 0; top: 0; width: calc((100% - 2 * var(--rand) - 84px) * .75 + 38px); height: 20px; background: linear-gradient(#7d9c00, #c9f500 24%, #f0ff9c 36%, #b9e600 58%, #6c8700 86%, #4a5d00); }
 
@@ -331,7 +339,7 @@
   .as-gross { font-size: min(13.6vw, 9svh); white-space: normal; max-width: 6.6em; line-height: 1; }
   .as-klein { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 34px 10px; padding: 0; margin-top: 34px; font-size: min(4.6vw, 2.9svh); }
   .as-klein > span:nth-child(n) { margin-top: 0; justify-self: start; }
-  .as-klein > span:nth-child(4) { grid-column: 1 / -1; margin-left: 12%; }
+  .as-klein > span:nth-child(4) { grid-column: 1 / -1; justify-self: center; }
   .ab-fenster, .ab-vorn { width: calc(100% - 2 * var(--rand)); top: calc(var(--ab-oben) + 14px); transform-origin: 50% -14px; }
   .ab-dach { transform-origin: 50% var(--ab-oben); }
   .ab-rolle { width: calc(100% - 2 * var(--rand) + 8px); height: 14px; }
@@ -340,8 +348,8 @@
   .af-logo { font-size: 1rem; }
   .af-nav { margin-top: 4px !important; gap: 14px; font-size: .8125rem; }
   .af-titel { margin-top: 1.7svh !important; font-size: min(9.6vw, 5.5svh); }
-  .af-zeile { font-size: .875rem; }
-  .af-knopf { right: auto; left: 14px; top: calc(26px + 10px + 3.1rem + 1.7svh + min(9.6vw, 5.5svh) * 1.96 + 2.1rem); font-size: .875rem; }
+  .af-zeile { font-size: .9375rem; line-height: 1.3; }
+  .af-knopf { right: auto; left: 14px; top: calc(26px + 10px + 3.1rem + 1.7svh + min(9.6vw, 5.5svh) * 1.96 + 3.5rem); font-size: .875rem; }
   .ab-handy { --hb: min(41vw, 23.5svh); --hh: calc(var(--hb) * 1.84); top: auto; bottom: calc(var(--ab-unten) - 2px); right: calc(var(--rand) - 6px); }
 }
 
@@ -487,8 +495,8 @@
 /* ---------- Fragen ---------- */
 
 .fragen { display: grid; gap: clamp(28px, 4vw, 60px) clamp(28px, 5vw, 96px); padding: 0 var(--rand) var(--abschnitt); }
-.fragen > div:not(.zwei), .zwei > div { border-top: 1px solid #55564e; }
-.zwei > div + div { border-top: 0; }
+.fragen > div:not(.zwei), .fragen .zwei > div { border-top: 1px solid #55564e; }
+.fragen .zwei > div + div { border-top: 0; }
 .fragen details { border-bottom: 1px solid #55564e; }
 .fragen summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding: 16px 0; font-size: clamp(1.1875rem, 1.1rem + .4vw, 1.4375rem); font-weight: 500; line-height: 1.25; cursor: pointer; list-style: none; }
 .fragen summary::-webkit-details-marker { display: none; }
@@ -496,7 +504,7 @@
 .fragen details[open] summary::after { transform: translateY(5px) rotate(-135deg); }
 .fragen details p { padding: 0 44px 24px 0; color: var(--stein); max-width: 42em; font-size: 1.0625rem; }
 .fragen details p a { color: var(--lime); text-underline-offset: .2em; }
-@media (min-width: 1000px) { .fragen { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } .fragen:has(.zwei) { grid-template-columns: minmax(0, 1fr); } .zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 72px); align-items: start; } .zwei > div + div { border-top: 1px solid #55564e; } }
+@media (min-width: 1000px) { .fragen { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } .fragen:has(.zwei) { grid-template-columns: minmax(0, 1fr); } .fragen .zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 72px); align-items: start; } .fragen .zwei > div + div { border-top: 1px solid #55564e; } }
 
 /* 2. Elektro: Dasselbe Bild liegt zweimal da, einmal dunkel, einmal hell. Die Lampe schneidet das Helle aus. */
 /* Hauchdünn durchscheinend: Deckt eine Seite die vorige ganz zu, verschiebt mancher Browser sonst deren Bild */

@@ -1,7 +1,8 @@
 /* kontakt.js
    Das Formular: freiwillige Fragen passend zum Anliegen, Wunschtermin, Prüfung.
-   Im Entwurf sind die Zeiten Beispiele. Später liefert der Kalender die freien Termine:
-   Dafür muss nur frei(tag) die echten Uhrzeiten eines Tages zurückgeben, leer heißt ausgebucht. */
+   Im Entwurf sind die Zeiten Beispiele. Später liefert der Kalender „Erstgespräche“ die Zeiträume,
+   die Seite macht daraus halbe Stunden und zeigt nur, was frei ist. Dafür muss frei(tag) die echten
+   Uhrzeiten eines Tages zurückgeben, leer heißt ausgebucht. */
 (function () {
   'use strict';
   const LQ = window.LQ;
@@ -14,11 +15,14 @@
     'Automatisierung': ['Wo geht bei Ihnen Zeit verloren?', ['Daten abtippen', 'Rechnungen und Belege', 'Termine abstimmen', 'Veraltete Software']],
     'Weiß ich noch nicht': null,
   };
-  const ZEITEN = ['8:00', '10:30', '13:00', '16:30', '18:00'];
+  // Beispiel: Zeiträume je Wochentag (1 = Montag), so wie sie später im Kalender eingetragen sind
+  const ZEITRAEUME = { 1: [[8, 10]], 2: [[14, 17]], 3: [[8, 9.5], [17, 18.5]], 4: [[14, 17]], 5: [[9, 11]] };
+  const uhr = (h) => `${Math.floor(h)}:${h % 1 ? '30' : '00'}`;
+  const halbe = ([von, bis]) => Array.from({ length: (bis - von) * 2 }, (_, i) => uhr(von + i / 2));
   const FEIERTAGE = ['1.1.', '1.5.', '3.10.', '24.12.', '25.12.', '26.12.', '31.12.'];
   const WOCHEN = 4; // So weit im Voraus kann man buchen
   // Beispiel: Jeder Tag hat andere Lücken, damit man sieht, wie es mit echten Terminen wirkt
-  const frei = (tag) => (FEIERTAGE.includes(`${tag.getDate()}.${tag.getMonth() + 1}.`) || tag.getDate() % 11 === 2 ? [] : ZEITEN.filter((z, i) => (tag.getDate() * 7 + i * 3) % 5 > 1));
+  const frei = (tag) => (FEIERTAGE.includes(`${tag.getDate()}.${tag.getMonth() + 1}.`) || tag.getDate() % 11 === 2 ? [] : (ZEITRAEUME[tag.getDay()] || []).flatMap(halbe).filter((z, i) => (tag.getDate() * 7 + i * 3) % 5 > 1));
   const plus = (tag, n) => new Date(tag.getFullYear(), tag.getMonth(), tag.getDate() + n);
   const montag = (tag) => plus(tag, -((tag.getDay() + 6) % 7));
   // Kalenderwoche nach ISO: Der Donnerstag entscheidet, zu welchem Jahr die Woche gehört

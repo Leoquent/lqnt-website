@@ -6,7 +6,7 @@
 #ki { background: var(--beton); color: var(--tinte); }
 .lehre { position: relative; height: 510lvh; }
 
-.werkstatt { --kante: 38svh; --balken: 90px; --neben: 0px; --tisch: 0; --da: 0; --schief: 0rad; --blase: 0; --rest: calc(100lvh - 100svh); position: sticky; top: 0; height: 100lvh; overflow: hidden; }
+.werkstatt { --kante: 38svh; --tischoben: calc(var(--kante) + 12px); --balken: 90px; --neben: 0px; --tisch: 0; --da: 0; --schief: 0rad; --blase: 0; --rest: calc(100lvh - 100svh); position: sticky; top: 0; height: 100lvh; overflow: hidden; }
 #rahmen { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 #rahmen:active { cursor: grabbing; }
 
@@ -41,10 +41,13 @@
 @media (hover: hover) { .auswahl > :not([aria-pressed=true]):hover { background: var(--lime); } }
 
 .schreibtisch {
-  position: absolute; z-index: 2; left: var(--rand); right: var(--rand); top: calc(var(--kante) + 14px); bottom: calc(var(--rest) + 134px);
+  position: absolute; z-index: 2; left: var(--rand); right: var(--rand); top: calc(var(--kante) + 14px); bottom: calc(var(--rest) + var(--regelhoch, 116px) + 22px);
   transform: translateY(calc((1 - var(--tisch)) * 40svh)); opacity: var(--da);
 }
-.post { padding: 0 0 8px; font-size: .9375rem; line-height: 1.3; font-weight: 500; text-wrap: balance; }
+.fallkopf { padding: 0 0 10px; line-height: 1.3; }
+.fallkopf h3 { font-size: 1.1875rem; font-weight: 600; letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
+.w-heute { margin-top: 5px; font-size: .9375rem; line-height: 1.32; text-wrap: pretty; }
+.w-heute b, .w-nachher b { font-weight: 600; }
 .arbeitsblatt { background: #fcfcf6; color: #14180f; box-shadow: 0 1px 0 #c5caB6, 0 18px 40px -18px rgb(40 48 30 / .5); }
 #skizze { display: block; width: 100%; height: var(--skizze, 100px); border-bottom: 1px solid #dfe2d3; padding: 0; }
 .brief { position: relative; padding: .7em .9em .8em; --zh: 1.28; font-size: 15px; line-height: var(--zh); }
@@ -63,8 +66,12 @@
 /* Das hat der Betrieb davon: steht da, sobald alle vier Schritte sitzen */
 .ergebnis { padding-top: 12px; line-height: 1.16; opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .5s var(--sanft); }
 .fest .ergebnis { opacity: 1; transform: none; transition-delay: .5s; }
-.ergebnis b { display: block; font-size: 1.1875rem; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
-.ergebnis span { display: inline-block; margin-top: 5px; font-size: .9375rem; font-weight: 500; padding: 2px 7px 3px; background: var(--lime); }
+.w-nachher { font-weight: 600; font-size: 1.0625rem; line-height: 1.4; }
+.w-nachher span { background: linear-gradient(var(--lime), var(--lime)) 0 0 / 0 100% no-repeat; padding: 1px 6px 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size .5s var(--sanft); }
+.fest .w-nachher span { background-size: 100% 100%; transition-delay: .8s; }
+.w-gewinn { margin-top: 5px; font-size: 1.1875rem; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+.w-wer { margin-top: 6px; font-size: .9375rem; line-height: 1.3; }
+.brief small, .brief .sag, .zeitleiste { display: none; }
 /* Unsichtbares Doppel zum Ausmessen */
 .brief.mass { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; } .brief.mass .gut .neu { animation: none; }
 
@@ -75,6 +82,8 @@
 }
 .regeln button { display: flex; align-items: center; gap: .5em; text-align: left; }
 .regeln button span { text-wrap: balance; }
+.regeln small { display: block; font-size: .8em; font-weight: 500; line-height: 1.2; opacity: .62; }
+.regeln [aria-pressed=true] small { opacity: .8; }
 .regeln button i { flex: none; font-style: normal; font-weight: 700; font-size: 1.25em; line-height: 1; opacity: .55; }
 .regeln button[aria-pressed=true] i { opacity: 1; }
 .regeln button::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--tinte); transform: scaleX(0); transform-origin: 0 0; transition: transform .35s var(--sanft); }
@@ -99,23 +108,16 @@
 @media (min-width: 640px) and (orientation: portrait) {
   .werkstatt { --kante: 41svh; }
   .auswahl > * { font-size: 1.125rem; min-height: 50px; padding: 0 16px; } .auswahl { gap: 8px; }
-  .ergebnis b { font-size: 1.75rem; } .ergebnis span { font-size: 1.125rem; }
+  .werkstatt { --tischoben: calc(var(--kante) + 26px); }
   .stand { --gross: min(23vw, 13svh); }
   .waage { width: 210px; height: 26px; margin-left: -105px; top: calc(var(--kante) - 34px); }
   .waage::before { left: calc(50% - 21px); } .waage::after { left: calc(50% + 19px); }
   .waage i { width: 28px; height: 16px; border-radius: 8px; left: calc(50% - 14px); top: 5px; transform: translateX(calc(var(--blase) * 80px)); }
   .schubs { font-size: 1.125rem; top: calc(var(--kante) - 43px); }
-  .schreibtisch { top: calc(var(--kante) + 28px); bottom: calc(var(--rest) + 170px); }
-  .post { font-size: 1.25rem; padding-bottom: 16px; }
-  .regeln { gap: 12px; bottom: calc(var(--rest) + 20px); }
-  .regeln button { min-height: 66px; font-size: 1.375rem; }
   .ki-start p, .le-kopf p { font-size: 1.4375rem; }
 }
 @media (min-width: 640px) and (orientation: portrait) and (max-height: 960px) {
   .werkstatt { --kante: 37svh; }
-  .schreibtisch { top: calc(var(--kante) + 20px); bottom: calc(var(--rest) + 140px); }
-  .post { font-size: 1.0625rem; padding-bottom: 10px; }
-  .regeln button { min-height: 54px; font-size: 1.125rem; }
 }
 /* Schmal oder hochkant schiebt sich der Text wie ein Blatt über den Rahmen, statt ihn zu kreuzen */
 @media (max-width: 559.98px), (orientation: portrait) {
@@ -128,16 +130,11 @@
   .betriebswahl { top: 10px; transition: transform .3s var(--sanft); } .betriebswahl p { display: none; }
   :root:has(.kopf:not(.weg)) .betriebswahl { transform: translateY(calc(var(--kopf) - 4px)); }
   .stand { --gross: min(21vw, 9.4svh); }
-  .regeln button { min-height: 46px; font-size: clamp(.8125rem, 3.7vw, 1rem); }
   .auswahl > * { font-size: .9375rem; padding: 0 11px; }
-  .schreibtisch { top: calc(var(--kante) + 12px); bottom: calc(var(--rest) + 114px); }
-  .post { font-size: .875rem; line-height: 1.28; padding-bottom: 8px; }
-  .brief { --zh: 1.22; padding: .5em .7em .55em; }
-  .brief p + p { margin-top: .1em; }
-  .ergebnis { padding-top: 8px; } .ergebnis b { font-size: 1.0625rem; } .ergebnis span { font-size: .8125rem; margin-top: 3px; }
 }
 @media (max-width: 389.98px) { .schubs .weit { display: none; } }
 @media (min-width: 560px) and (orientation: landscape) {
+  .werkstatt { --tischoben: calc(var(--kopf) + 44px); }
   .stand { right: 45%; --gross: min(14.5vw, 24svh); }
   .werkstatt.flach { --balken: 52svh; }
   .waage { left: 27.5%; top: auto; bottom: calc(var(--rest) + clamp(128px, 19svh, 190px)); width: 210px; height: 26px; margin-left: -105px; }
@@ -148,9 +145,10 @@
   .betriebswahl p { font-size: clamp(1.125rem, 1.3vw, 1.5rem); }
   .auswahl { gap: clamp(5px, .6vw, 10px); }
   .auswahl > * { font-size: clamp(.9375rem, 1.12vw, 1.1875rem); padding: 0 clamp(9px, 1vw, 18px); }
-  .schreibtisch { left: 55%; top: calc(var(--kopf) + 44px); bottom: calc(var(--rest) + 100px); display: flex; flex-direction: column; justify-content: center; }
-  .post { font-size: clamp(1.0625rem, 1.17vw, 1.625rem); padding-bottom: 12px; }
-  .ergebnis b { font-size: clamp(1.375rem, 1.9vw, 2.25rem); } .ergebnis span { font-size: clamp(.9375rem, 1.05vw, 1.1875rem); margin-top: 8px; }
+  .schreibtisch { left: 55%; top: calc(var(--kopf) + 44px); bottom: calc(var(--rest) + var(--regelhoch, 66px) + 34px); display: flex; flex-direction: column; justify-content: center; }
+  .fallkopf { padding-bottom: 14px; } .fallkopf h3 { font-size: clamp(1.375rem, 1.9vw, 2.25rem); }
+  .w-heute { font-size: clamp(1rem, 1.14vw, 1.5rem); margin-top: 7px; }
+  .w-nachher { font-size: clamp(1.0625rem, 1.3vw, 1.625rem); } .w-gewinn { font-size: clamp(1.1875rem, 1.65vw, 2rem); } .w-wer { font-size: clamp(.9375rem, 1.05vw, 1.25rem); }
   .regeln { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; bottom: calc(var(--rest) + 22px); }
   .regeln button { min-height: 66px; font-size: clamp(1.0625rem, 1.45vw, 1.4375rem); }
   .regeln button:hover { background: #d3d8c5; }
@@ -169,19 +167,45 @@
   .ki-start p { font-size: 1rem; line-height: 1.38; margin-top: 8px; max-width: min(28em, 56vw); }
   .ki-start .knopf { margin-top: 10px; }
   .stand { --gross: min(14.5vw, 27svh); }
-  .schreibtisch { top: 52px; bottom: calc(var(--rest) + 62px); }
-  .post { font-size: .8125rem; line-height: 1.2; padding-bottom: 5px; }
-  .brief { --zh: 1.16; padding: .4em .8em .45em; }
-  .brief p + p { margin-top: 0; }
+  .werkstatt { --tischoben: 54px; }
   .betriebswahl { top: 6px; } .betriebswahl p { display: none; } .auswahl > * { min-height: 40px; font-size: .875rem; }
-  .ergebnis { padding-top: 5px; } .ergebnis b { font-size: 1rem; } .ergebnis span { display: none; }
-  .regeln { bottom: calc(var(--rest) + 10px); gap: 8px; }
-  .regeln button { min-height: 46px; font-size: .9375rem; }
   .waage { bottom: calc(var(--rest) + 70px); width: 128px; height: 20px; margin-left: -64px; }
   .waage::before { left: calc(50% - 15px); } .waage::after { left: calc(50% + 13px); }
   .waage i { width: 20px; height: 12px; border-radius: 6px; left: calc(50% - 10px); top: 4px; transform: translateX(calc(var(--blase) * 48px)); }
   .schubs { bottom: calc(var(--rest) + 58px); left: calc(27.5% + 76px); transform: none; font-size: .875rem; } .schubs .weit { display: none; }
 }
+
+/* Wenig Platz (Handy): Frage oben, darunter ein Blatt mit Zeichnung und immer nur einer Karte.
+   Unten eine Leiste von Heute über die vier Schritte bis Nachher. */
+.knapp .regeln { display: none; }
+.knapp .schreibtisch { display: grid; grid-template-rows: auto var(--skizze, 100px) 1fr; justify-content: stretch; top: var(--tischoben); bottom: calc(var(--rest) + 68px); }
+.knapp .fallkopf, .knapp .arbeitsblatt { display: contents; }
+.knapp .fallkopf h3 { grid-area: 1 / 1; font-size: max(1.125rem, calc(var(--kartenschrift, 16px) * 1.12)); padding-bottom: .5em; }
+.knapp .schreibtisch::before { content: ''; grid-area: 2 / 1 / 4 / 1; background: #fcfcf6; box-shadow: 0 1px 0 #c5caB6, 0 18px 40px -18px rgb(40 48 30 / .5); }
+.knapp #skizze { grid-area: 2 / 1; position: relative; }
+.knapp .brief { grid-area: 3 / 1; display: grid; padding: 0; font-size: inherit; }
+.knapp .brief p { grid-area: 1 / 1; margin: 0; }
+.knapp .w-heute, .knapp .brief p, .knapp .ergebnis { align-self: start; position: relative; margin: 0; padding: .7em .9em .75em; font-size: var(--kartenschrift, 16px); line-height: 1.34; color: #14180f; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .15s, transform .15s, visibility 0s .15s; }
+.knapp .w-heute, .knapp .ergebnis { grid-area: 3 / 1; }
+.knapp[data-karte="0"] .w-heute, .knapp .brief p.jetzt, .knapp[data-karte="5"] .ergebnis { opacity: 1; visibility: visible; transform: none; transition: opacity .3s .12s, transform .4s .12s var(--sanft), visibility 0s .12s; }
+.knapp .brief p::before { display: none; }
+.knapp .brief small { display: block; font-size: .8em; font-weight: 600; color: #5d6550; }
+.knapp .brief .sag { display: block; margin: .1em 0 .35em; }
+.knapp .brief .alt { display: block; font-size: 1.36em; line-height: 1; }
+.knapp .brief .gut .alt { display: none; }
+.knapp .brief .gut .neu { width: fit-content; font-weight: 600; font-size: 1.06em; line-height: 1.3; padding: .15em .45em .25em; background: var(--lime); }
+.knapp .w-nachher { font-size: 1.06em; } .knapp .w-gewinn { font-size: 1.12em; line-height: 1.2; margin-top: .3em; } .knapp .w-wer { font-size: .92em; margin-top: .35em; }
+.knapp .zeitleiste { position: absolute; z-index: 3; left: var(--rand); right: var(--rand); bottom: calc(var(--rest) + 12px); display: grid; grid-template-columns: auto repeat(4, minmax(0, auto)) auto; transform: translateY(calc((1 - var(--tisch)) * 40svh)); }
+.zeitleiste button { min-height: 46px; padding: 0 11px; margin-left: -2px; background: var(--beton); border: 2px solid var(--tinte); color: var(--tinte); font: inherit; font-size: .9375rem; font-weight: 600; cursor: pointer; transition: background .25s, color .25s; }
+.zeitleiste button:first-child { margin-left: 0; }
+.zeitleiste span { display: none; }
+@media (min-width: 640px) and (min-height: 481px) {
+  .zeitleiste button { min-height: 56px; padding: 0 8px; font-size: clamp(1rem, 1.4vw, 1.25rem); white-space: nowrap; } .zeitleiste span { display: inline; }
+  .knapp .schreibtisch { bottom: calc(var(--rest) + 84px); }
+}
+.zeitleiste button.durch { background: var(--tinte); color: var(--lime); }
+.zeitleiste button[aria-pressed=true] { background: var(--lime); color: var(--tinte); }
+.werkstatt:not(.dabei) .zeitleiste { opacity: 0; pointer-events: none; }
 
 /* Ohne Bewegung: erst der Text, darunter der fertige Rahmen. Nichts liegt übereinander. */
 @media (prefers-reduced-motion: reduce) {
