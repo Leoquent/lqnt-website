@@ -1,0 +1,43 @@
+name: Freigabe für lqnt.de
+
+on:
+  push:
+    branches: [kandidat]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lqnt-live
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: Nach Freigabe live stellen
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://lqnt.de
+    steps:
+      - name: Freigegebenen Stand auschecken
+        uses: actions/checkout@v4
+        with:
+          path: kandidat
+      - name: Aktuellen Live-Stand auschecken
+        uses: actions/checkout@v4
+        with:
+          ref: live
+          path: live
+      - name: In live übernehmen
+        run: |
+          set -euo pipefail
+          test -f kandidat/index.html
+          find live -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          rm -rf kandidat/.git kandidat/.github
+          cp -a kandidat/. live/
+          cd live
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Production release ${GITHUB_SHA}"
+          git push origin HEAD:live
