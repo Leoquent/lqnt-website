@@ -32,10 +32,10 @@
     let soll = 0;   // so viele Schritte weit hat man gescrollt
     let q = 0;      // Stand der Kette in ihrer eigenen Zeit
     let fall = 0;   // und der des letzten Steins, in Sekunden
-    let ja = false, gesagt = false, vorbei = false; // Ist er gefallen? Hat jemand schon einmal Ja gesagt? Ist man schon weitergescrollt?
+    let ja = false; // Ist entschieden?
     let fertigeS = -1, pause = 0, geruht = 9; // erledigte Schritte, Lesepause, Zeit seit dem Halt
     let W = 0, H = 0, sichtbar = false, laeuft = false, t0 = 0, blick = 0, dreh = 0, still = 0;
-    let gefaltet = false, uhr = 0, finger = false; // Ist der Weg der Bühne nach dem Ja wieder weg?
+    let gefaltet = false, gespart = 0, uhr = 0, finger = false; // Ist der Weg der Bühne nach dem Ja wieder weg?
     let selbst = false, zurueck = false, weit = 0, gesetzt = 0; // Läuft sie von selbst? Erst noch zurück an den Anfang? Wo steht die Seite dabei?
     let tempo = 1, wackelt = 9; // Wer weiterscrollen will, bekommt die Kette schneller zu Ende und den letzten Stein ins Wackeln (halt.js)
 
@@ -146,7 +146,7 @@
     let fest = LQ.ruhig.matches; // ohne Bewegung oder ohne 3D liegt die Antwort gleich bereit
     const weg = () => Math.max(1, bahn.offsetHeight - buehne.offsetHeight);
     const wo = () => (fest ? 1 : -bahn.getBoundingClientRect().top / weg());
-    function lies(h) {
+    function lies() {
       if (gefaltet) return;
       const u = wo();
       dreh = klemme(u);
@@ -154,7 +154,6 @@
       let n = soll;
       while (n < 5 && u >= AB[n]) n++;
       while (n > 0 && u < AB[n - 1] - 0.025) n--;
-      vorbei = gesagt && bahn.getBoundingClientRect().bottom < h - buehne.offsetHeight * 0.24;
       if (n !== soll) { soll = n; pause = 0; }
       starte();
     }
@@ -165,7 +164,7 @@
       selbst = true;
       zurueck = vomAnfang;
       soll = vomAnfang ? 0 : 5;
-      ja = vorbei = false;
+      ja = false;
       pause = 0;
       weit = wo();
       gesetzt = window.scrollY;
@@ -176,11 +175,17 @@
     const falte = () => {
       if (gefaltet || fest || finger || phase !== 'fertig') return;
       const y = window.scrollY, d = klemme(wo()) * weg();
+      gespart = weg();
       gefaltet = true;
       bahn.classList.add('gefaltet');
       window.scrollTo({ top: y - d, behavior: 'instant' });
       document.dispatchEvent(new CustomEvent('versetzt', { detail: -d }));
       LQ.neuMessen();
+    };
+    // Gemerkte Stellen auf der Seite (seite.js) gelten immer für den ganzen Weg
+    LQ.stelle = {
+      merken: (y) => (gefaltet && bahn.offsetParent && y >= oben() ? y + gespart : y),
+      finden: (y) => (gefaltet && bahn.offsetParent && y > oben() ? Math.max(oben(), y - gespart) : y),
     };
     const falteBald = () => { clearTimeout(uhr); if (!gefaltet && phase === 'fertig') uhr = setTimeout(falte, 260); };
     addEventListener('scroll', falteBald, { passive: true });
@@ -195,7 +200,7 @@
       }
       vonSelbst(true);
     }
-    const vonHand = () => { if (!selbst) return; selbst = zurueck = false; lies(window.innerHeight); melde(); };
+    const vonHand = () => { if (!selbst) return; selbst = zurueck = false; lies(); melde(); };
     function rolleMit(dt) {
       if (Math.abs(window.scrollY - gesetzt) > 40) { vonHand(); return; } // jemand anderes hat gescrollt
       let ziel = 0;
@@ -216,7 +221,7 @@
     addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', 'Tab'].includes(e.key) || (e.key === ' ' && e.target !== knopf)) vonHand(); });
 
     knopf.addEventListener('click', () => {
-      if (phase === 'wartet') { selbst = false; ja = gesagt = true; starte(); melde(); }
+      if (phase === 'wartet') { selbst = false; ja = true; starte(); melde(); }
       else if (phase === 'fertig') { if (fest) { ja = false; fall = 0; melde(); schreibe(); starte(); } else nochMal(); }
       else if (!selbst && !fest) vonSelbst(false);
     });
@@ -285,7 +290,6 @@
       const vorher = q;
       if (selbst) rolleMit(dt);
       // Der letzte Stein
-      if (vorbei && phase === 'wartet') ja = true;
       if (ja) {
         const alt = fall;
         fall += dt;
