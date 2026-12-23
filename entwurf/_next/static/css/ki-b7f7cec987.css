@@ -220,7 +220,9 @@
 /* Ohne Bewegung: erst der Text, darunter der fertige Rahmen. Nichts liegt übereinander. */
 @media (prefers-reduced-motion: reduce) {
   .lehre { height: auto; display: flex; flex-direction: column; }
-  .werkstatt { position: relative; order: 3; height: 100svh; min-height: 620px; --rest: 0px; }
+  .werkstatt, .knapp.werkstatt { position: relative; order: 3; height: 100svh; min-height: 620px; --rest: 0px; --frei: 0px; } /* steht mitten in der Seite: Browserleiste und Kopfzeile verschieben hier nichts */
+  .hoehenmass { min-height: 620px; }
+  #ki .betriebswahl { transform: none; right: 0; } #ki .schreibtisch { translate: none; } #ki .stand { opacity: var(--wort); }
   .ki-start, .le-kopf { position: static; height: auto; display: block; }
   .ki-start { padding-bottom: clamp(48px, 9svh, 110px); }
   .ki-start p { margin-top: 28px; }
