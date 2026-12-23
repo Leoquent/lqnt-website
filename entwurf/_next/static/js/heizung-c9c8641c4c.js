@@ -327,14 +327,15 @@
     vec2 p = uv * uG, q = p / m;
     float y = clamp(uv.y + (N(q * .13 + vec2(0., uZeit * .003)) - .5) * .5, 0., 1.);
     vec3 nacht = mix(mix(vec3(.004, .012, .040), vec3(.010, .050, .125), smoothstep(0., .55, y)), vec3(.036, .150, .28), smoothstep(.45, 1.05, y));
-    vec3 morgen = mix(mix(vec3(.045, .040, .12), vec3(.30, .11, .18), smoothstep(0., .5, y)), vec3(1.05, .42, .18), smoothstep(.42, 1., y));
+    float ym = y - mix(.18, .48, smoothstep(.7, 1.2, uG.x / uG.y)) * smoothstep(.14, .56, abs(uv.x - uRegler.x / uG.x)); // der Morgen kommt vom Regler, zu den Seiten bleibt es länger dunkel
+    vec3 morgen = mix(mix(vec3(.045, .040, .12), vec3(.30, .11, .18), smoothstep(0., .5, ym)), vec3(1.05, .42, .18), smoothstep(.42, 1., ym));
     vec2 v = vec2(N(q * .16 + vec2(0., uZeit * .012)), N(q * .16 + vec2(.37, uZeit * .016))) - .5;
     float a = N(q * vec2(.20, .115) + v * .34 + vec2(0., uZeit * .022)), b = N(q * vec2(.42, .20) - v * .26 + vec2(.2, uZeit * .038));
     float g = clamp(y * .84 - .02 + (a - .5) * 1.05 + (b - .5) * .45, 0., 1.);
     vec3 glut = mix(mix(vec3(.030, .003, .004), vec3(.20, .014, .007), smoothstep(0., .42, g)), mix(vec3(.46, .036, .008), vec3(.95, .130, .014), smoothstep(.62, 1., g)), smoothstep(.32, .82, g));
     vec3 c = mix(mix(nacht, morgen, smoothstep(.16, .50, uW)), glut, smoothstep(.46, .88, uW));
     // Lichter in der Ferne. Ein paar Fenster leuchten schon in der Kälte warm.
-    float um = smoothstep(.12, .42, uW), blass = 1. - .62 * smoothstep(.10, .34, uW) * smoothstep(.86, .56, uW);
+    float um = smoothstep(.12, .42, uW), blass = 1. - .88 * smoothstep(.10, .34, uW) * smoothstep(.86, .56, uW); // im Morgenrot treten sie zurück
     for (int i = 0; i < 16; i++) {
       vec4 z = wurf(vec2(float(i), 3.)), z2 = wurf(vec2(float(i), 9.));
       vec2 o = vec2(z.x, .24 + .66 * z.y) * uG / m + vec2(sin(uZeit * .05 + z.z * 6.), cos(uZeit * .04 + z.w * 6.)) * .012;
@@ -376,7 +377,7 @@
   uniform float uRund, uRand, uHaube; // Radius der Kanten, Luft um die Buchstaben, Höhe der Schneehauben
   uniform vec3 uRegler;        // Mitte und Radius
   uniform float uGrad, uGlimm; // eingestellte Temperatur, Leuchten der Kerbe
-  const float WEIT = 1.152, SCHRITT = .144; // Skala: 8 bis 24 Grad auf 2 mal 66 Grad
+  const float SCHRITT = .144; // Skala: 8 bis 24 Grad auf 2 mal 66 Grad
   vec3 N(vec2 p){ return texture(tR, p).rgb; }
   vec3 hinten(vec2 p){ p /= uG; vec3 c = texture(tHinten, vec2(p.x, 1. - p.y)).rgb; return c * c * 4.; } // liegt gespiegelt da, weil es in ein Bild gemalt ist
   ${RECHNEN}
@@ -398,8 +399,10 @@
       vec2 s = q / k.zw + .5;
       if (min(s.x, s.y) < 0. || max(s.x, s.y) > 1.) continue;
       vec4 t = texture(tBuch, vec2((float(i) + clamp(s.x, .004, .996)) * .2, s.y));
-      vec2 saum = min(s, 1. - s) * k.zw;
-      float e = (t.r * 2. - 1.) * ${SPANNE}. - uRand * smoothstep(uRand * .55, 0., min(saum.x, saum.y));
+      // Zum Rand der Kachel hin laufen Schatten und Schein weich aus, der Buchstabe selbst bleibt, wie er ist
+      vec2 saum = smoothstep(vec2(0.), vec2(uRand * .9), min(s, 1. - s) * k.zw);
+      float e = (t.r * 2. - 1.) * ${SPANNE}.;
+      e -= uRand * (1. - saum.x * saum.y) * smoothstep(4., -10., e);
       if (e > d) { d = e; g = t.gb * 2. - 1.; m = q / k.zw * 2.; }
     }
     return d;
@@ -482,9 +485,9 @@
     k = mix(k, vec3(.004), smoothstep(px * 2., -px, max(abs(ab) * r - .019, abs(r - .575) - .053)) * .8);
     k = mix(k, LIME * (.75 + 1.5 * uGlimm), kerbe);
     k += LIME * uGlimm * .10 * exp(-length(vec2(ab * r, max(abs(r - .575) - .046, 0.))) * 22.);
-    vec3 glas = vec3(.0035, .0050, .0085) + E * (.020 * smoothstep(.3, -.5, q.y) + .05 * smoothstep(.004, 0., abs(length(q - vec2(-.10, .16)) - .52) - .001) * 0.) + mix(vec3(0.), vec3(.030, .008, .001), warm);
+    vec3 glas = vec3(.0035, .0050, .0085) + E * .020 * smoothstep(.3, -.5, q.y) + vec3(.030, .008, .001) * warm;
     k = mix(k, glas, smoothstep(px, -px, r - .468));
-    k += E * .8 * glanz * smoothstep(px * 1.8, 0., abs(r - .470)) + vec3(0.);
+    k += E * .8 * glanz * smoothstep(px * 1.8, 0., abs(r - .470));
     // Rille mit Licht: zeigt, wie weit aufgedreht ist
     float licht = grad > 7.9 ? smoothstep(uGrad + .10, uGrad - .05, grad) : 0.;
     float schein = exp(-abs(r - .7235) * 34.) * licht;
@@ -566,7 +569,7 @@
         float f = .04 + .96 * pow(1. - n.z, 3.2);
         vec3 durch = hinten(p - n.xy * uRund * mix(1.6, 2.6, nass));
         // Eis: klar in der Mitte, weiß am Rand, innen eingefrorene Kristalle. Es sind dieselben wie auf der Scheibe.
-        vec4 innen = texture(tEis, vec2(.012, .10) + (wo * .5 + .5) * vec2(.095, .80) * vec2(1., 1.) + n.xy * .006);
+        vec4 innen = texture(tEis, vec2(.012, .10) + (wo * .5 + .5) * vec2(.095, .80) + n.xy * .006);
         vec3 a = durch * vec3(.78, .94, 1.05) * 1.2 + vec3(.030, .075, .115) + vec3(.45, .68, .86) * (.80 * pow(1. - n.z, 1.7) + .85 * innen.b * (.55 + .9 * clamp(dot(innen.rg * 2. - 1., vec2(-.6, -.8)), -.4, 1.))) + spiegel * f * 1.2;
         a += vec3(.75, .90, 1.) * smoothstep(2.6, 0., d) * .55;
         a *= 1. - .55 * smoothstep(uHaube * .55, 0., d) * smoothstep(.2, .8, -g.y) * smoothstep(.3, 3., uHaube);
@@ -700,7 +703,7 @@
       fs = Math.min(fs, h * 1.05);
       const kap = Math.min(fs * 0.711 * 2.5, h * 0.86), hoch = kap / 0.711;
       wortbox = { max: b, fs, hoch, kap, eng: eng * fs, x: laut.offsetLeft + w / 2, y: laut.offsetTop + (h + kap) / 2, breit: w };
-      laut.style.fontSize = fs.toFixed(1) + 'px';
+      laut.style.cssText = `font-size: ${fs.toFixed(1)}px; --breit: ${b}`;
       vorher = '';
       HL = leinwand.clientHeight;
       netzH = Math.max(8, Math.round((NETZ * HL) / B));
@@ -720,7 +723,7 @@
     }
 
     /* ---- Buchstaben: Umrisse neu, sobald sich Dicke, Breite oder Zeichen ändern ---- */
-    const punkte = new Float32Array(128 * 10 * 4), zahl = new Float32Array(10), kachel = new Float32Array(20), innen = new Float32Array(20), mischung = new Float32Array(5);
+    const punkte = new Float32Array(128 * 10 * 4), zahl = new Float32Array(10), kachel = new Float32Array(20), platz = new Float32Array(20), mischung = new Float32Array(5);
     const lage = new Float32Array(20), sitz = [];
     let stand = '';
     function forme(w) {
@@ -802,7 +805,7 @@
       if (Math.abs(ziel - T) < 0.004) T = ziel;
       const w = klemme((T - 8) / 15);
       const text = Math.round(T) + '°';
-      if (text !== vorher) { if (dreht && LQ.klang) LQ.klang.raste(0.85 + 0.35 * w); grad.textContent = text; vorher = text; ort.classList.toggle('warm', w > 0.55); }
+      if (text !== vorher) { if (dreht && LQ.klang) LQ.klang.raste(0.85 + 0.35 * w); grad.textContent = text; vorher = text; ort.classList.toggle('lau', w > 0.26); ort.classList.toggle('warm', w > 0.55); }
       ort.style.setProperty('--w', w.toFixed(3));
 
       // Kalt: schmal, dünn, zittert, und zwar in Schüben. Warm: breit, satt, atmet.
@@ -818,11 +821,10 @@
 
       forme(w);
       const { fs, kap } = wortbox, links = wortbox.x - sitz.lang / 2;
-      const aussen = innen;
       for (let i = 0; i < 5; i++) {
         const s = sitz[i], atem = ruhig ? 0 : Math.sin(zeit * 1.25 - i * 0.55) * stufe(w, 0.7, 1), z = zittern[i];
         const bw = kachel[i * 4] * (1 + atem * 0.02), bh = kachel[i * 4 + 1] * (1 + atem * 0.014);
-        aussen.set([links + s.x - s.rand - (bw - kachel[i * 4]) / 2, wortbox.y - kachel[i * 4 + 3] - (bh - kachel[i * 4 + 1]), bw, bh], i * 4);
+        platz.set([links + s.x - s.rand - (bw - kachel[i * 4]) / 2, wortbox.y - kachel[i * 4 + 3] - (bh - kachel[i * 4 + 1]), bw, bh], i * 4);
         const winkel = beben(z.b, z.a) * 0.012 * frost * schub;
         lage.set([beben(z.a, z.b) * fs * 0.0075 * frost * schub, beben(z.b + 4, z.a) * fs * 0.005 * frost * schub, Math.sin(winkel), Math.cos(winkel)], i * 4);
       }
@@ -850,7 +852,7 @@
         uRund: misch(klemme(kap * 0.05, 7, 17), klemme(kap * 0.115, 14, 40), stufe(w, 0.2, 0.9)), uRand: sitz[0].rand, uHaube: kap * 0.055 * (1 - stufe(w, 0.03, 0.26)),
         uRegler: sonne, uGrad: T, uGlimm: ruhig ? 0.5 : (0.55 + 0.45 * Math.sin(zeit * 2.6)) * (dreht ? 1.4 : pHand < 0 ? 1 : 0.35),
       });
-      gl.uniform4fv(f.u.uKachel, aussen);
+      gl.uniform4fv(f.u.uKachel, platz);
       gl.uniform4fv(f.u.uLage, lage);
       werk.flaeche();
       bild.zeige();

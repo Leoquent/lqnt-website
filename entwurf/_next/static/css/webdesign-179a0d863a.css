@@ -603,12 +603,14 @@
 @media (max-width: 759.98px), (max-aspect-ratio: 6/5) {
   .heizung { --r: min(41vw, 25svh); }
   .heizung .i-fuss { display: block; height: auto; padding: 0 var(--rand) calc(var(--r) * .9 + 14px); text-align: center; }
+  .heizung .i-fuss p { transition: color .6s, text-shadow .6s; }
+  .heizung.lau:not(.ohne-gl) .i-fuss p { color: #2b0a12; text-shadow: 0 0 16px rgb(255 226 190 / .5); } /* über dem Regler wird es hell, sobald er warm ist */
 }
 /* Handy im Querformat */
 @media (max-height: 480px) and (orientation: landscape) { .heizung { --r: min(24vw, 36svh); } .heizung .i-fuss p { display: none; } .h-name { margin-top: 0; } }
 /* Ohne Grafikkarte: dieselbe Idee als Fläche */
 .heizung.ohne-gl { transition: color .8s, background-color 1.1s; } .heizung.ohne-gl.warm { background: #b9440e; }
-.ohne-gl .laut { display: grid; place-items: center; font-family: Dehnung; font-variation-settings: "wght" 300, "wdth" 25; } .ohne-gl .laut::after { content: 'Brrr.'; } .ohne-gl.warm .laut { font-variation-settings: "wght" 1000, "wdth" 110; } .ohne-gl.warm .laut::after { content: 'Ahhh.'; }
+.ohne-gl .laut { display: grid; place-items: center; font-family: Dehnung; font-variation-settings: "wght" 300, "wdth" 25; } .ohne-gl .laut::after { content: 'Brrr.'; } .ohne-gl.warm .laut { font-variation-settings: "wght" 1000, "wdth" var(--breit); } .ohne-gl.warm .laut::after { content: 'Ahhh.'; }
 .ohne-gl .regler { background: #0c1218; border: 3px solid currentColor; border-bottom: 0; border-radius: 999px 999px 0 0; } .ohne-gl .luft { display: none; }
 .ohne-gl .regler::before { content: ''; position: absolute; left: calc(50% - 4px); top: 8px; width: 8px; height: calc(var(--r) - 8px); background: linear-gradient(var(--lime) 0 24%, transparent 24%); transform: rotate(calc((var(--w) * 15 - 8) * 8.25deg)); transform-origin: 50% 100%; }
 
