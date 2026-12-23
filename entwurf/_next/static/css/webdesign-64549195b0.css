@@ -85,10 +85,9 @@
 /* ---------- Vier Ideen: Jede Seite schiebt sich beim Scrollen über die vorige ---------- */
 
 .ideen { overflow-anchor: none; --leiste: 66px; --spiel: calc(100lvh - 100svh); --unten: calc(var(--leiste) + var(--spiel)); --mehr: 0px; position: relative; }
-/* Fährt das Handy seine Browserleiste ein, wird der Bildschirm um --mehr höher. Nur der Fuß beim Maler rückt nach, denn --mehr ändert sich erst nach dem
-   Wischen. Bei den anderen Ideen steht alles fest, sonst springen Schalter, Regler und Haus. Dort reicht das Bild um --spiel weiter hinunter. */
+/* Fährt das Handy seine Browserleiste ein, wird der Bildschirm um --mehr höher. Verschoben wird nur, neu gerechnet nichts. */
 @supports (height: 100dvh) { .ideen { --mehr: calc(100dvh - 100svh); } }
-.maler .i-fuss { translate: 0 var(--mehr); transition: translate .3s var(--sanft); }
+.idee .i-fuss, .zimmerei :is(canvas, .brett) { translate: 0 var(--mehr); transition: translate .3s var(--sanft); }
 .akt { position: relative; height: 340lvh; }
 .akt + .akt { margin-top: -100lvh; }
 .ideen [data-idee=maler] { height: 370lvh; } /* 140 zum Spielen, 30 für das fertige Bild, dann kommt die nächste */
@@ -555,6 +554,8 @@
    --hoch sagt dem Skript, ob der Name neben oder unter dem Spruch sitzt. --nx und --fuss kommen von dort zurück. */
 .elektro { --hoch: 0; padding-bottom: var(--unten); background: rgb(7 8 10 / .996); color: #f6ecd8; font-family: Schild, Impact, sans-serif; touch-action: pan-y; }
 .elektro .rohbau { height: calc(100% - var(--unten) + var(--spiel)); }
+/* Hier rückt nichts nach, wenn die Browserleiste ein- oder ausfährt. Sonst springen Schalter und Regler. Es ist nur mehr oder weniger Wand und Regler zu sehen. */
+.elektro .i-fuss, .heizung .i-fuss { translate: none; transition: none; }
 .elektro .i-kopf { font-size: 1.25rem; font-weight: 700; letter-spacing: .01em; }
 .elektro .i-kopf b { padding-bottom: 0; clip-path: inset(0 0 .1em); font-weight: 900; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); text-transform: uppercase; letter-spacing: 0; }
 .elektro .i-kopf a { border-color: rgb(246 236 216 / .55); transition: background-color .5s, border-color .5s, color .5s; }
@@ -628,10 +629,10 @@
 .zimmerei .i-kopf b { font-weight: 700; }
 .zimmerei h2 { position: absolute; inset: 0 0 var(--unten); display: grid; place-items: start center; padding-top: clamp(64px, 11svh, 110px); font-family: Klotz, Rockwell, serif; font-weight: 400; font-size: min(33vw, 56svh); line-height: .86; letter-spacing: -.025em; color: #cbb68f; white-space: nowrap; transition: color .7s; }
 .zimmerei.steht h2 { color: #6b4420; }
-.zimmerei canvas { height: calc(100% - var(--unten) + var(--spiel)); }
+.zimmerei canvas { height: calc(100% - var(--unten)); }
 .zimmerei .i-fuss { position: absolute; left: 0; right: 0; bottom: calc(var(--unten) + var(--bohle, 0px) * 1.14 + clamp(10px, 2.2svh, 22px)); padding: 0 var(--rand); align-items: end; pointer-events: none; }
 .drehhinweis { font-weight: 600; text-align: right; }
 .gedreht .drehhinweis { visibility: hidden; }
 .zimmerei.ohne-3d { --bohle: clamp(74px, 16svh, 150px); cursor: auto; } .zimmerei.ohne-3d h2 { color: #6b4420; } .ohne-3d .drehhinweis { display: none; }
-.brett { position: absolute; left: 0; right: 0; bottom: calc(var(--unten) - var(--spiel)); height: calc(var(--bohle) + var(--spiel)); padding-bottom: var(--spiel); display: grid; place-items: center; overflow: hidden; white-space: nowrap; font: 400 min(10vw, 10.5svh)/1 Klotz, Rockwell, serif; color: #35190a; background: linear-gradient(rgb(255 236 200 / .35), transparent 12% 82%, rgb(90 50 15 / .28)), repeating-linear-gradient(1.2deg, rgb(120 72 28 / .16) 0 2px, transparent 2px 9px, rgb(120 72 28 / .09) 9px 11px, transparent 11px 23px), #d2ab74; background-size: 100% var(--bohle); }
+.brett { position: absolute; left: 0; right: 0; bottom: var(--unten); height: var(--bohle); display: grid; place-items: center; overflow: hidden; white-space: nowrap; font: 400 min(10vw, 10.5svh)/1 Klotz, Rockwell, serif; color: #35190a; background: linear-gradient(rgb(255 236 200 / .35), transparent 12% 82%, rgb(90 50 15 / .28)), repeating-linear-gradient(1.2deg, rgb(120 72 28 / .16) 0 2px, transparent 2px 9px, rgb(120 72 28 / .09) 9px 11px, transparent 11px 23px), #d2ab74; }
 @media (max-width: 759.98px) { .zimmerei h2 { padding-top: 15svh; } }
