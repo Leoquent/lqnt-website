@@ -285,7 +285,16 @@
 .k-schritte li.an { color: var(--bone); }
 .k-schritte li.an::before { transform: none; }
 .k-schritte li.wartet { color: var(--lime); }
-.k-chef { display: grid; gap: 20px clamp(28px, 5vw, 96px); padding: clamp(56px, 7vw, 120px) var(--rand) 0; }
+/* Halt: Bis zum Ja endet die Seite unter der Kette, darüber spannt sich die Schnur (halt.js) */
+:root.halt[data-welt=ki] main { height: var(--halt); overflow: clip; }
+:root.halt[data-welt=ki] .fuss { display: none; }
+:root.am-halt[data-welt=ki] { overscroll-behavior-y: none; }
+.k-halt { position: absolute; z-index: 2; left: 0; width: 100%; pointer-events: none; }
+.k-buehne { z-index: 1; }
+.k-chef .bw { transition: opacity .3s; } .k-chef.lugt .bw { opacity: .7 !important; }
+.bittet #anstossen { animation: k-bitte 1.5s infinite; }
+@keyframes k-bitte { from { box-shadow: 0 0 0 0 rgb(204 255 0 / .55); } 70%, to { box-shadow: 0 0 0 20px rgb(204 255 0 / 0); } }
+.k-chef { display: grid; gap: 20px clamp(28px, 5vw, 96px); padding: clamp(68px, 7vw, 120px) var(--rand) 0; }
 .k-chef p:last-child { max-width: 34em; color: var(--stein); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
 .k-chef .gross { font-weight: 600; font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3.6rem); letter-spacing: -.035em; line-height: 1.08; text-wrap: balance; }
 .k-schluss { display: grid; gap: clamp(28px, 4vw, 64px); padding: clamp(90px, 12vw, 200px) var(--rand) 0; }
@@ -329,4 +338,12 @@
   .k-schritte li { border-bottom: 0; border-top: 1px solid #55564e; line-height: 1.25; }
   .k-schritte li::before { bottom: auto; top: -2px; }
   .k-chef { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; }
+}
+/* Handy quer: alles auf einen Blick, der Knopf wie am Rechner in der Mitte */
+@media (max-width: 999.98px) and (max-height: 480px) and (orientation: landscape) {
+  #domino { height: 58svh; }
+  #anstossen { position: absolute; left: 50%; bottom: calc(100% - 58svh + 4px); margin: 0; transform: translateX(-50%); }
+  .k-schritte { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+  .k-schritte li { padding: 8px 0 0; border-bottom: 0; border-top: 1px solid #55564e; font-size: .9375rem; line-height: 1.2; }
+  .k-schritte li::before { bottom: auto; top: -2px; }
 }

@@ -77,6 +77,7 @@
   };
   const springe = (ziel, art) => {
     if (ziel.tagName === 'DETAILS') ziel.open = true;
+    document.dispatchEvent(new CustomEvent('sprung', { detail: { ziel } })); // halt.js gibt den Weg frei
     const oben = ziel.classList.contains('welt') ? 0 : ziel.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(ziel).scrollMarginTop) || 0);
     window.scrollTo({ top: Math.max(0, oben), behavior: art });
   };
@@ -99,6 +100,7 @@
   // An dieselbe Stelle zurück. Darüber richten sich gerade noch Szenen ein, deshalb zweimal nachfassen, außer es scrollt schon jemand.
   function anStelle(y) {
     let frei = true;
+    document.dispatchEvent(new CustomEvent('sprung', { detail: { y } }));
     const los = () => { frei = false; };
     for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, los, { once: true, passive: true });
     const setze = () => { if (frei && Math.abs(scrollY - y) > 2) window.scrollTo({ top: y, behavior: 'instant' }); };

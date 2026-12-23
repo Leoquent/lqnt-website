@@ -18,6 +18,7 @@
     let b = null;
     let phase = 'steht'; // steht, laeuft, wartet, ja, fertig, zurueck
     let zeit = 0, W = 0, H = 0, sichtbar = false, laeuft = false, t0 = 0, blick = 0, selbst = false, still = 0;
+    let tempo = 1, wackelt = 9; // Wer weiterscrollen will, bekommt die Kette schneller zu Ende und den letzten Stein ins Wackeln (halt.js)
 
     /* ---------- Steine werden zum Ende hin größer ---------- */
     const steine = [];
@@ -78,7 +79,7 @@
     function winkel() {
       const letzter = steine[ZAHL - 1];
       if (phase === 'zurueck') { for (const st of steine) st.w = st.ende * (1 - stufe(zeit * 1.5 - (1 - st.s / lang) * 0.5, 0, 0.6)); return; }
-      letzter.w = 0;
+      letzter.w = phase === 'wartet' && wackelt < 1.2 ? 0.15 * Math.exp(-3.4 * wackelt) * Math.abs(Math.sin(wackelt * 10)) : 0;
       if (phase === 'ja' || phase === 'fertig') {
         const k = klemme(zeit / 0.62);
         const auf = Math.max(0, zeit - 0.62);
@@ -99,12 +100,14 @@
       phase = p;
       zeit = 0;
       still = 0;
+      tempo = 1;
       if (p === 'steht') { wort.textContent = 'Anstoßen'; schritte.forEach((_, i) => setze(0, i)); }
       if (p === 'laeuft') { wort.textContent = 'Läuft …'; steine.forEach((st) => { st.laut = false; }); }
       if (p === 'wartet') { wort.textContent = 'Ja, abschicken'; schritte.forEach((_, i) => setze(i < 5 ? 1 : 2, i)); }
       if (p === 'fertig') wort.textContent = 'Noch mal';
       if (p === 'zurueck') { steine.forEach((st) => { st.ende = st.w; }); schritte.forEach((_, i) => setze(0, i)); wort.textContent = 'Anstoßen'; }
       starte();
+      document.dispatchEvent(new CustomEvent('kette', { detail: p }));
     }
     knopf.addEventListener('click', () => {
       selbst = true;
@@ -154,7 +157,8 @@
       if (!sichtbar) { laeuft = false; return; }
       const dt = klemme((jetzt - t0) / 1000, 0.001, 0.034);
       t0 = jetzt;
-      zeit += dt;
+      zeit += dt * tempo;
+      wackelt += dt;
       const tt = jetzt / 1000;
       winkel();
       if (phase === 'laeuft') {
@@ -179,7 +183,7 @@
       // In Ruhe wird nicht weiter gezeichnet
       const ruhe = phase === 'steht' || phase === 'wartet' || phase === 'fertig';
       const ziel = phase === 'steht' ? 0 : 1;
-      still = ruhe && zeit > 1.2 && (!b || (!b.stoesse.length && Math.abs(blick - ziel) < 0.002)) ? still + 1 : 0;
+      still = ruhe && zeit > 1.2 && wackelt > 1.2 && (!b || (!b.stoesse.length && Math.abs(blick - ziel) < 0.002)) ? still + 1 : 0;
       if (still > 3) { laeuft = false; return; }
       requestAnimationFrame(lauf);
     };
@@ -193,6 +197,12 @@
       setTimeout(() => { if (!selbst && phase === 'steht' && sichtbar) { selbst = true; geheIn('laeuft'); } }, 700);
     }, { threshold: 0.85 }).observe(cv);
     addEventListener('resize', () => { still = 0; starte(); });
-    LQ.kette = { geheIn, steine, get phase() { return phase; } };
+    LQ.kette = {
+      steine,
+      get phase() { return phase; },
+      geheIn(p) { selbst = true; geheIn(p); },
+      eile() { tempo = 2; },
+      wackle() { wackelt = 0; still = 0; LQ.klang && LQ.klang.holz(0.5, 0.7); starte(); },
+    };
   };
 })();
