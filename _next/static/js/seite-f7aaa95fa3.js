@@ -17,6 +17,9 @@
     let still = 0; // Ein neuer Firmenname verschiebt die Seite ein paar Pixel, das ist kein Hochscrollen
     document.addEventListener('betrieb', () => { still = performance.now() + 600; });
     document.addEventListener('versetzt', (e) => { y0 += e.detail; });
+    let bleibt = false; // Wer über einen Link von einem Beispiel zum anderen springt, will dort bleiben, auch wenn es nach oben geht
+    document.addEventListener('sprung', (e) => { bleibt = !!e.detail.ziel && !!e.detail.ziel.closest('.ideen'); });
+    for (const was of ['wheel', 'touchstart', 'keydown']) addEventListener(was, () => { bleibt = false; }, { passive: true });
     let unter = null; // der Abschnitt hinter dem Kopf
     const schalte = (auf) => {
       if (auf) k.style.setProperty('--menuegrund', LQ.grundfarbe(unter));
@@ -42,12 +45,13 @@
       y0 = y;
       weg = performance.now() < still ? 0 : Math.sign(d) === Math.sign(weg) ? weg + d : d;
       if (y < 80) k.classList.remove('weg');
-      else if (weg > 14) k.classList.add('weg');
+      else if (weg > 14 || bleibt) k.classList.add('weg');
       else if (weg < -14) k.classList.remove('weg');
       k.classList.toggle('fest', y > 80);
       if (k.classList.contains('offen')) return; // Das Menü behält die Farbe, auf der es aufging
       unter = document.elementsFromPoint(innerWidth / 2, k.offsetHeight / 2 + 1).map((e) => e.closest('[data-grund]')).find(Boolean);
       k.classList.toggle('auf-hell', !!unter && unter.dataset.grund === 'hell');
+      k.classList.toggle('knapp', !!unter && unter.dataset.grund === 'idee'); // über den Beispielen so hoch wie die Leiste mit den Reitern, die es dann verdeckt
     });
   }
 
@@ -174,9 +178,10 @@
     const ziel = () => document.getElementById(id) || document.getElementById(welt);
     if (welt === jetzt) {
       if (hoehe !== undefined) { anStelle(hoehe); return; }
+      const reiter = von && von.closest('.l-reiter'); // wie im Browser: Ein Reiter ist sofort da
       // Am Handy deckt eine grüne Fläche weite Wege ab, sonst liefen alle Szenen dazwischen im Zeitraffer durch
-      if (von && !LQ.ruhig.matches && innerWidth < 1000 && Math.abs(ziel().getBoundingClientRect().top) > innerHeight * 2.2) LQ.decke(von, () => { if (meiner === gang) { springe(ziel(), 'instant'); fokus(ziel()); } });
-      else springe(ziel(), LQ.ruhig.matches ? 'instant' : 'smooth');
+      if (von && !reiter && !LQ.ruhig.matches && innerWidth < 1000 && Math.abs(ziel().getBoundingClientRect().top) > innerHeight * 2.2) LQ.decke(von, () => { if (meiner === gang) { springe(ziel(), 'instant'); fokus(ziel()); } });
+      else springe(ziel(), LQ.ruhig.matches || reiter ? 'instant' : 'smooth');
       if (ziel().id === 'start') document.dispatchEvent(new CustomEvent('heim')); // Logo auf der Startseite: von vorn
       return;
     }
@@ -579,7 +584,7 @@
   /* Jeder Teil startet einmal, sobald seine Stelle auf der Seite ist. Auf dem Server kommen die Stellen der anderen Seiten erst beim Wechsel dazu. */
   const STELLE = {
     Schlussbild: '#strang', Einstieg: '#einstieg', Name: '#betrieb', Arbeiten: '#bahn',
-    Maler: '#idee-maler', Elektro: '#idee-elektro', Heizung: '#idee-heizung', Zimmerei: '#idee-zimmerei', Leiste: '#leiste', Fuenfte: '#fuenfte',
+    Maler: '#idee-maler', Elektro: '#idee-elektro', Heizung: '#idee-heizung', Zimmerei: '#idee-zimmerei', Menues: '#ideen', Leiste: '#leiste', Fuenfte: '#fuenfte',
     Faden: '#ablauf', Texte: '#texte', Kacheln: '#preise', Lehrling: '#lehre', Kette: '#domino', Halt: '#kette', Zopf: '#zopf', Walze: '.kw-bahn',
     Netz: '#netz', Rechner: '#rechner', Ich: '#ich', Hoehe: '#ms-bahn',
   };

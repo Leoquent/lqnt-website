@@ -9,12 +9,12 @@
   const LQ = window.LQ;
   const { klemme, misch, stufe } = LQ;
 
-  const FARBEN = [
-    ['Feierabendrot', '#c8402a'],
-    ['Montagsblau', '#2f5d8c'],
-    ['Butterbrotgelb', '#e8b63a'],
-    ['Tannengrün', '#2f5a43'],
-    ['Mauerrosa', '#d98c86'],
+  const FARBEN = [ // Name, Farbe und welche Schrift man darauf lesen kann
+    ['Feierabendrot', '#c8402a', '#fff'],
+    ['Montagsblau', '#2f5d8c', '#fff'],
+    ['Butterbrotgelb', '#e8b63a', '#29231c'],
+    ['Tannengrün', '#2f5a43', '#fff'],
+    ['Mauerrosa', '#d98c86', '#29231c'],
   ];
   const STREICHEN = 0.55; // bis hier rollt die Rolle
   const LUECKEN = 0.36; // ab hier füllt sie nach eigenen Strichen die leeren Stellen
@@ -274,7 +274,8 @@
       farbeNr = i;
       ort.classList.remove('offen-wahl');
       knoepfe.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-      ort.style.setProperty('--farbe', FARBEN[i][1]);
+      akt.style.setProperty('--farbe', FARBEN[i][1]);
+      akt.style.setProperty('--auf', FARBEN[i][2]);
     };
     const waehle = (i) => {
       if (i === farbeNr && !tipp) return;
@@ -296,10 +297,13 @@
       if (q > q0 && zuege[zuege.length - 1].i !== farbeNr) zuege.push({ i: farbeNr, ab: q0 });
     }
     const zeichneZuege = (c, q) => zuege.forEach((z, n) => ziehe(c, z.ab, n + 1 < zuege.length ? zuege[n + 1].ab : q, z.i));
+    // Erst wenn von hier aus weitergescrollt wird, sind die leeren Stellen dran
+    const bisZurLuecke = () => { const { b, weg } = LQ.lage(szene); return klemme(Math.max(szene.p, weg / (szene.strecke * b)) + 0.02, LUECKEN, 0.62); };
     // Jemand streicht selbst: Was bis hierher an der Wand ist, bleibt ab jetzt, egal wie gescrollt wird.
     function uebernimm() {
       if (!eigen) {
         eigen = true;
+        if (!tipp) warteAb.kuerzer((weg) => Math.max(0.8, weg + 0.55)); // die Hand hat die Zeit schon gebraucht, die sonst das Scrollen braucht
         nassBis = letztes.q > 0 ? letztes.q : 0;
         if (nassBis) zeichneZuege(wx, nassBis);
       } else if (fuellung && voll > 0) {
@@ -311,7 +315,7 @@
       fuellung = null;
       voll = 0;
       if (!rolle.hand) { rolle.zx = rolle.x; rolle.zy = rolle.y; }
-      abLuecke = klemme(szene.p + 0.02, LUECKEN, 0.62);
+      abLuecke = bisZurLuecke();
       letztes.wand = -1;
     }
 
@@ -746,7 +750,7 @@
         // Sie steht, wo man sie gelassen hat, bis die leeren Stellen dran sind. Wer gerade streicht, hat Vorrang.
         if (p >= abLuecke && !fuellung && t * 1000 - strichZeit > 260) planeFuellung();
         if (fuellung && fuellung.lang) {
-          const bis = klemme((p - abLuecke) / (Math.max(STREICHEN, abLuecke + 0.1) - abLuecke)), tempo = dt * Math.max((7 * H) / fuellung.lang, 1.1);
+          const bis = klemme((p - abLuecke) / (Math.max(STREICHEN, abLuecke + 0.1) - abLuecke)), tempo = dt * Math.max((10 * H) / fuellung.lang, 1.6);
           voll += klemme(bis - voll, -tempo, tempo);
           if (Math.abs(bis - voll) > 1e-4) wartet = true;
           ziel = ortDerFuellung();
@@ -767,7 +771,7 @@
       else if (rolle.hand && !rolle.kommt && rolle.da > 0.4 && ziel.x === rolle.zx && ziel.y === rolle.zy && Math.hypot(rolle.x - x0, rolle.y - y0) > 0.4) {
         if (fuellung) uebernimm();
         streicheVonHand(x0, y0, rolle.x, rolle.y);
-        abLuecke = klemme(p + 0.02, LUECKEN, 0.62);
+        abLuecke = bisZurLuecke();
         strichZeit = t * 1000;
         letztes.wand = -1;
       }
@@ -779,7 +783,7 @@
       const haelt = eigen && p > ABZIEHEN[0] && (voll < 1 || !!anstrich);
       if (p > ABZIEHEN[0]) bandP = Math.max(bandP, ABZIEHEN[0]);
       if (haelt) bandP = Math.min(p, bandP);
-      else bandP += LQ.ruhig.matches ? p - bandP : Math.min(p - bandP, dt * 0.6);
+      else bandP += LQ.ruhig.matches ? p - bandP : Math.min(p - bandP, dt * 0.9);
       if (bandP >= GEFALLEN !== alleAb) { alleAb = !alleAb; warteAb(); }
 
       // 2. Nur zeichnen, wenn sich etwas tut
@@ -813,8 +817,8 @@
       gl.uniform1f(u.uSonne, p);
       gl.uniform3fv(u.uFarbe, rgb(FARBEN[farbeNr][1]));
       f.male();
-    });
-    const warteAb = LQ.abwarten(szene, 1.4, () => bereit && !alleAb);
+    }, ort);
+    const warteAb = LQ.abwarten(szene, 1.1, () => bereit && !alleAb);
     LQ.maler = { szene, waehle, rolle, get stand() { return { eigen, voll, bandP, wege: fuellung && fuellung.wege.length }; } };
   };
 })();
