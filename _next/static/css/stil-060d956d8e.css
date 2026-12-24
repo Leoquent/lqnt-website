@@ -4,7 +4,7 @@
 
    Diese Datei: Grundlagen, Kopf, Startseite, Kontakt, Fuß, Übergang zwischen den Seiten */
 
-@font-face { font-family: Outfit; src: url(/entwurf/_next/static/fonts/outfit-00b56869b5.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: Outfit; src: url(/_next/static/fonts/outfit-00b56869b5.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
 
 :root {
   color-scheme: dark;
