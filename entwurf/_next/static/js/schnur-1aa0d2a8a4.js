@@ -563,9 +563,11 @@
       for (const s of this.schilder) { s.start = 0.62 + s.i * 0.12; s.k = -1.62; s.kv = 0; s.el.style.opacity = 0; }
     }
 
-    los() {
+    /* eile unter 1: Die Buchstaben fallen dichter hintereinander */
+    los(eile = 1) {
       if (!this.haelt) return false;
       this.haelt = false;
+      for (const z of [...this.zeichen, ...this.schilder]) z.start *= eile;
       this.wecke();
       return true;
     }
@@ -812,6 +814,12 @@
     /* Alles wie beim ersten Mal: Die Schnur hängt durch, das Wort fällt gleich wieder darauf. Das wartet auf los(). */
     vonVorn() {
       this.griff = this.karte = this.satz = this.bild.schrift = null;
+      if (this.bund) { // aus einem Schild werden wieder zwei
+        this.bund = this.endwort = null;
+        this.naehe = 0;
+        this.anhang.el.style.transform = '';
+        for (const s of this.schilder) s.el.style.removeProperty('--lehn');
+      }
       this.bild.stoesse.length = 0;
       this.ort.classList.remove('gegriffen', 'zieht');
       this.korn = 0;
@@ -986,7 +994,7 @@
       const rastet = this.bund && !this.bund.da;
       if (this.bund) { Object.assign(this.bund, { weg: 1, da: true, x: 0, xv: 0, k: 0, kv: 0, fall: 0, fallV: 0 }); endwort = this.wende.straff; }
       this.endwort = endwort;
-      this.auftritt = false;
+      this.auftritt = this.haelt = false;
       this.automat = this.schlag = null;
       this.bis = 1;
       if (this.wende) {

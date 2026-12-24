@@ -381,10 +381,10 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 
 /* ---------- Schlussbild: beide Namen an einer Schnur, danach ein gemeinsames Schild ---------- */
 
-/* Das Bild bleibt eine kurze Strecke stehen, so lange spannt das Scrollen die Schnur */
+/* Das Bild rastet beim Ankommen einmal ein und bleibt eine kurze Strecke stehen. .rastet setzt seite.js, strang() */
 .strang-bahn { background: var(--vanta); }
-.js .strang-bahn { min-height: calc(var(--strang-hoch, 100svh) + 55svh); }
-.js .strang-bahn.kurz { min-height: 0; }
+.js .strang-bahn { min-height: calc(var(--strang-hoch, 100svh) + 45svh); }
+.rastet { scroll-snap-type: y proximity; } .rastet .strang-bahn { scroll-snap-align: start; scroll-snap-stop: always; }
 .strang {
   --sack: min(7vw + 26px, 13svh); --zapfen: clamp(20px, 2.4vw, 40px); --hoehe: clamp(148px, 23svh, 190px); --fadenraum: clamp(66px, 11svh, 104px);
   position: sticky; top: min(0px, 100svh - var(--strang-hoch, 100svh)); display: flex; flex-direction: column; justify-content: center;
@@ -420,6 +420,8 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 /* Der Hinweis steht zwischen den Fäden direkt unter dem Bauch der Schnur: Da greift der Finger hin und zieht nach unten */
 .mit { grid-column: 1 / -1; grid-row: 1; justify-self: center; align-self: start; margin-top: calc(var(--sack) - var(--fadenraum) + 4px); white-space: nowrap; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 6px; background: none; border: 0; color: var(--stein); cursor: pointer; transition: opacity .2s, visibility .2s; }
 .mit:hover { color: var(--bone); }
+@media (prefers-reduced-motion: no-preference) { .js .strang:not(.beginnt) .mit { opacity: 0; } .beginnt .mit { animation: mit-da .5s 1.5s backwards; } } /* erst der Satz, dann die Aufforderung */
+@keyframes mit-da { from { opacity: 0; } }
 .mit svg { width: 24px; fill: none; stroke: var(--lime); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: zug 2.2s cubic-bezier(.4, 0, .2, 1) infinite; }
 .gegriffen .mit, .zieht-an .mit { opacity: 0; }
 .zieht-an .mit { pointer-events: none; }
@@ -570,7 +572,7 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .wink, .mit { display: none !important; }
+  .wink { display: none !important; }
   .start-bahn { min-height: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

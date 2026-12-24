@@ -314,7 +314,7 @@
 @media (min-width: 1000px) { .stimme { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: center; } }
 
 /* ---------- Kette ---------- */
-.kette { background: var(--vanta); color: var(--bone); padding: 0 0 var(--abschnitt); position: relative; --luft: clamp(68px, 7vw, 120px); }
+.kette { background: var(--vanta); color: var(--bone); padding: var(--abschnitt) 0; position: relative; --luft: clamp(68px, 7vw, 120px); }
 .k-text { padding: 0 var(--rand); display: grid; gap: 18px; }
 .k-text p { max-width: 34em; color: var(--stein); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
 /* Die Bühne bleibt stehen, je ein Stück Weg lässt die Kette einen Schritt weiterfallen (domino.js). Darunter bleibt Platz für die Schnur, die am Ende den Weg versperrt. */
