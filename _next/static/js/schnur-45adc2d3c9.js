@@ -313,6 +313,7 @@
   const BILDER = 6;
   const STAND = 0.95;       // Buchstaben stehen fast genau im Winkel der Schnur
   const TIEFER = 0.7;       // So viel vom vollen Zugweg geht eine durchhängende Schnur noch nach unten
+  const ZUPFER = [[0, 0.4, 0.75], [0.74, 1.2, 1]]; // Einladung zum Ziehen: von, bis (Sekunden) und wie tief
   const PRALL = 0.1;        // Sekunden vom Loslassen, bis die Schnur oben umkehrt: Dann prallen zwei Schilder zusammen
 
   class Schnur {
@@ -320,10 +321,11 @@
        wende: { locker, straff } sind zwei gleich lange Wörter. Das erste steht da, solange die
        Schnur durchhängt, das zweite, sobald sie gespannt ist.
        haelt: Der Auftritt wartet, bis los() ihn freigibt.
+       staubt: Fährt die Maus an der Schnur entlang oder darüber, rieselt sichtbar Kreide herunter.
        zug: Hinweis unter der Schnur. Ein Finger, der darauf landet, greift die Schnur ebenso.
        gerissen: Die Schnur ist losgeschnappt · gezogen: Jemand hat an einem Schild gezogen und losgelassen
        anhang: hängt sich unter die Schilder, sobald verbinde() aus zweien eines gemacht hat · eins: dieser Moment */
-    constructor({ ort, canvas, text, schilder = [], auftritt = false, haelt = false, wende = null, gerissen, gezogen, anhang = null, zug = null, eins }) {
+    constructor({ ort, canvas, text, schilder = [], auftritt = false, haelt = false, wende = null, gerissen, gezogen, anhang = null, zug = null, staubt = false, eins }) {
       this.ort = ort;
       this.text = text;
       this.gerissen = gerissen || (() => {});
@@ -331,6 +333,7 @@
       this.anhang = anhang && { el: anhang, x: 0, tief: 0, hub: 0 };
       this.eins = eins || (() => {});
       this.zug = zug;
+      this.staubt = staubt;
       this.bund = null;
       this.naehe = 0;       // Wie weit zwei Schilder schon beim Ziehen aufeinander zurutschen, 1 ist beieinander
       this.schilder = schilder.map((el, i) => ({ el, i, rutsch: 0, zu: 0, w: 0, wv: 0, d: 0, dv: 0, k: 0, kv: 0, rollo: el.querySelector('.bogen') ? new LQ.Rollo(el) : null }));
@@ -340,6 +343,7 @@
       this.last = new Float32Array(N);
       this.bilder = Array.from({ length: BILDER }, () => new Float32Array(N));
       this.griff = null;
+      this.zupfer = null;
       this.zeit = 0;
       this.bis = 1;
       this.auftritt = auftritt && !LQ.ruhig.matches;
@@ -563,9 +567,11 @@
       for (const s of this.schilder) { s.start = 0.62 + s.i * 0.12; s.k = -1.62; s.kv = 0; s.el.style.opacity = 0; }
     }
 
-    los() {
+    /* eile unter 1: Die Buchstaben fallen dichter hintereinander */
+    los(eile = 1) {
       if (!this.haelt) return false;
       this.haelt = false;
+      for (const z of [...this.zeichen, ...this.schilder]) z.start *= eile;
       this.wecke();
       return true;
     }
@@ -593,12 +599,13 @@
       const schritte = Math.ceil(dt / SCHRITT);
       const h = dt / schritte;
       this.vonSelbst(dt);
+      const hand = this.griff || this.zupfen(dt);
       if (this.griff && this.griff.reif && this.griff.y - this.griff.start > 0.8 * (this.griff.ziel - this.griff.start)) this.lasse();
       this.spannung += (this.zielSpannung - this.spannung) * Math.min(1, dt * 16);
       const feder = FEDER * this.spannung;
       const wucht = this.bund && this.bund.t < 0.7 ? 7 : 0; // das schwere gemeinsame Schild schluckt den Schwung
-      const brems = this.griff ? 60 : 4.6 + wucht + 5 * (1 - this.spannung); // locker schwingt sie schneller aus
-      const innen = this.griff ? 400 : 52;
+      const brems = hand ? 60 : 4.6 + wucht + 5 * (1 - this.spannung); // locker schwingt sie schneller aus
+      const innen = hand ? 400 : 52;
       const proBild = schritte / BILDER;
       let bild = 0;
       const buehne = this.auftritt && this.bis < 1;
@@ -614,14 +621,13 @@
       }
 
       for (let s = 0; s < schritte; s++) {
-        if (this.griff) {
-          const g = this.griff;
-          g.y += (g.ziel - g.y) * Math.min(1, h * (g.mit ? 15 : 38));
-          y[g.k] = g.y;
-          v[g.k] = 0;
+        if (hand) {
+          hand.y += (hand.ziel - hand.y) * Math.min(1, h * (hand.mit ? 15 : 38));
+          y[hand.k] = hand.y;
+          v[hand.k] = 0;
         }
         for (let i = 1; i < N - 1; i++) {
-          if (this.griff && i === this.griff.k) continue;
+          if (hand && i === hand.k) continue;
           const zug = feder * (y[i - 1] - 2 * y[i] + y[i + 1]) + innen * (v[i - 1] - 2 * v[i] + v[i + 1]);
           v[i] += ((buehne ? 0 : zug + last[i]) / masse[i] - brems * v[i]) * h;
         }
@@ -631,7 +637,7 @@
       while (bild < BILDER) this.bilder[bild++].set(y);
       this.pruefeSchlag(dt);
 
-      let unruhe = this.griff || this.schlag ? 1 : 0;
+      let unruhe = this.griff || this.zupfer || this.schlag ? 1 : 0;
       for (let i = 1; i < N - 1; i++) unruhe = Math.max(unruhe, Math.abs(v[i]) / 60, Math.abs(y[i] - this.lage(i)) / 2);
       unruhe = Math.max(unruhe, this.buchstaben(dt), this.haengen(dt));
       if (this.bild.stoesse.length || this.bild.rieselt(this.zeit) || (this.satz && !this.satz.steht)) unruhe = 1;
@@ -812,6 +818,13 @@
     /* Alles wie beim ersten Mal: Die Schnur hängt durch, das Wort fällt gleich wieder darauf. Das wartet auf los(). */
     vonVorn() {
       this.griff = this.karte = this.satz = this.bild.schrift = null;
+      this.lassAb();
+      if (this.bund) { // aus einem Schild werden wieder zwei
+        this.bund = this.endwort = null;
+        this.naehe = 0;
+        this.anhang.el.style.transform = '';
+        for (const s of this.schilder) s.el.style.removeProperty('--lehn');
+      }
       this.bild.stoesse.length = 0;
       this.ort.classList.remove('gegriffen', 'zieht');
       this.korn = 0;
@@ -823,6 +836,43 @@
       this.gespannt = false;
       this.beginne();
       this.zeige();
+    }
+
+    /* Einladung zum Ziehen: Als nähme sie jemand zwischen zwei Finger, geht die durchhängende Schnur zweimal kurz mit
+       nach unten und federt zurück. Sie spannt sich dabei nicht, und das Wort bleibt. Jede Hand geht vor. */
+    ladeEin(anteil = 0.5) {
+      const steht = this.bis >= 1 && this.zeichen.every((z) => !z.start && !z.frei);
+      if (this.ist !== 'locker' || this.griff || this.automat || this.zupfer || this.haelt || !steht || this.mausNah()) return false;
+      const k = Math.round(anteil * (N - 1));
+      this.zupfer = { k, t: 0, y: 0, ziel: 0, an: false };
+      this.hebt = k;
+      this.wecke();
+      return true;
+    }
+
+    /* Liefert die unsichtbare Hand, solange sie die Schnur hält */
+    zupfen(dt) {
+      const z = this.zupfer;
+      if (!z) return null;
+      z.t += dt;
+      const zug = ZUPFER.find(([von, bis]) => z.t >= von && z.t < bis);
+      if (zug) {
+        if (!z.an) { z.an = true; z.y = this.y[z.k]; this.ort.classList.add('zupft'); }
+        const [von, bis, tief] = zug;
+        z.ziel = this.lage(z.k) + this.zugweg * 0.2 * tief * LQ.stufe(z.t, von, von + (bis - von) * 0.8);
+        return z;
+      }
+      if (z.an) { // losgelassen
+        z.an = false;
+        this.ort.classList.remove('zupft');
+        this.bild.stoss(this.zeit, 15, (z.k / (N - 1)) * this.breite, 0.08, this.y, -1);
+      }
+      if (z.t > ZUPFER[ZUPFER.length - 1][1]) this.zupfer = null;
+      return null;
+    }
+    lassAb() {
+      this.zupfer = null;
+      this.ort.classList.remove('zupft');
     }
 
     vonSelbst(dt) {
@@ -977,6 +1027,11 @@
         s.el.style.transform = `translate3d(${s.rutsch.toFixed(1)}px,${(s.y || 0).toFixed(1)}px,0) rotate(${(-s.w).toFixed(4)}rad) rotateY(${s.d.toFixed(3)}rad) rotateX(${s.k.toFixed(3)}rad)`;
         if (s.rollo) s.rollo.zeige(klemme(s.w * 1.7 - s.wv * 0.12, -0.7, 0.7));
       }
+      if (this.zug && this.hebt) { // Der Hinweis geht beim Zupfen mit der Schnur mit
+        const weg = this.y[this.hebt] - this.lage(this.hebt);
+        if (!this.zupfer && !this.griff && Math.abs(weg) < 0.3) this.hebt = 0;
+        this.zug.style.transform = this.hebt ? `translateY(${weg.toFixed(1)}px)` : '';
+      }
       this.zeigeSatz();
       this.bild.zeichne(this.zeit, this.basis, this.bilder, this.bis, this.halb);
     }
@@ -986,8 +1041,9 @@
       const rastet = this.bund && !this.bund.da;
       if (this.bund) { Object.assign(this.bund, { weg: 1, da: true, x: 0, xv: 0, k: 0, kv: 0, fall: 0, fallV: 0 }); endwort = this.wende.straff; }
       this.endwort = endwort;
-      this.auftritt = false;
+      this.auftritt = this.haelt = false;
       this.automat = this.schlag = null;
+      this.lassAb();
       this.bis = 1;
       if (this.wende) {
         [...(endwort || this.wende.locker)].forEach((n, i) => { this.zeichen[i].g.textContent = n; });
@@ -1014,6 +1070,7 @@
       const k = klemme(Math.round((x / this.breite) * (N - 1)), 6, N - 7);
       this.griff = { k, y: this.y[k], ziel: this.y[k], start: this.y[k] };
       this.auftritt = this.haelt = false; // eine Hand wartet nicht auf den Auftritt
+      this.lassAb();
       this.bis = 1;
       this.ort.classList.add('gegriffen');
       this.wecke();
@@ -1150,15 +1207,29 @@
       // Abstand zur Schnur, so wie sie gerade hängt (nicht zur geraden Linie)
       const abstand = (p) => p.y - this.basis - this.y[klemme(Math.round((p.x / this.breite) * (N - 1)), 0, N - 1)];
       const nah = (p, weit) => Math.abs(abstand(p)) < weit;
-      let vor = null;
+      let vor = null, maus = {};
+      this.mausNah = () => !!vor && nah(vor, 34);
+
+      // Nur Staub, die Schnur selbst bleibt dabei, wie sie ist
+      let zuletzt = -1e4;
+      const riesle = (p, tempo) => {
+        const t = performance.now();
+        if (t - zuletzt < 340 || this.haelt || this.bis < 1) return;
+        zuletzt = t;
+        this.bild.stoss(this.zeit, 18 + klemme(Math.abs(tempo) / 90, 0, 8), p.x, 0.14, this.y, tempo < 0 ? 1 : -1);
+        this.wecke();
+      };
 
       // Die Maus streift die Schnur: Sie zittert und verliert etwas Kreide. Es zählt der Weg der Maus gegen die
       // ruhende Schnur. Eine schwingende Schnur, die unter der stillen Maus durchläuft, löst nichts aus.
       const streife = (von, nach) => {
         const ruhe = this.basis + this.lage(klemme(Math.round((nach.x / this.breite) * (N - 1)), 0, N - 1));
         const tempo = klemme((nach.y - von.y) * 38, -1500, 1500);
-        if ((von.y - ruhe) * (nach.y - ruhe) >= 0 || Math.abs(tempo) < 120) return;
+        const quer = (von.y - ruhe) * (nach.y - ruhe) < 0;
+        if (this.staubt && (quer || nah(nach, 22))) riesle(nach, tempo);
+        if (!quer || Math.abs(tempo) < 120) return;
         this.zupfe(nach.x, tempo);
+        if (this.staubt) return;
         this.bild.stoss(this.zeit, klemme(Math.abs(tempo) / 110, 5, 13), nach.x, 0.12, this.y);
       };
 
@@ -1218,7 +1289,10 @@
         }
         if (this.ab) { if (Math.abs(p.y - this.ab.y) > 6) this.gezogen = true; this.ziehe(p.y - this.ab.y); vor = p; return; }
         ort.classList.toggle('greifbar', nah(p, 34) && !e.target.closest('a,button'));
-        if (vor && !this.griff && !LQ.ruhig.matches) streife(vor, p);
+        // Beim Scrollen meldet der Browser auch eine stille Maus. Nur wer sie bewegt, löst Staub.
+        const still = this.staubt && e.screenX === maus.x && e.screenY === maus.y;
+        maus = { x: e.screenX, y: e.screenY };
+        if (vor && !still && !this.griff && !LQ.ruhig.matches) streife(vor, p);
         vor = p;
       });
       const los = (e) => {

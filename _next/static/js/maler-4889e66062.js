@@ -238,7 +238,7 @@
     }
 
     let f = null;
-    let W = 0, H = 0, frei = 0, bereit = false, faul = 0;
+    let W = 0, H = 0, bereit = false, faul = 0;
     let maske, mx, folie, bx, bringeMaske, bringeBand, spur;
     let streifen = [];
     let bahnen = 5;
@@ -388,7 +388,6 @@
 
     /* ---------- Streifen legen ---------- */
     function legeStreifen() {
-      const H = frei; // Buchstaben nur dort, wo auch bei ausgefahrener Browserleiste Wand zu sehen ist
       const w = LQ.wuerfel(77);
       const z = (a, b) => a + (b - a) * w();
       const hoch = H > W * 0.95;
@@ -535,7 +534,6 @@
       if (!r.width || !r.height) return false;
       if (f && Math.abs(r.width - W) < 1 && Math.abs(r.height - H) < 1) return true;
       W = r.width; H = r.height;
-      frei = H + Math.min(0, parseFloat(getComputedStyle(putz).marginBottom) || 0);
       f.groesse();
       const d = Math.min(window.devicePixelRatio || 1, W > 1500 ? 1 : 1.5);
       folie.width = Math.round(W * d); folie.height = Math.round(H * d); folie.m = d;

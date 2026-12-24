@@ -243,7 +243,7 @@
       stoebe(W / 2, y0, 90, 230);
       for (let i = 0; i < 110; i++) stoebe(zufall(0, W), y0, 1, 80);
       wecke();
-      if (wartete) setTimeout(() => ja && window.scrollBy({ top: Math.min(window.innerHeight * 0.17, 140, $('#k-wort').offsetTop - 16), behavior: 'smooth' }), 900); // was dagegengedrückt hat, rückt ein Stück nach
+      if (wartete) setTimeout(() => ja && window.scrollBy({ top: Math.min(window.innerHeight * 0.17, 140, ($('.k-text', buehne) || $('#k-wort')).offsetTop - 16), behavior: 'smooth' }), 900); // was dagegengedrückt hat, rückt ein Stück nach
     });
 
     /* ---------- Rad, Finger, Tasten ---------- */

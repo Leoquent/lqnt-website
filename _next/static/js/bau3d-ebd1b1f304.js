@@ -134,7 +134,7 @@
   void main(){ if (vArt.x > 4.5 && vArt.x < 5.5 && biber(vL, vMass.xyz) < 0.) discard; }`;
 
   // vArt: x = Stoff (0 Holz, 1 Lime-Holz, 2 Tannengrün, 3 Band, 4 Bohle mit Schrift, 5 Dachziegel, 6 Unterspannbahn, 7 First),
-  //       y = Saat, z = sichtbar, w = Kreidemarke (Ort auf dem Balken), bei der Bohle: 1 = ohne Schrift, beim Ziegel: 1 = fliegt noch und darf über das Fenster hinaus
+  //       y = Saat, z = sichtbar, w = Kreidemarke (Ort auf dem Balken), beim Ziegel: 1 = fliegt noch und darf über das Fenster hinaus
   const FS_BALKEN = `#version 300 es
   precision highp float;
   in vec3 vW, vN, vL, vNL; in vec4 vS; flat in vec4 vArt, vMass;
@@ -219,7 +219,7 @@
     } else if (vArt.x < 2.5) {
       c = vec3(.040, .115, .035) * (.55 + 1. * faser) * (.8 + .5 * h1(vArt.y)); glanz = .05;
     } else if (vArt.x < 3.5) { c = vec3(.585, 1., .0); glanz = .2; }
-    else if (vNL.x < -.5 && vArt.w < -90.) {
+    else if (vNL.x < -.5) {
       // Erst angerissen mit Kreide, dann brennt sich die Schrift von links nach rechts ein
       vec2 q = vec2(.5 + vL.z / (2. * brand.y), .5 - vL.y / (2. * vMass.y));
       float n = n3(vec3(vL.yz * 52., 2.)), fein = n3(vec3(vL.yz * vec2(260., 70.), 5.));
