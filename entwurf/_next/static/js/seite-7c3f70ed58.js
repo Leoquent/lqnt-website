@@ -343,7 +343,7 @@
       const text = satz.textContent;
       schnur = new LQ.Schnur({
         ort, canvas: $('.staub', ort), text: satz, schilder: $$('.schild', ort), anhang: $('.anhang', ort), zug: mit,
-        auftritt: true, haelt: true,
+        auftritt: true, haelt: true, staubt: true,
         wende: { locker: text, straff: text.replace('?', '!') },
         gerissen() { ort.classList.add('zieht-an'); wurzel.classList.remove('rastet'); schnur.verbinde(); },
         eins,

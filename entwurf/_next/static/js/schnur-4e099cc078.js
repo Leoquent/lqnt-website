@@ -320,10 +320,11 @@
        wende: { locker, straff } sind zwei gleich lange Wörter. Das erste steht da, solange die
        Schnur durchhängt, das zweite, sobald sie gespannt ist.
        haelt: Der Auftritt wartet, bis los() ihn freigibt.
+       staubt: Fährt die Maus an der Schnur entlang oder darüber, rieselt sichtbar Kreide herunter.
        zug: Hinweis unter der Schnur. Ein Finger, der darauf landet, greift die Schnur ebenso.
        gerissen: Die Schnur ist losgeschnappt · gezogen: Jemand hat an einem Schild gezogen und losgelassen
        anhang: hängt sich unter die Schilder, sobald verbinde() aus zweien eines gemacht hat · eins: dieser Moment */
-    constructor({ ort, canvas, text, schilder = [], auftritt = false, haelt = false, wende = null, gerissen, gezogen, anhang = null, zug = null, eins }) {
+    constructor({ ort, canvas, text, schilder = [], auftritt = false, haelt = false, wende = null, gerissen, gezogen, anhang = null, zug = null, staubt = false, eins }) {
       this.ort = ort;
       this.text = text;
       this.gerissen = gerissen || (() => {});
@@ -331,6 +332,7 @@
       this.anhang = anhang && { el: anhang, x: 0, tief: 0, hub: 0 };
       this.eins = eins || (() => {});
       this.zug = zug;
+      this.staubt = staubt;
       this.bund = null;
       this.naehe = 0;       // Wie weit zwei Schilder schon beim Ziehen aufeinander zurutschen, 1 ist beieinander
       this.schilder = schilder.map((el, i) => ({ el, i, rutsch: 0, zu: 0, w: 0, wv: 0, d: 0, dv: 0, k: 0, kv: 0, rollo: el.querySelector('.bogen') ? new LQ.Rollo(el) : null }));
@@ -1158,15 +1160,28 @@
       // Abstand zur Schnur, so wie sie gerade hängt (nicht zur geraden Linie)
       const abstand = (p) => p.y - this.basis - this.y[klemme(Math.round((p.x / this.breite) * (N - 1)), 0, N - 1)];
       const nah = (p, weit) => Math.abs(abstand(p)) < weit;
-      let vor = null;
+      let vor = null, maus = {};
+
+      // Nur Staub, die Schnur selbst bleibt dabei, wie sie ist
+      let zuletzt = -1e4;
+      const riesle = (p, tempo) => {
+        const t = performance.now();
+        if (t - zuletzt < 340 || this.haelt || this.bis < 1) return;
+        zuletzt = t;
+        this.bild.stoss(this.zeit, 18 + klemme(Math.abs(tempo) / 90, 0, 8), p.x, 0.14, this.y, tempo < 0 ? 1 : -1);
+        this.wecke();
+      };
 
       // Die Maus streift die Schnur: Sie zittert und verliert etwas Kreide. Es zählt der Weg der Maus gegen die
       // ruhende Schnur. Eine schwingende Schnur, die unter der stillen Maus durchläuft, löst nichts aus.
       const streife = (von, nach) => {
         const ruhe = this.basis + this.lage(klemme(Math.round((nach.x / this.breite) * (N - 1)), 0, N - 1));
         const tempo = klemme((nach.y - von.y) * 38, -1500, 1500);
-        if ((von.y - ruhe) * (nach.y - ruhe) >= 0 || Math.abs(tempo) < 120) return;
+        const quer = (von.y - ruhe) * (nach.y - ruhe) < 0;
+        if (this.staubt && (quer || nah(nach, 22))) riesle(nach, tempo);
+        if (!quer || Math.abs(tempo) < 120) return;
         this.zupfe(nach.x, tempo);
+        if (this.staubt) return;
         this.bild.stoss(this.zeit, klemme(Math.abs(tempo) / 110, 5, 13), nach.x, 0.12, this.y);
       };
 
@@ -1226,7 +1241,10 @@
         }
         if (this.ab) { if (Math.abs(p.y - this.ab.y) > 6) this.gezogen = true; this.ziehe(p.y - this.ab.y); vor = p; return; }
         ort.classList.toggle('greifbar', nah(p, 34) && !e.target.closest('a,button'));
-        if (vor && !this.griff && !LQ.ruhig.matches) streife(vor, p);
+        // Beim Scrollen meldet der Browser auch eine stille Maus. Nur wer sie bewegt, löst Staub.
+        const still = this.staubt && e.screenX === maus.x && e.screenY === maus.y;
+        maus = { x: e.screenX, y: e.screenY };
+        if (vor && !still && !this.griff && !LQ.ruhig.matches) streife(vor, p);
         vor = p;
       });
       const los = (e) => {

@@ -51,7 +51,7 @@
 .arbeitsblatt { background: #fcfcf6; color: #14180f; box-shadow: 0 1px 0 #c5cab6, 0 18px 40px -18px rgb(40 48 30 / .5); }
 #skizze { display: block; width: 100%; height: var(--skizze, 100px); border-bottom: 1px solid #dfe2d3; padding: 0; }
 .brief { position: relative; padding: .7em .9em .8em; --zh: 1.28; font-size: 15px; line-height: var(--zh); }
-.brief p { position: relative; overflow: hidden; padding: .08em 0 .16em 1.35em; }
+.brief p { position: relative; padding: .08em 0 .16em 1.35em; }
 .brief p::before { content: ''; position: absolute; left: 0; top: .24em; width: .82em; height: .82em; border: 2px solid #aeb59c; transition: background .2s .1s, border-color .2s .1s; }
 .brief p.gut::before { background: var(--lime); border-color: var(--tinte); }
 .brief p + p { margin-top: .26em; }
@@ -60,7 +60,8 @@
 .brief .gut .alt { display: none; }
 .brief .gut .neu { display: block; font-weight: 500; animation: tippen .5s steps(18); }
 @keyframes tippen { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.brief .streich .alt { text-decoration: line-through 2px; animation: verblasst .4s ease-out; }
+/* Der Strich ist gezeichnet, denn line-through säße bei dieser Handschrift zu hoch. Er liegt auf der Mitte der Kleinbuchstaben, .13em unter der Mitte der Zeile. */
+.brief .streich .alt { background: linear-gradient(currentColor, currentColor) 0 calc(50% + .13em) / 100% 2px no-repeat; animation: verblasst .4s ease-out; }
 @keyframes verblasst { from { color: #434a37; opacity: 1; } to { color: #434a37; opacity: .35; } }
 /* Das hat der Betrieb davon: steht da, sobald alle vier Schritte sitzen */
 .ergebnis { padding-top: 12px; line-height: 1.16; opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .5s var(--sanft); }
@@ -195,7 +196,7 @@
 .knapp .brief p { display: grid; grid-template-columns: max-content; align-items: center; padding-left: 1.45em; white-space: nowrap; overflow: visible; }
 .knapp .brief p::before { top: calc(50% - .45em); } /* Mitte des Kästchens auf Mitte der Zeile */
 .knapp .brief p + p { margin-top: .2em; }
-.knapp .brief p > span { grid-area: 1 / 1; display: block; }
+.knapp .brief p > span { grid-area: 1 / 1; display: block; justify-self: start; }
 .knapp .brief p.jetzt::before { border-color: var(--tinte); }
 .knapp .brief .neu, .knapp .brief .gut .alt { visibility: hidden; }
 .knapp .brief .gut .neu { visibility: visible; }
@@ -314,7 +315,7 @@
 @media (min-width: 1000px) { .stimme { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: center; } }
 
 /* ---------- Kette ---------- */
-.kette { background: var(--vanta); color: var(--bone); padding: var(--abschnitt) 0; position: relative; --luft: clamp(68px, 7vw, 120px); }
+.kette { background: var(--vanta); color: var(--bone); padding: var(--abschnitt) 0; position: relative; --luft: clamp(68px, min(7vw, 13svh), 120px); }
 .k-text { padding: 0 var(--rand); display: grid; gap: 18px; }
 .k-text p { max-width: 34em; color: var(--stein); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); }
 /* Die Bühne bleibt stehen, je ein Stück Weg lässt die Kette einen Schritt weiterfallen (domino.js). Darunter bleibt Platz für die Schnur, die am Ende den Weg versperrt. */
@@ -396,9 +397,17 @@
   .k-schritte li.wartet::before { box-shadow: inset 0 0 0 2.5px var(--lime); scale: 1.35; }
 }
 @media (min-width: 1000px) {
-  .k-text { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(28px, 5vw, 96px); align-items: end; }
-  #anstossen { align-self: center; margin: -52px 0 0; }
-  .k-schritte { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; border: 0; }
+  /* Alles auf einen Blick: Überschrift und Text oben, darunter das Wort, die Steine, der Knopf und die Schritte. Die Steine liegen über die ganze Höhe dahinter. */
+  .kette { padding-top: 0; }
+  .flach #anstossen { margin-top: 28px; }
+  .k-bahn:not(.flach) .k-buehne { display: grid; grid-template: auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+  .k-buehne #domino { grid-area: 1 / 1 / 4 / 2; height: 100%; }
+  .k-text { grid-template-columns: max-content minmax(0, 34em); justify-content: space-between; column-gap: clamp(28px, 5vw, 96px); align-items: end; }
+  .k-buehne .k-text { grid-area: 1 / 1; position: relative; z-index: 1; padding-top: calc(var(--kopf) + clamp(8px, 2.4svh, 32px)); }
+  .k-buehne .k-text h2 { font-size: clamp(2.35rem, min(4.1vw, 8.2svh), 5.4rem); }
+  .k-buehne .k-wort { grid-area: 2 / 1; position: relative; top: 0; min-height: 1em; margin-top: clamp(10px, 3.4svh, 40px); font-size: clamp(1.625rem, min(2.9vw, 4.9svh), 3.25rem); }
+  #anstossen { grid-row: 4; align-self: center; justify-self: center; margin: -52px 0 0; }
+  .k-schritte { grid-row: 5; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; border: 0; }
   .k-schritte li { border-bottom: 0; border-top: 1px solid #55564e; line-height: 1.25; }
   .k-schritte li::before { bottom: auto; top: -2px; }
   .k-chef { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; }
