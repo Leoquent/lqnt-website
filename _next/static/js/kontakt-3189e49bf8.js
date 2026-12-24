@@ -16,7 +16,7 @@
     'Automatisierung': ['Wo geht bei Ihnen Zeit verloren?', ['Daten abtippen', 'Rechnungen und Belege', 'Termine abstimmen', 'Veraltete Software']],
     'Weiß ich noch nicht': null,
   };
-  const SPRECHZEITEN = { 1: [11, 20], 2: [11, 20], 3: [11, 20], 4: [11, 20], 5: [11, 15] }; // je Wochentag (1 = Montag), von und bis
+  const SPRECHZEITEN = { 1: [11, 12.5], 2: [18, 20], 3: [11, 12.5], 4: [18, 20], 5: [11, 12.5] }; // je Wochentag (1 = Montag), von und bis, 12.5 ist 12:30. Wie in server/termine/dienst.mjs
   const FEIERTAGE = ['1.1.', '1.5.', '3.10.', '1.11.', '24.12.', '25.12.', '26.12.', '31.12.'];
   // Tage ab Ostersonntag: Karfreitag, Ostermontag, Himmelfahrt, Pfingstmontag, Fronleichnam (NRW). Die Osterformel gilt bis 2048.
   const UM_OSTERN = [-2, 1, 39, 50, 60];
