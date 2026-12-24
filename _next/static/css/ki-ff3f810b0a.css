@@ -179,9 +179,6 @@
   .waage i { width: 20px; height: 12px; border-radius: 6px; left: calc(50% - 10px); top: 4px; transform: translateX(calc(var(--blase) * 48px)); }
   .schubs { bottom: calc(var(--rest) + 58px); left: calc(27.5% + 76px); transform: none; font-size: .875rem; } .schubs .weit { display: none; }
 }
-/* Am Handy schweben rechts oben Kontakt und Menü. Steht die Auswahl auf gleicher Höhe, läuft sie davor weich aus */
-@media (max-width: 999.98px) { :root.bis760 .betriebswahl { right: calc(var(--rand) + 104px); -webkit-mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); } }
-@media (max-width: 999.98px) and (max-height: 480px) { .betriebswahl { right: calc(var(--rand) + 104px); -webkit-mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); } }
 
 /* Wenig Platz (Handy): Frage oben, darunter das Blatt mit Zeichnung und der ganzen Liste. Punkt für Punkt wird durchgestrichen und erledigt.
    Darunter wechselt nur ein Satz: wie es heute läuft, was er gerade lernt, was am Ende bleibt. Ganz unten die Leiste von Heute bis Nachher. */
@@ -195,7 +192,8 @@
 .knapp .schreibtisch::before { content: ''; grid-area: 2 / 1 / 4 / 1; background: #fcfcf6; box-shadow: 0 1px 0 #c5caB6, 0 18px 40px -18px rgb(40 48 30 / .5); }
 .knapp #skizze { grid-area: 2 / 1; position: relative; }
 .knapp .brief { grid-area: 3 / 1; padding: .55em .8em .65em; font-size: var(--kartenschrift, 16px); }
-.knapp .brief p { display: grid; align-items: center; padding-left: 1.45em; }
+.knapp .brief p { display: grid; grid-template-columns: max-content; align-items: center; padding-left: 1.45em; white-space: nowrap; overflow: visible; }
+.knapp .brief p::before { top: calc(50% - .45em); } /* Mitte des Kästchens auf Mitte der Zeile */
 .knapp .brief p + p { margin-top: .2em; }
 .knapp .brief p > span { grid-area: 1 / 1; display: block; }
 .knapp .brief p.jetzt::before { border-color: var(--tinte); }

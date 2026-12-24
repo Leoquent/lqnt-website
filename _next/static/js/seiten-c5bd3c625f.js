@@ -22,13 +22,11 @@
     matchMedia('(min-width: 1000px)').addEventListener('change', () => schalte(false));
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && k.classList.contains('offen')) { schalte(false); menue.focus(); } });
     k.addEventListener('click', (e) => { if (e.target.closest('.wege a, .marke') && k.classList.contains('offen')) schalte(false); });
-    const schmal = matchMedia('(max-width: 999.98px)'); // Handy: Die Leiste steht nur ganz oben, danach bleiben Kontakt und Menü
     LQ.beimScrollen(document.body, () => {
       const y = Math.max(0, scrollY), d = y - y0;
       y0 = y;
       weg = Math.sign(d) === Math.sign(weg) ? weg + d : d;
-      if (schmal.matches) { if (y > 56) k.classList.add('weg'); else if (y < 28) k.classList.remove('weg'); }
-      else if (y < 80) k.classList.remove('weg'); else if (weg > 14) k.classList.add('weg'); else if (weg < -14) k.classList.remove('weg');
+      if (y < 80) k.classList.remove('weg'); else if (weg > 14) k.classList.add('weg'); else if (weg < -14) k.classList.remove('weg');
       k.classList.toggle('fest', y > 80);
       if (k.classList.contains('offen')) return;
       unter = document.elementsFromPoint(innerWidth / 2, k.offsetHeight / 2 + 1).map((e) => e.closest('[data-grund]')).find(Boolean);
