@@ -78,45 +78,41 @@
 }
 @media (min-width: 1000px) and (max-width: 1279.98px) { .wd-form { grid-template-columns: minmax(0, 1fr) 37vw; column-gap: 24px; } .wd-lead { gap: 12px; padding-bottom: 6px; } .wd-lead p:first-child { font-size: 1.0625rem; line-height: 1.4; } }
 
-/* ---------- Vier Ideen: Jede Website schiebt sich beim Scrollen über die vorige ---------- */
+/* ---------- Vier Ideen: Jeder Header schiebt sich beim Scrollen über den vorigen ---------- */
 
-/* So läuft jedes Beispiel: Der Header (.idee) füllt den Bildschirm und bleibt für --lauf stehen, solange spielt er. Dann läuft die Seite weiter,
-   wie eine echte es täte: um --weiter, bis ihre nächste Sektion (.folge) einmal ganz zu sehen war. So bleibt sie stehen, und die nächste Website kommt darüber.
-   --b      Höhe eines Headers: der Bildschirm ohne die Zeile des Browsers, am Computer steht sie oben (--oben)
-   --blick  so viel von der Sektion ist am Handy schon unter dem Header zu sehen, über der Leiste
-   --unten  Abstand dieser Kante vom unteren Rand. Fährt das Handy seine Browserleiste ein, wird der Bildschirm um --spiel höher:
-            Dann zeigt sich mehr von der Sektion, und es springt nichts.
-   Alle vier stehen gleich lang. Kürzer oder länger macht --lauf nur ein Skript (LQ.abkuerzen, LQ.abwarten in js/grund.js). */
+/* So läuft jedes Beispiel: Der Header (.idee) füllt den Bildschirm und bleibt für --lauf stehen, solange spielt er. Dann schiebt sich sofort der nächste darüber.
+   Alle vier stehen gleich lang. Kürzer oder länger macht --lauf nur ein Skript (LQ.abkuerzen, LQ.abwarten in js/grund.js).
+   --b      Höhe eines Headers: der Bildschirm ohne die Reiter, am Computer stehen sie oben (--oben)
+   Am Handy endet der Header an einer festen Kante. Darunter schaut ein Stück der Seite hervor, die es zu ihm geben könnte (.folge), die Leiste schneidet sie an:
+   --blick  so viel ist davon immer zu sehen
+   --unten  Abstand der Kante vom unteren Rand. Fährt das Handy seine Browserleiste ein, wird der Bildschirm um --spiel höher:
+            Dann zeigt sich mehr davon, und es springt nichts. */
 .ideen {
   position: relative; display: flex; flex-direction: column; overflow-anchor: none;
-  --oben: 0px; --leiste: 66px; --spiel: calc(100lvh - 100svh); --blick: clamp(64px, 15svh, 260px); --luft: 16px;
-  --unten: calc(var(--leiste) + var(--spiel) + var(--blick)); --b: calc(100lvh - var(--oben)); --hoch: calc(.76 * (100svh - var(--leiste)));
+  --oben: 0px; --leiste: 66px; --spiel: calc(100lvh - 100svh); --blick: clamp(64px, 15svh, 260px);
+  --unten: calc(var(--leiste) + var(--spiel) + var(--blick)); --b: calc(100lvh - var(--oben));
 }
-@media (max-height: 480px) and (orientation: landscape) { .ideen { --blick: 34px; --hoch: 200svh; } } /* hier ist eine Sektion höher als der Bildschirm, sie läuft einmal ganz durch */
-@media (min-width: 900px) and (min-height: 481px) { .ideen { --oben: 54px; --leiste: 0px; --blick: 0px; --unten: 0px; --luft: min(44px, 5svh); --hoch: calc(.76 * (100svh - 54px)); } .ideen [data-idee=heizung] { --luft: 0px; } }
-.akt {
-  position: relative; flex: none; scroll-margin-top: var(--oben); --lauf: calc(1.2 * var(--b));
-  --weiter: max(0px, min(var(--sektion, 60svh) + var(--luft), var(--hoch)) - var(--blick)); /* --sektion: Höhe der Sektion, gemessen in js/ideen.js */
-  height: calc(var(--lauf) + var(--weiter) + 2 * var(--b));
-}
+@media (max-height: 480px) and (orientation: landscape) { .ideen { --blick: 34px; } }
+.akt { position: relative; flex: none; scroll-margin-top: var(--oben); --lauf: calc(1.2 * var(--b)); height: calc(var(--lauf) + 2 * var(--b)); }
 .akt + .akt { margin-top: calc(-1 * var(--b)); }
-.akt:last-child { height: calc(var(--lauf) + var(--weiter) + var(--b)); }
-.i-seite { position: sticky; top: calc(var(--oben) - var(--lauf) - var(--weiter)); display: grid; grid-template: 100% / 100%; height: calc(var(--lauf) + var(--weiter) + var(--b)); }
-.i-lauf { grid-area: 1 / 1; height: calc(var(--lauf) + var(--b)); }
+.akt:last-child { height: calc(var(--lauf) + var(--b)); }
 .idee { position: sticky; top: var(--oben); height: var(--b); overflow: hidden; border-top: 3px solid var(--lime); }
-@media (min-width: 900px) and (min-height: 481px) { .idee { border-top: 0; box-shadow: 0 0 32px 16px rgb(0 0 0 / .4); } }
-.folge { grid-area: 1 / 1; position: sticky; top: calc(100lvh - var(--unten)); margin-top: calc(var(--b) - var(--unten)); height: calc(var(--weiter) + var(--unten)); overflow: hidden; }
+.folge { position: absolute; z-index: 4; left: 0; right: 0; top: calc(100% - var(--unten)); bottom: 0; overflow: hidden; }
+@media (min-width: 900px) and (min-height: 481px) {
+  .ideen { --oben: 54px; --leiste: 0px; --blick: 0px; --unten: 0px; }
+  .idee { border-top: 0; box-shadow: 0 0 32px 16px rgb(0 0 0 / .4); }
+  .folge { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { /* nichts bleibt stehen, nichts schiebt sich über etwas anderes */
-  .ideen { --unten: 0px; }
-  .ideen :is(.akt, .i-lauf, .folge) { height: auto; margin-top: 0; }
-  .ideen .i-seite { display: block; position: static; height: auto; }
-  .ideen .idee { position: relative; top: 0; height: calc(100svh - var(--oben) - var(--leiste) - var(--blick)); }
-  .ideen .folge { position: relative; top: 0; padding-bottom: 28px; }
+  .ideen { --unten: var(--blick); }
+  .ideen .akt { height: auto; margin-top: 0; }
+  .ideen .idee { position: relative; top: 0; height: calc(100svh - var(--oben) - var(--leiste)); }
 }
 .idee canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .i-kopf { position: relative; z-index: 5; display: flex; align-items: center; gap: clamp(10px, 2.4vw, 40px); min-height: 58px; padding: 0 var(--rand); font-size: 1.0625rem; font-weight: 500; line-height: 1.1; }
-.i-kopf b { margin-right: auto; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.1; padding-bottom: .1em; }
-/* Das Menü gehört zum Beispiel. Am Handy klappt es auf, die Wörter darin sind Kulisse (js/ideen.js). */
+.i-kopf > b { margin: -.2em auto 0 0; padding-top: .2em; /* sonst fehlen die Punkte auf Ä, Ö und Ü */ font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.1; padding-bottom: .1em; }
+/* Das Menü gehört zum Beispiel. Am Handy klappt es auf, die Wörter darin sind Kulisse (js/ideen.js). Am Computer spielt es mit, das steht weiter unten. */
+.i-zeichen, .i-fach { display: none; }
 .i-wahl { position: absolute; z-index: -1; left: 0; right: 0; top: 100%; display: grid; padding: 0 var(--rand) 10px; background: var(--tafel); color: var(--tinte); font-size: 1.375rem; font-weight: 600; box-shadow: 0 18px 30px rgb(0 0 0 / .28); visibility: hidden; opacity: 0; translate: 0 -14px; transition: opacity .2s, translate .3s var(--sanft), visibility 0s .3s; }
 .i-wahl span { padding: 12px 0 13px; border-top: 1px solid var(--strich); }
 .i-menue { flex: none; display: grid; gap: 5px; align-content: center; width: 44px; height: 44px; margin-right: -8px; padding: 0 8px; background: none; border: 0; color: inherit; cursor: pointer; }
@@ -126,11 +122,6 @@
 .i-offen .i-menue i:nth-child(2) { opacity: 0; }
 .i-offen .i-menue i:nth-child(3) { transform: translateY(calc(-1 * var(--dick, 2.5px) - 5px)) rotate(-45deg); }
 .i-offen { background: var(--tafel) !important; color: var(--tinte); }
-@media (min-width: 900px) and (min-height: 481px) {
-  .i-menue { display: none; }
-  .i-wahl { position: static; display: flex; gap: clamp(18px, 2.2vw, 40px); padding: 0; background: none; color: inherit; font-size: inherit; font-weight: inherit; box-shadow: none; visibility: visible; opacity: 1; translate: none; }
-  .i-wahl span { padding: 0; border: 0; }
-}
 .i-kopf a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; padding: 0 14px; border: 1.5px solid; text-decoration: none; }
 .i-kopf a:hover { text-decoration: underline; text-underline-offset: .25em; }
 .i-kopf a:focus-visible { outline-color: currentColor; }
@@ -140,9 +131,10 @@
 /* Handy im Querformat: jeder Punkt Höhe zählt */
 @media (max-height: 480px) and (orientation: landscape) { .i-kopf { min-height: 50px; } .i-kopf a { min-height: 38px; } .i-wahl { grid-template-columns: 1fr 1fr; column-gap: 32px; font-size: 1.125rem; } .i-wahl span { padding: 8px 0; } }
 
-/* Die Leiste zu den vier Beispielen. Am Handy steht sie unten: welches gerade läuft, der Name als Adresse, Weiter.
-   Am Computer steht sie oben und sieht aus wie die Zeile eines Browsers: vier Reiter, die Adresse, Weiter. So ist klar, dass hier fremde Websites laufen.
-   Die Adresse ist zugleich das Feld für den Firmennamen: .l-adresse zeigt, was js/ideen.js daraus macht, wer hineintippt, sieht das Feld selbst. */
+/* Die Leiste zu den vier Beispielen. Am Handy steht sie unten: welches gerade läuft, das Feld für den Firmennamen, Weiter.
+   Am Computer steht sie oben und hat für jedes Beispiel einen Reiter in dessen Farbe. Kommt beim Hochscrollen das Menü von leoquent,
+   legt es sich genau darüber (.kopf.knapp). So ist oben immer nur eine Zeile, die nicht zum Beispiel gehört. */
+.kopf.knapp { background: rgb(5 5 5 / .996); } /* was darunter liegt, scheint nicht durch */
 .leiste {
   order: 1; position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 14px; height: var(--leiste); padding: 0 var(--rand);
   background: rgb(5 5 5 / .985); color: var(--bone); border-top: 1px solid var(--linie); font-size: .875rem; line-height: 1.25;
@@ -150,43 +142,39 @@
 .leiste p { flex: none; }
 .l-nr { font-weight: 600; color: var(--lime); }
 .l-text, .l-reiter { display: none; }
-.l-name { flex: 1 1 0; min-width: 0; position: relative; height: 40px; background: #1d1f1b; font-size: 1rem; line-height: 1.3; cursor: text; }
-.l-name input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 10px; background: #24271c; border: 0; border-radius: 0; color: var(--bone); caret-color: var(--lime); font-size: 1.0625rem; font-weight: 500; text-align: center; opacity: 0; }
-.l-name input:focus { opacity: 1; outline: 2px solid var(--lime); outline-offset: -2px; }
+.l-name { flex: 1 1 0; display: block; }
+.l-name span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.l-name input { width: 100%; min-height: 44px; padding: 0; background: none; border: 0; border-bottom: 2px solid var(--lime); border-radius: 0; font-size: 1.0625rem; font-weight: 500; caret-color: var(--lime); }
 .l-name input::placeholder { color: var(--stein); opacity: 1; }
-.l-adresse { display: flex; align-items: center; justify-content: center; height: 100%; padding: 0 10px; white-space: nowrap; }
-.l-adresse i { font-style: normal; color: #8d8f85; }
-.l-adresse b { min-width: 0; margin-top: 3px; padding-bottom: 1px; overflow: hidden; text-overflow: ellipsis; border-bottom: 2px solid var(--lime); font-weight: 500; }
-.l-adresse i:first-child { display: none; }
+.l-name input:focus { outline: 0; background: #1a1c12; }
 .l-weiter { display: inline-flex; align-items: center; min-height: 48px; font-size: 1.0625rem; font-weight: 600; color: var(--lime); text-underline-offset: .25em; }
 @media (min-width: 760px) {
   .leiste { font-size: 1.0625rem; gap: clamp(20px, 3vw, 48px); }
   .leiste p { flex: 1 1 auto; } .l-nr { margin-right: 10px; }
-  .l-name { flex: 0 1 340px; }
+  .l-name { flex: 0 1 300px; display: flex; align-items: center; gap: 12px; }
+  .l-name span { flex: none; position: static; width: auto; height: auto; clip-path: none; color: var(--stein); white-space: nowrap; }
 }
 @media (min-width: 760px) and (min-height: 481px) { .l-text { display: inline; } }
 @media (min-width: 900px) and (min-height: 481px) {
-  .leiste { order: 0; top: 0; bottom: auto; align-items: stretch; gap: clamp(14px, 1.8vw, 30px); height: var(--oben); padding: 7px var(--rand) 0 clamp(14px, 1.4vw, 24px); background: rgb(11 12 13 / .996); border: 0; font-size: 1rem; line-height: 1; transition: top .45s var(--sanft); }
-  .kopf:not(.weg) ~ main .leiste { top: var(--kopf); } /* beim Hochscrollen kommt das Menü von leoquent, die Zeile rückt darunter */
-  .leiste::before { content: ''; flex: none; width: 49px; background: radial-gradient(circle, var(--lime) 5px, transparent 5.8px) 0 50% / 12px 12px no-repeat, radial-gradient(circle, #3b3d37 5px, transparent 5.8px) 50% 50% / 12px 12px no-repeat, radial-gradient(circle, #3b3d37 5px, transparent 5.8px) 100% 50% / 12px 12px no-repeat; }
+  .leiste { order: 0; top: 0; bottom: auto; gap: clamp(20px, 2.4vw, 40px); height: var(--oben); padding: 0 var(--rand) 0 clamp(14px, 1.4vw, 24px); background: rgb(11 12 13 / .996); border: 0; font-size: 1rem; line-height: 1; }
   .leiste p { display: none; }
-  .l-reiter { flex: none; display: flex; gap: 2px; }
-  .l-reiter a { position: relative; display: flex; align-items: center; padding: 0 clamp(12px, 1.35vw, 22px); color: #a9aba1; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .l-reiter { flex: 1 1 auto; align-self: flex-end; display: flex; gap: 2px; height: 47px; }
+  .l-reiter a { position: relative; display: flex; align-items: center; padding: 0 clamp(14px, 1.6vw, 26px); color: #a9aba1; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .l-reiter a:hover { color: var(--bone); background: #1a1c18; }
   .l-reiter a:focus-visible { outline-offset: -3px; }
   .l-reiter a[aria-current] { background: var(--tafel); color: var(--tinte); } /* der Reiter hat die Farbe der Website, die darin läuft */
-  .l-reiter a[aria-current]::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--lime); transform: scaleX(var(--stand, 0)); transform-origin: 0 0; } /* wie weit man ist, wie der Ladebalken eines Browsers */
+  .l-reiter a[aria-current]::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--lime); transform: scaleX(var(--stand, 0)); transform-origin: 0 0; } /* wie weit man ist */
   .l-reiter a:nth-child(1) { --tafel: #e4dcc8; --tinte: #29231c; }
   .l-reiter a:nth-child(2) { --tafel: #3a2c15; --tinte: #f6ecd8; }
   .l-reiter a:nth-child(3) { --tafel: linear-gradient(rgb(122 28 8 / var(--w, 0)) 0 0) #14496f; --tinte: #fff1da; }
   .l-reiter a:nth-child(4) { --tafel: #dccfb4; --tinte: #2b1a0d; }
-  .l-name { flex: 1 1 0; align-self: center; height: 34px; margin-bottom: 6px; font-size: 1.0625rem; }
-  .l-adresse i:first-child { display: inline; }
-  .l-weiter { min-height: 0; margin-bottom: 6px; }
+  .l-name { flex-basis: 320px; } .l-name input { min-height: 34px; }
+  .l-weiter { min-height: 44px; }
+  .kopf.knapp { --kopf: 54px; }
 }
 
 /* 1. Maler */
-[data-idee=maler] { --farbe: #c8402a; } /* setzt js/maler.js am ganzen Beispiel, die Sektion darunter nimmt sie mit */
+[data-idee=maler] { --farbe: #c8402a; --auf: #fff; } /* die Wandfarbe und die Schrift darauf, setzt js/maler.js am ganzen Beispiel */
 .maler { --tafel: #efe6d3; --tinte: #29231c; --strich: rgb(41 35 28 / .18); display: flex; flex-direction: column; padding-bottom: var(--unten); background: #211f1c; color: #f3ede1; font-family: Pinsel, sans-serif; }
 .maler .i-kopf { background: rgb(232 223 203 / .985); color: #29231c; box-shadow: 0 3px 10px rgb(30 15 5 / .3); }
 .maler .i-kopf a { background: var(--farbe); border-color: var(--farbe); color: #fff; transition: background-color .35s, border-color .35s; }
@@ -615,9 +603,9 @@
 /* 2. Elektro: Wand, Schrift, Lampe und Schalter malt die Grafikkarte (js/elektro.js), hier stehen nur die Texte davor.
    --hoch sagt dem Skript, ob der Name neben oder unter dem Spruch sitzt. --nx und --fuss kommen von dort zurück. */
 .elektro { --hoch: 0; --tafel: #0b0c0f; --tinte: #f6ecd8; --strich: rgb(246 236 216 / .18); --dick: 3px; padding-bottom: var(--unten); background: rgb(7 8 10 / .996); color: #f6ecd8; font-family: Schild, Impact, sans-serif; touch-action: pan-y; }
-.elektro .rohbau { height: calc(100% - var(--unten)); }
+.elektro .rohbau { height: calc(100% - var(--unten)); opacity: .996; } /* ganz deckend schnitte sie in Chrome die Wand des Malers oben ab, während sie sich darüberschiebt */
 .elektro .i-kopf { font-size: 1.25rem; font-weight: 700; letter-spacing: .01em; }
-.elektro .i-kopf b { padding-bottom: 0; clip-path: inset(0 0 .1em); font-weight: 900; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); text-transform: uppercase; letter-spacing: 0; }
+.elektro .i-kopf > b { padding-bottom: 0; clip-path: inset(0 0 .1em); font-weight: 900; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); text-transform: uppercase; letter-spacing: 0; }
 .elektro .i-kopf a { border-color: rgb(246 236 216 / .55); transition: background-color .5s, border-color .5s, color .5s; }
 .an .elektro .i-kopf a { background: #0b0a08; border-color: #0b0a08; color: #ffcf6b; }
 .elektro .i-fuss { position: absolute; left: var(--nx, 54%); right: var(--rand); bottom: calc(var(--unten) + var(--fuss, 5vh)); align-items: flex-end; }
@@ -654,7 +642,7 @@
 .warm .heizung { --tafel: #6d1a08; --tinte: #fff3dd; --strich: rgb(255 243 221 / .2); color: #fff3dd; }
 .heizung .luft { height: calc(100% - var(--unten)); }
 .heizung .i-kopf, .heizung .i-fuss > p { font-weight: 600; }
-.heizung .i-kopf b { font-weight: 700; }
+.heizung .i-kopf > b { font-weight: 700; }
 .heizung .i-kopf a { border-color: rgb(234 246 255 / .6); }
 .h-name { position: relative; z-index: 2; margin: clamp(10px, 2.4svh, 26px) var(--rand) 0; height: .74em; text-align: center; font-family: Dehnung, sans-serif; line-height: .74; white-space: nowrap; text-transform: uppercase; text-shadow: 0 0 .5em rgb(4 20 40 / .5); transition: text-shadow .8s; }
 .h-name b { display: inline-block; font-weight: inherit; }
@@ -687,8 +675,7 @@
 /* 4. Zimmerei */
 .zimmerei { --tafel: #e7dcc3; --tinte: #2b1a0d; --strich: rgb(43 26 13 / .18); --dick: 4px; background: rgb(220 207 180 / .996); color: #2b1a0d; font-family: Rohr, sans-serif; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .zimmerei:active { cursor: grabbing; }
-.zimmerei .i-kopf b { font-weight: 700; }
-@media (min-width: 900px) and (max-width: 1240px) { .zimmerei .i-kopf b { max-width: 48%; } .zimmerei .i-wahl span:nth-child(3) { display: none; } } /* sonst stünde der Richtbaum im Menü */
+.zimmerei .i-kopf > b { font-weight: 700; }
 .zimmerei h2 { position: absolute; inset: 0 0 var(--unten); display: grid; place-items: start center; padding-top: clamp(64px, 11svh, 110px); font-family: Klotz, Rockwell, serif; font-weight: 400; font-size: min(33vw, 48svh); line-height: .86; letter-spacing: -.025em; color: #cbb68f; white-space: nowrap; transition: color .7s; }
 .zimmerei.steht h2 { color: #6b4420; }
 .zimmerei canvas { height: calc(100% - var(--unten)); }
@@ -700,39 +687,184 @@
 .brett { position: absolute; left: 0; right: 0; bottom: var(--unten); height: var(--bohle); display: grid; place-items: center; overflow: hidden; white-space: nowrap; font: 400 min(10vw, 10.5svh)/1 Klotz, Rockwell, serif; color: #35190a; background: linear-gradient(rgb(255 236 200 / .35), transparent 12% 82%, rgb(90 50 15 / .28)), repeating-linear-gradient(1.2deg, rgb(120 72 28 / .16) 0 2px, transparent 2px 9px, rgb(120 72 28 / .09) 9px 11px, transparent 11px 23px), #d2ab74; }
 @media (max-width: 759.98px) { .zimmerei h2 { padding-top: 15svh; } }
 
-/* ---------- Unter jedem Header die Seite, die es zu ihm geben könnte ---------- */
+/* ---------- Die Menüs der vier Beispiele am Computer (js/ideen.js) ---------- */
 
-/* Eine Sektion in voller Größe, gestaltet, wie eine echte Website sie hätte. Wann sie zu sehen ist, steht oben beim Gerüst.
-   Was im Header geschieht, setzt sich darin fort: die gewählte Farbe, der Strom, die Wärme.
+/* Kulisse, die mitspielt: Steht die Maus auf einem Wort (.i-hier), klappt darunter das Fach auf (.i-auf) und zeigt, was dazugehört (.i-an).
+   --mx und --mb sagen, wo das Wort steht und wie breit es ist. Ein Klick tut nichts, nur „Anfragen“ führt zum Formular.
+   Jeder Betrieb hat sein eigenes: Der Maler streicht, beim Elektriker geht Licht an, in der Heizung wird es warm, in der Zimmerei wird gemessen. */
+@media (min-width: 900px) and (min-height: 481px) {
+  .i-menue { display: none; }
+  .i-kopf { gap: 0; }
+  .i-kopf > a { position: relative; isolation: isolate; min-height: 44px; padding: 0 18px; }
+  .i-kopf > a:hover { text-decoration: none; }
+  .i-kopf > a::before { content: ''; position: absolute; z-index: -1; inset: -1.5px; }
+  .i-zeichen { flex: none; display: block; width: 38px; height: 38px; margin-right: 12px; }
+  .i-zeichen svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .i-wahl {
+    position: relative; inset: auto; z-index: auto; flex: none; align-self: stretch; display: flex; margin: 0 clamp(8px, 1.2vw, 22px); padding: 0; background: none; color: inherit;
+    font-size: inherit; font-weight: inherit; box-shadow: none; visibility: visible; opacity: 1; translate: none; transition: none; cursor: default; user-select: none; -webkit-user-select: none;
+  }
+  .i-wahl span { position: relative; isolation: isolate; display: flex; align-items: center; padding: 0 clamp(9px, 1.15vw, 21px); border: 0; white-space: nowrap; cursor: pointer; }
+  .i-wahl span:not(:last-child)::after { content: ''; width: 7px; height: 7px; margin: -4px 0 0 9px; border: solid; border-width: 0 1.75px 1.75px 0; rotate: 45deg; opacity: .6; transition: rotate .3s var(--sanft), translate .3s var(--sanft), opacity .2s; }
+  .i-wahl .i-hier:not(:last-child)::after { opacity: 1; }
+  .i-auf .i-wahl .i-hier:not(:last-child)::after { rotate: 225deg; translate: 0 3px; }
+  .i-fach { position: absolute; top: 100%; right: var(--rand); display: grid; margin: 0; padding: 0; list-style: none; font-size: 1rem; line-height: 1.4; visibility: hidden; cursor: default; user-select: none; -webkit-user-select: none; }
+  .i-auf .i-fach { visibility: visible; }
+  .i-fach :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+  .i-fach p { text-wrap: wrap; }
+
+  /* Maler: Das Wort wird in der Wandfarbe übergestrichen, im Fach die Wände, um die es geht. Was gestrichen ist, bleibt es, bis das Fach zugeht */
+  .maler .i-zeichen path:first-child { fill: var(--farbe); transition: fill .35s; } .maler .i-zeichen path + path { fill: #f3d06c; stroke: rgb(41 35 28 / .3); stroke-width: .7; }
+  .maler { --pinsel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M6 3.8C15 3.8 15 2.9 24 2.9C33 2.9 33 2.2 42 2.2C51 2.2 51 1.7 60 1.7C68 1.7 68 1.2 76 1.2C83 1.2 83 3.3 90 3.3C95.8 3 97.8 4 97.8 5.1S94.8 7 87.7 7.2C94.6 7.2 96.6 8.2 96.6 9.3S93.6 11.2 87.7 11.4C96.6 11.4 98.6 12.5 98.6 13.5S95.6 15.4 87.6 15.6C92.4 15.6 94.4 16.7 94.4 17.7S91.4 19.6 88.8 19.8C93.6 19.8 95.6 20.9 95.6 21.9S92.6 23.8 88 24C97.2 24 99.2 25.1 99.2 26.1S96.2 28 88.3 28.2C90.8 28.2 92.8 29.2 92.8 30.3S89.8 32.2 89.2 32.4C93.4 32.4 95.4 33.4 95.4 34.5S92.4 36.4 90 36.6C83 36.6 83 38.1 76 38.1C67 38.1 67 37.1 58 37.1C49 37.1 49 36.6 40 36.6C31 36.6 31 38 22 38C14 38 14 36.8 6 36.8C2 35.8 0.9 32 1.1 28S0.2 22 2 18S0.3 4.4 6 3.8ZM81.2 11.6Q88.9 11.1 96.7 11.6Q88.9 12.2 81.2 11.6ZM73.3 31.5Q82.9 31 92.5 31.5Q82.9 32 73.3 31.5ZM77.8 28.6Q86.2 27.9 94.5 28.6Q86.2 29.2 77.8 28.6ZM77.2 22.8Q83.7 22.4 90.2 22.8Q83.7 23.3 77.2 22.8ZM84.1 30.6Q89.1 30.1 94.1 30.6Q89.1 31.1 84.1 30.6Z'/%3E%3C/svg%3E"); }
+  .maler .i-wahl span { transition: color .16s; }
+  .maler .i-wahl span::before {
+    content: ''; position: absolute; z-index: -1; inset: calc(50% - 20px) -2px; background: var(--farbe); -webkit-mask: var(--pinsel) 0 0 / 100% 100% no-repeat; mask: var(--pinsel) 0 0 / 100% 100% no-repeat;
+    clip-path: inset(0 100% 0 0); opacity: 0; transition: opacity .2s, clip-path 0s .2s, background-color .35s;
+  }
+  .maler .i-wahl .i-hier { color: var(--auf); transition-delay: .07s; } /* erst, wenn der Pinsel am Wort vorbei ist */
+  .maler .i-wahl .i-hier::before { clip-path: inset(0); opacity: 1; transition: clip-path .36s cubic-bezier(.35, 0, .3, 1), opacity 0s, background-color .35s; }
+  .maler .i-kopf > a { color: var(--auf); }
+  .maler .i-kopf > a::before { background: #29231c; clip-path: inset(0 100% 0 0); transition: clip-path .3s cubic-bezier(.35, 0, .3, 1); }
+  .maler .i-kopf > a:hover { color: #fff; } .maler .i-kopf > a:hover::before { clip-path: inset(0); }
+  .maler .i-fach {
+    left: 0; right: 0; grid-template: auto 1fr / 23% minmax(0, 1fr); padding: clamp(18px, 3svh, 32px) var(--rand) clamp(14px, 2.2svh, 24px); background: rgb(243 237 225 / .996);
+    box-shadow: inset 0 1px 0 rgb(41 35 28 / .16), 0 14px 30px rgb(30 15 5 / .34); clip-path: inset(0 0 100% 0); transition: clip-path .28s cubic-bezier(.5, 0, .7, .4), visibility 0s .28s;
+  }
+  .maler .i-auf .i-fach { clip-path: inset(0 0 -60px 0); transition: clip-path .5s var(--sanft), visibility 0s; }
+  .maler .i-titel { font-size: clamp(1.75rem, 2.9vw, 3.25rem); line-height: 1.05; font-weight: 700; }
+  .maler .i-satz { padding-top: .5em; font-size: 1.0625rem; line-height: 1.35; }
+  .maler .i-fach ul { grid-area: 1 / 2 / 3 / 3; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 24px); }
+  .maler .i-fach .fo-foto { height: clamp(140px, 28svh, 320px); background: #bdb5a8; }
+  .maler .i-fach .fo-foto::before { content: ''; position: absolute; inset: 0; background: var(--farbe); clip-path: inset(0 100% 0 0); transition: clip-path 0s .3s, background-color .4s calc(.07s * var(--nr)); }
+  .maler .i-fach .i-an .fo-foto::before { clip-path: inset(0); transition: clip-path .55s calc(.12s + .1s * var(--nr)) cubic-bezier(.4, 0, .3, 1), background-color .4s calc(.07s * var(--nr)); }
+  .maler .i-fach li p { padding-top: 8px; font-size: 1rem; font-weight: 500; }
+  .maler .i-fach img { transition: scale .6s var(--sanft); } .maler .i-fach li:hover img { scale: 1.05; }
+
+  /* Elektro: Das Wort zündet, und auf der Schiene darunter steht Strom an. Im Fach geht das Licht an, wo die Maus ist.
+     Die Taschenlampe folgt der Maus auch hierher, deshalb wird die Zeile dann dunkel. */
+  .elektro .i-kopf::before { content: ''; position: absolute; z-index: -1; inset: 0; background: rgb(13 14 17 / .992); opacity: 0; transition: opacity .2s; }
+  .elektro .i-wach::before { opacity: 1; } .an .elektro .i-wach > a { border-color: rgb(255 207 107 / .55); }
+  .elektro .i-kopf > b { line-height: 1; padding-top: .2em; margin: -.12em auto -.08em 0; } /* auch zwei Zeilen machen den Header nicht höher, und die Punkte auf Ä, Ö und Ü bleiben ganz */
+  .elektro .i-zeichen { position: relative; width: 30px; height: 30px; margin: 12px 13px 0 3px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #cdd5e0, #77808f 42%, #2b303a 88%); transform-origin: 50% -28px; }
+  .elektro .i-zeichen::before { content: ''; position: absolute; left: 10px; bottom: calc(100% - 2px); width: 10px; height: 6px; background: linear-gradient(90deg, #6d5320, #d9b35a 45%, #6d5320); }
+  .elektro .i-zeichen::after { content: ''; position: absolute; left: 14px; bottom: calc(100% + 4px); width: 2px; height: 30px; background: #6a5a3a; }
+  .an .elektro .i-zeichen, .elektro .i-wach .i-zeichen { background: radial-gradient(circle at 42% 38%, #fffdf4 20%, #ffe9b8 58%, #ffca66); box-shadow: 0 0 20px 5px rgb(255 190 80 / .5); }
+  .elektro .i-wach .i-zeichen { animation: i-pendelt 1.5s ease-out; }
+  .elektro .i-wahl span { transition: color .2s, text-shadow .2s; }
+  .elektro .i-wahl .i-hier { color: #ffe3a3; text-shadow: 0 0 .7em rgb(255 180 70 / .95), 0 0 .2em rgb(255 205 120 / .5); animation: i-zuendet .42s; }
+  .elektro .i-wahl span:not(:last-child)::after { border-width: 0 2.5px 2.5px 0; }
+  .elektro .i-wahl::before { content: ''; position: absolute; left: 0; bottom: 0; width: var(--mb); height: 3px; translate: var(--mx) 0; background: linear-gradient(90deg, rgb(255 190 80 / 0), #ffc65c 22%, #fff6e0 50%, #ffc65c 78%, rgb(255 190 80 / 0)); box-shadow: 0 0 16px 1px rgb(255 180 70 / .7); opacity: 0; transition: opacity .2s; }
+  .elektro .i-wach .i-wahl::before { opacity: 1; transition: opacity .2s, translate .32s var(--sanft), width .32s var(--sanft); }
+  .elektro .i-kopf > a::before { background: radial-gradient(circle at 50% 120%, #fff1cc, #ffcf6b 60%, #f2b040); box-shadow: 0 0 26px rgb(255 185 80 / .6); opacity: 0; }
+  .elektro .i-kopf > a:hover { border-color: #ffcf6b; color: #140d02; } .elektro .i-kopf > a:hover::before { opacity: 1; animation: i-zuendet .42s; }
+  .elektro .i-fach {
+    grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(64vw, 1180px); background: rgb(13 14 17 / .992); box-shadow: 0 0 0 1px rgb(246 236 216 / .16), 0 26px 50px rgb(0 0 0 / .6);
+    opacity: 0; translate: 0 -10px; transition: opacity .18s, translate .18s, visibility 0s .18s;
+  }
+  .elektro .i-auf .i-fach { opacity: 1; translate: none; transition: opacity .22s, translate .4s var(--sanft), visibility 0s; }
+  .elektro .i-fach li { padding: 14px 14px 18px; } .elektro .i-fach li + li { border-left: 1px solid rgb(246 236 216 / .13); }
+  .elektro .i-fach .fo-foto { height: clamp(120px, 21svh, 250px); }
+  .elektro .i-fach .fo-foto img { object-position: 50% 55%; }
+  .elektro .i-fach b { position: relative; display: block; margin: 14px 0 4px; padding-left: 21px; font: 800 1.375rem/1.1 Schild, Impact, sans-serif; }
+  .elektro .i-fach b::before { content: ''; position: absolute; left: 0; top: .32em; width: 10px; height: 10px; border-radius: 50%; background: #34382a; transition: background .2s, box-shadow .2s; }
+  .elektro .i-an b::before { background: var(--lime); box-shadow: 0 0 12px 1px rgb(204 255 0 / .7); }
+  .elektro .i-fach p { font: 450 1rem/1.4 Rohr, sans-serif; color: rgb(246 236 216 / .8); text-wrap: balance; }
+  .elektro .i-fach .i-an .fo-hell { opacity: 1; transition: opacity .05s calc(.1s * var(--nr)); animation: i-zuendet .5s calc(.1s * var(--nr)) backwards; }
+
+  /* Heizung: Wo die Maus steht, wird es warm. Im Fach taut das Bad auf */
+  .heizung .i-kopf::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -26px; background: linear-gradient(rgb(4 20 48 / .72), rgb(4 20 48 / .55) 55%, rgb(4 20 48 / 0)); opacity: calc(1 - var(--w)); pointer-events: none; } /* damit man die Wörter auch auf den Eisblumen liest */
+  .heizung .i-zeichen svg { fill: none; stroke: currentColor; stroke-width: 4; }
+  .heizung .i-zeichen circle { stroke-dasharray: 75 100; rotate: 135deg; transform-origin: 19px 19px; opacity: .42; }
+  .heizung .i-zeichen circle + circle { stroke: #ff9a3c; opacity: 1; stroke-dasharray: calc(75 * var(--w)) 100; }
+  .heizung .i-zeichen path { stroke-linecap: round; rotate: calc((var(--w) * 270 - 135) * 1deg); transform-origin: 19px 19px; }
+  .heizung .i-wahl span { transition: color .3s; }
+  .heizung .i-wahl .i-hier { color: #3b0f04; text-shadow: none; }
+  .heizung .i-wahl span:not(:last-child)::after { border-width: 0 2px 2px 0; opacity: .8; }
+  .heizung .i-wahl::before {
+    content: ''; position: absolute; left: 0; top: calc(50% - 21px); width: var(--mb); height: 42px; translate: var(--mx) 0; border-radius: 21px;
+    background: linear-gradient(#ffd08a, #ff8f36 55%, #f2661b); box-shadow: 0 0 30px rgb(255 130 40 / .6), inset 0 1.5px 0 rgb(255 255 255 / .6); opacity: 0; transition: opacity .25s;
+  }
+  .warm .heizung .i-wahl::before { background: linear-gradient(#fffaf0, #ffe2ad 70%, #ffd18a); }
+  .heizung .i-wach .i-wahl::before { opacity: 1; transition: opacity .2s, translate .45s cubic-bezier(.3, 1.35, .5, 1), width .45s cubic-bezier(.3, 1.35, .5, 1); }
+  .heizung .i-kopf > a { border-radius: 22px; padding: 0 20px; overflow: hidden; }
+  .heizung .i-kopf > a::before { background: linear-gradient(#ffd08a, #ff8f36 55%, #f2661b); translate: 0 100%; transition: translate .4s var(--sanft); }
+  .heizung .i-kopf > a:hover { border-color: #ff9a3c; color: #3b0f04; } .heizung .i-kopf > a:hover::before { translate: none; }
+  .heizung .i-fach {
+    top: calc(100% + 4px); grid-template-columns: 46% minmax(0, 1fr); width: min(54vw, 940px); overflow: hidden; border-radius: 22px; background: linear-gradient(rgb(109 26 8 / var(--w)) 0 0) #0d2c4c; color: #eaf6ff; box-shadow: 0 24px 50px rgb(2 12 28 / .5);
+    opacity: 0; scale: .97; translate: 0 -8px; transform-origin: 70% 0; transition: opacity .18s, scale .18s, translate .18s, visibility 0s .18s;
+  }
+  .warm .heizung .i-fach { color: #fff3dd; }
+  .heizung .i-auf .i-fach { opacity: 1; scale: 1; translate: none; transition: opacity .25s, scale .45s var(--sanft), translate .45s var(--sanft), visibility 0s; }
+  .heizung .i-kopf::after { content: ''; position: absolute; left: 40%; right: 0; top: 100%; height: 4px; } /* auf dem Weg ins Fach */
+  .heizung .i-fach .fo-foto { height: clamp(200px, 34svh, 380px); }
+  .heizung .i-fach .fo-foto img { object-position: 60% 50%; }
+  .heizung .i-fach .fo-taut { transition: opacity .3s; } .heizung .i-auf .fo-taut { opacity: 1; transition: opacity 1.8s .3s; }
+  .heizung .i-fach > div + div { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(16px, 2.6svh, 28px) clamp(10px, 1vw, 18px) clamp(10px, 1.6svh, 18px); }
+  .heizung .i-titel { padding: 0 14px; font-size: clamp(1.375rem, 1.9vw, 2rem); line-height: 1.15; font-weight: 700; }
+  .heizung .i-fach li { position: relative; isolation: isolate; padding: clamp(9px, 1.5svh, 15px) 14px; font-weight: 600; transition: color .2s; cursor: pointer; }
+  .heizung .i-fach li::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 14px; background: linear-gradient(#ffd08a, #ff8f36 55%, #f2661b); opacity: 0; scale: .96 .8; transition: opacity .2s, scale .3s var(--sanft); }
+  .warm .heizung .i-fach li::before { background: linear-gradient(#fffaf0, #ffe2ad 70%, #ffd18a); }
+  .heizung .i-fach .i-an { color: #3b0f04; } .heizung .i-fach .i-an::before { opacity: 1; scale: 1; }
+  .heizung .i-fach li::after { content: ''; position: absolute; right: 18px; top: calc(50% - 4px); width: 7px; height: 7px; border: solid; border-width: 1.75px 1.75px 0 0; rotate: 45deg; opacity: .6; transition: translate .3s var(--sanft); } .heizung .i-fach .i-an::after { opacity: 1; translate: 4px 0; }
+
+  /* Zimmerei: Unter das Wort kommt eine Maßlinie. Das Fach ist ein Plan, auch die Fotos darin bekommen ihr Maß */
+  .zimmerei .i-zeichen { width: 44px; }
+  .zimmerei .i-zeichen svg { fill: none; stroke: currentColor; stroke-width: 3; }
+  .zimmerei .i-zeichen path + path { stroke: #86a800; } .zimmerei .i-zeichen path:last-child { stroke-width: 2; opacity: 0; transition: opacity .4s; } .zimmerei.steht .i-zeichen path:last-child { opacity: 1; }
+  .zimmerei .i-kopf { cursor: default; } .zimmerei .i-kopf > b { max-width: 48%; }
+  .zimmerei .i-wahl span:not(:last-child)::after { border-width: 0 1.5px 1.5px 0; }
+  .zimmerei .i-wahl::before, .zimmerei .i-fach p::before {
+    --schraeg: linear-gradient(-45deg, transparent calc(50% - 1px), currentColor 0 calc(50% + 1px), transparent 0);
+    content: ''; height: 11px; background: var(--schraeg) 0 0 / 11px 11px no-repeat, var(--schraeg) 100% 0 / 11px 11px no-repeat, linear-gradient(currentColor 0 0) 50% 50% / 100% 1.5px no-repeat;
+  }
+  .zimmerei .i-wahl::before { position: absolute; left: 0; top: calc(50% + 14px); width: calc(var(--mb) - 14px); translate: calc(var(--mx) + 7px) 0; opacity: 0; transition: opacity .2s; }
+  .zimmerei .i-wach .i-wahl::before { opacity: 1; transition: opacity .15s, translate .38s var(--sanft), width .38s var(--sanft); }
+  .zimmerei .i-kopf > a::before { background: #2b1a0d; clip-path: inset(0 100% 0 0); transition: clip-path .32s var(--sanft); }
+  .zimmerei .i-kopf > a { transition: color .2s; } .zimmerei .i-kopf > a:hover { color: #f7f0e1; } .zimmerei .i-kopf > a:hover::before { clip-path: inset(0); }
+  .zimmerei .i-fach {
+    grid-template-columns: 1.15fr .85fr .8fr; gap: 0 clamp(18px, 2vw, 34px); width: min(62vw, 1100px); padding: clamp(16px, 2.4svh, 26px) clamp(18px, 1.8vw, 30px) clamp(12px, 1.8svh, 20px); background: #f7f0e1; box-shadow: inset 0 0 0 1.5px #2b1a0d, 0 20px 40px rgb(70 42 14 / .34);
+    opacity: 0; transform: perspective(1200px) rotateX(-22deg); transform-origin: 50% 0; transition: opacity .16s, transform .2s, visibility 0s .2s;
+  }
+  .zimmerei .i-auf .i-fach { opacity: 1; transform: none; transition: opacity .16s, transform .5s var(--sanft), visibility 0s; }
+  .zimmerei .i-fach > * { opacity: .5; transition: opacity .25s; } .zimmerei .i-fach > .i-an { opacity: 1; }
+  .zimmerei .i-fach .fo-foto { height: clamp(140px, 25svh, 290px); }
+  .zimmerei .i-fach p { position: relative; margin-top: 8px; text-align: center; }
+  .zimmerei .i-fach p::before { position: absolute; left: 0; right: 0; top: 6px; clip-path: inset(0 50%); transition: clip-path .25s; } .zimmerei .i-fach .i-an p::before { clip-path: inset(0); transition: clip-path .5s .1s var(--sanft); }
+  .zimmerei .i-fach p span { position: relative; padding: 0 10px; background: #f7f0e1; font-weight: 700; }
+  .zimmerei .i-fach ol { align-self: start; display: grid; gap: clamp(12px, 2.6svh, 28px); position: relative; padding: 4px 0 0 26px; font-weight: 700; }
+  .zimmerei .i-fach ol::before { content: ''; position: absolute; left: 5px; top: 14px; bottom: 11px; width: 1.5px; background: currentColor; clip-path: inset(0 0 100% 0); transition: clip-path .25s; } .zimmerei .i-fach ol.i-an::before { clip-path: inset(0); transition: clip-path .8s .1s linear; }
+  .zimmerei .i-fach li { position: relative; }
+  .zimmerei .i-fach li::before { content: ''; position: absolute; left: -26px; top: .35em; width: 11px; height: 11px; background: linear-gradient(-45deg, transparent calc(50% - 1px), currentColor 0 calc(50% + 1px), transparent 0); }
+}
+/* In kleineren Fenstern macht das Menü der Zimmerei Platz für den Richtbaum */
+@media (min-width: 900px) and (max-width: 1360px) and (min-height: 481px) {
+  .zimmerei .i-wahl span:nth-child(3), .zimmerei .i-fach ol { display: none; }
+  .zimmerei .i-fach { grid-template-columns: 1.15fr .85fr; }
+}
+@media (min-width: 900px) and (max-width: 1180px) and (min-height: 481px) { .zimmerei .i-wahl span { padding: 0 1.1vw; } .zimmerei .i-wahl span:not(:last-child)::after { display: none; } }
+@media (min-width: 900px) and (max-width: 980px) and (min-height: 481px) { .zimmerei .i-wahl span:last-child { display: none; } }
+@keyframes i-zuendet { 0%, 26%, 54% { opacity: .2; } 12%, 40%, 100% { opacity: 1; } }
+@keyframes i-pendelt { 0% { rotate: 0deg; } 18% { rotate: 9deg; } 42% { rotate: -6deg; } 66% { rotate: 3.5deg; } 84% { rotate: -1.5deg; } 100% { rotate: 0deg; } }
+
+/* ---------- Am Handy unter jedem Header: der Anfang der Seite, die es zu ihm geben könnte ---------- */
+
+/* Jeder Bereich ist in voller Größe gestaltet, wie ihn eine echte Website hätte. Zu sehen ist nur der Anfang: Die Leiste schneidet ihn an,
+   auf höheren Bildschirmen zeigt sich mehr. Was oben geschieht, setzt sich darin fort: die gewählte Farbe, der Strom, die Wärme.
    Reine Kulisse, vorgelesen und bedient wird nur der Header. Die Fotos sind erzeugt, nicht fotografiert (bilder/QUELLEN.md). */
-.folge { cursor: default; user-select: none; -webkit-user-select: none; font-size: 1.0625rem; font-weight: 450; line-height: 1.5; }
-.fo-inhalt { padding: 17px var(--rand) 0; }
+.folge { padding: 17px var(--rand) 0; cursor: default; user-select: none; -webkit-user-select: none; font-size: 1.0625rem; font-weight: 450; line-height: 1.5; }
 .folge ul { margin: 0; padding: 0; list-style: none; }
 .fo-titel { font-size: min(1.75rem, 7.2vw); line-height: 1.1; font-weight: 700; white-space: nowrap; }
-.fo-einl { display: none; }
 .fo-foto { position: relative; overflow: hidden; aspect-ratio: var(--form); background: rgb(128 116 100 / .24); }
 .fo-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-.ideen:not(.mit-fotos) .folge img { display: none; } /* erst kommen Schriften und Skripte (js/ideen.js) */
-@media (min-width: 900px) {
-  .folge { font-size: clamp(1.0625rem, .9rem + .3vw, 1.375rem); }
-  .fo-inhalt { padding-top: clamp(24px, 4svh, 60px); }
-  .fo-titel { font-size: min(3.2vw, 5rem); }
-  .fo-einl { display: block; }
-}
+.ideen:not(.mit-fotos) .fo-foto img { display: none; } /* erst kommen Schriften und Skripte (js/ideen.js) */
 
-/* Maler: vier Fotos in der Farbe, die oben gewählt ist. Die Wand ist im Bild durchsichtig, nur Licht und Schatten liegen darauf, die Farbe kommt vom Hintergrund */
+/* Maler: Fotos in der Farbe, die oben gewählt ist. Die Wand ist im Bild durchsichtig, nur Licht und Schatten liegen darauf, die Farbe kommt vom Hintergrund */
 .fo-farben { background: rgb(243 237 225 / .996); color: #29231c; font-family: Pinsel, sans-serif; }
 .fo-satz { position: absolute; right: var(--rand); top: 27px; font-size: min(.9375rem, 3.7vw); line-height: 1.2; }
 .fo-raeume { display: grid; grid-auto-flow: column; grid-auto-columns: 38vw; gap: 10px; }
 .folge .fo-raeume { padding-top: 14px; }
 .fo-raeume .fo-foto { --form: 560 / 627; background: var(--farbe); transition: background-color .4s calc(.09s * var(--nr)); }
 .fo-raeume p { padding-top: 9px; font-size: .9375em; }
-@media (max-width: 899px) { .fo-raeume li:nth-child(4) { display: none; } } /* stünde außerhalb und würde trotzdem geladen */
-@media (min-width: 900px) {
-  .fo-farben .fo-inhalt { display: grid; grid-template-columns: 21% minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .fo-satz { position: static; padding: .5em .8em 0 0; font-size: clamp(1rem, .9rem + .3vw, 1.25rem); }
-  .folge .fo-raeume { grid-area: 1 / 2 / 3 / 3; grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 28px); padding: 0; }
-}
 
 /* Elektro: große Karten in einer Reihe, die rechts aus dem Bild läuft. Mit dem Schalter oben gehen auch in den Fotos die Lichter an, eines nach dem anderen */
 .fo-strom { background: #0c0d10; color: #f6ecd8; font-family: Rohr, sans-serif; }
@@ -741,40 +873,23 @@
 .folge .fo-reihe { padding-top: 12px; }
 .fo-reihe .fo-foto { --form: 1.74; }
 .fo-reihe h3 { margin: 18px 0 4px; font: 800 1.75rem/1.05 Schild, Impact, sans-serif; }
-.fo-reihe li:nth-child(3) { display: none; } /* nur da, wo Platz dafür ist */
-@media (min-width: 768px) and (max-width: 899px), (min-width: 900px) and (min-aspect-ratio: 2/1) { .fo-reihe li:nth-child(3) { display: block; } }
+@media (max-width: 767.98px) { .fo-reihe li:nth-child(3) { display: none; } } /* stünde außerhalb und würde trotzdem geladen */
 .fo-hell { opacity: 0; transition: opacity .12s; }
 .an .fo-hell { opacity: 1; transition: opacity .5s calc(.84s + .16s * var(--nr)); }
-@media (min-width: 900px) {
-  .fo-strom .fo-inhalt { display: grid; grid-template-columns: 27% minmax(0, 1fr); }
-  .fo-strom .fo-titel { font-size: min(4.6vw, 9svh, 5.5rem); }
-  .fo-strom .fo-einl { max-width: 15em; padding-top: 10px; }
-  .folge .fo-reihe { grid-auto-columns: min(37vw, 74svh); gap: clamp(14px, 1.7vw, 34px); padding: 0; }
-  .fo-reihe .fo-foto { --form: 1.6; }
-  .fo-reihe h3 { font-size: clamp(1.75rem, 1rem + 1.4vw, 3rem); margin: 24px 0 6px; }
-}
 
-/* Heizung: das Bad als großes Foto, daneben der Text. Es taut mit dem Regler auf, in den Farben des Headers: Nacht und Eis, dann Glut */
+/* Heizung: das Bad als großes Foto. Es taut mit dem Regler auf, in den Farben des Headers: Nacht und Eis, dann Glut */
 .fo-waerme { background: #0a2440; color: #eaf6ff; font-family: Rohr, sans-serif; transition: color .8s; }
 .warm .fo-waerme { color: #fff1da; }
 .fo-waerme::before { content: ''; position: absolute; inset: 0; background: #4d1006; opacity: var(--w); }
-.fo-waerme .fo-inhalt { position: relative; }
+.fo-waerme > * { position: relative; }
 .fo-waerme .fo-foto { --form: 1.55; margin-top: 14px; border-radius: 12px; }
 .fo-taut { opacity: var(--w); }
-.fo-liste { display: none; }
-@media (min-width: 700px), (max-height: 480px) and (orientation: landscape) {
-  .fo-waerme .fo-inhalt { display: grid; grid-template-columns: 50% minmax(0, 1fr); align-items: start; padding: 0; }
+.fo-einl { display: none; }
+@media (min-width: 700px), (max-height: 480px) and (orientation: landscape) { /* daneben passt der Text */
+  .fo-waerme { display: grid; grid-template-columns: 50% minmax(0, 1fr); align-items: start; padding: 0; }
   .fo-waerme .fo-foto { --form: 1.5; grid-area: 1 / 1; margin: 0; border-radius: 0; }
   .fo-waerme .fo-kopf { grid-area: 1 / 2; padding: 17px var(--rand) 0 clamp(24px, 5vw, 96px); }
   .fo-waerme .fo-titel { font-size: 3.2vw; } .fo-waerme .fo-einl { display: block; padding-top: 10px; }
-}
-@media (min-width: 900px) {
-  .fo-waerme .fo-foto { width: 100%; max-height: calc(76svh - 42px); } /* auf sehr breiten Bildschirmen */
-  .fo-waerme .fo-titel { font-size: min(3.2vw, 5rem); }
-  .fo-waerme .fo-kopf { padding-top: clamp(24px, 4svh, 60px); }
-  .fo-waerme .fo-einl { max-width: 27em; padding-top: 14px; }
-  .folge .fo-liste { display: block; max-width: 27em; padding-top: 28px; font-weight: 600; }
-  .fo-liste li { padding: 13px 0; border-top: 1px solid rgb(255 241 218 / .26); }
 }
 
 /* Zimmerei: Überschrift und zwei versetzte Fotos auf Papier */
@@ -786,20 +901,11 @@
 .fo-werk .fo-foto { --form: 1; }
 .fo-werk .fo-foto img { object-position: 50% 0; }
 .fo-werk h3 { margin: 12px 0 0; font-weight: 700; font-size: 1.0625em; }
-@media (min-width: 900px) {
-  .fo-bau .fo-inhalt { display: grid; grid-template-columns: 31% minmax(0, 1fr); }
-  .fo-bau .fo-titel { max-width: 5.5em; font-size: min(1.1rem + 2.7vw, 5.8svh); line-height: 1; white-space: normal; }
-  .fo-bau .fo-einl { max-width: 17em; padding-top: 18px; }
-  .folge .fo-werk { grid-template-columns: 62fr 38fr; gap: clamp(16px, 2.2vw, 44px); padding: 0; }
-  .fo-werk li + li { padding-top: clamp(24px, 4svh, 60px); }
-  .fo-werk .fo-foto { --form: 4 / 3; width: 100%; max-height: calc(67svh - 86px); } /* auch auf flachen Bildschirmen bleibt Platz für die Unterschriften */
-  .fo-werk li + li .fo-foto { --form: 4 / 5; max-height: calc(63svh - 86px); }
-}
 
-/* Handy im Querformat: Vom Anfang der Sektion bleibt nur ein schmaler Streifen, die Überschriften passen noch über die Leiste */
+/* Handy im Querformat: Es bleibt nur ein schmaler Streifen, die Überschriften passen noch über die Leiste */
 @media (max-height: 480px) and (orientation: landscape) {
-  .fo-inhalt { padding-top: 7px; } .folge .fo-titel { font-size: 1.25rem; } .fo-satz { display: none; }
-  .folge :is(.fo-reihe, .fo-werk, .fo-raeume) { padding-top: 7px; } .fo-waerme .fo-inhalt { padding: 0; } .fo-waerme .fo-kopf { padding-top: 7px; }
+  .folge { padding-top: 7px; } .folge .fo-titel { font-size: 1.25rem; } .fo-satz { display: none; }
+  .folge :is(.fo-reihe, .fo-werk, .fo-raeume) { padding-top: 7px; } .fo-waerme { padding: 0; } .fo-waerme .fo-kopf { padding-top: 7px; }
   .fo-raeume .fo-foto { --form: 560 / 420; } /* sonst wäre oben nur leere Wand zu sehen */
   .fo-werk .fo-foto { --form: 16 / 9; } .fo-werk li + li .fo-foto { --form: 1.25; }
 }

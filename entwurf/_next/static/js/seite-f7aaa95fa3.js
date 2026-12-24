@@ -51,6 +51,7 @@
       if (k.classList.contains('offen')) return; // Das Menü behält die Farbe, auf der es aufging
       unter = document.elementsFromPoint(innerWidth / 2, k.offsetHeight / 2 + 1).map((e) => e.closest('[data-grund]')).find(Boolean);
       k.classList.toggle('auf-hell', !!unter && unter.dataset.grund === 'hell');
+      k.classList.toggle('knapp', !!unter && unter.dataset.grund === 'idee'); // über den Beispielen so hoch wie die Leiste mit den Reitern, die es dann verdeckt
     });
   }
 
@@ -583,7 +584,7 @@
   /* Jeder Teil startet einmal, sobald seine Stelle auf der Seite ist. Auf dem Server kommen die Stellen der anderen Seiten erst beim Wechsel dazu. */
   const STELLE = {
     Schlussbild: '#strang', Einstieg: '#einstieg', Name: '#betrieb', Arbeiten: '#bahn',
-    Maler: '#idee-maler', Elektro: '#idee-elektro', Heizung: '#idee-heizung', Zimmerei: '#idee-zimmerei', Leiste: '#leiste', Fuenfte: '#fuenfte',
+    Maler: '#idee-maler', Elektro: '#idee-elektro', Heizung: '#idee-heizung', Zimmerei: '#idee-zimmerei', Menues: '#ideen', Leiste: '#leiste', Fuenfte: '#fuenfte',
     Faden: '#ablauf', Texte: '#texte', Kacheln: '#preise', Lehrling: '#lehre', Kette: '#domino', Halt: '#kette', Zopf: '#zopf', Walze: '.kw-bahn',
     Netz: '#netz', Rechner: '#rechner', Ich: '#ich', Hoehe: '#ms-bahn',
   };

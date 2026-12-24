@@ -9,12 +9,12 @@
   const LQ = window.LQ;
   const { klemme, misch, stufe } = LQ;
 
-  const FARBEN = [
-    ['Feierabendrot', '#c8402a'],
-    ['Montagsblau', '#2f5d8c'],
-    ['Butterbrotgelb', '#e8b63a'],
-    ['Tannengrün', '#2f5a43'],
-    ['Mauerrosa', '#d98c86'],
+  const FARBEN = [ // Name, Farbe und welche Schrift man darauf lesen kann
+    ['Feierabendrot', '#c8402a', '#fff'],
+    ['Montagsblau', '#2f5d8c', '#fff'],
+    ['Butterbrotgelb', '#e8b63a', '#29231c'],
+    ['Tannengrün', '#2f5a43', '#fff'],
+    ['Mauerrosa', '#d98c86', '#29231c'],
   ];
   const STREICHEN = 0.55; // bis hier rollt die Rolle
   const LUECKEN = 0.36; // ab hier füllt sie nach eigenen Strichen die leeren Stellen
@@ -275,6 +275,7 @@
       ort.classList.remove('offen-wahl');
       knoepfe.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
       akt.style.setProperty('--farbe', FARBEN[i][1]);
+      akt.style.setProperty('--auf', FARBEN[i][2]);
     };
     const waehle = (i) => {
       if (i === farbeNr && !tipp) return;

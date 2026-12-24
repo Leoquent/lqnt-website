@@ -146,7 +146,7 @@
       document.fonts.load('60px Klotz', 'Ihr').then(() => { B = 0; }, () => {});
     });
 
-    ort.addEventListener('pointerdown', (e) => { if (e.target.closest('input, a, button')) return; zieht = { id: e.pointerId, x: e.clientX }; });
+    ort.addEventListener('pointerdown', (e) => { if (e.target.closest('.i-kopf, input, a, button')) return; zieht = { id: e.pointerId, x: e.clientX }; });
     addEventListener('pointermove', (e) => { if (!zieht || zieht.id !== e.pointerId) return; const d = (e.clientX - zieht.x) / Math.max(320, B) * 3.4; zieht.x = e.clientX; dreh += d; dv = d * 40; ort.classList.add('gedreht'); });
     for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => { if (zieht && zieht.id === e.pointerId) zieht = null; });
 
@@ -238,33 +238,67 @@
     }, ort);
   };
 
-  /* ---------- Leiste: welches Beispiel gerade läuft, am Computer als Zeile eines Browsers ---------- */
-  // Aus dem Firmennamen die Adresse, unter der man den Betrieb suchen würde: ohne Umlaute und Rechtsform, bei langen Namen die ersten Wörter
-  const alsAdresse = (name) => {
-    const worte = name.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/&/g, ' und ').replace(/\b(gmbh|mbh|ug|ohg|kg|gbr|e\.?k\.?|co\.?|inh\.?|haftungsbeschraenkt)(?=\W|$)/g, ' ').split(/[^a-z0-9]+/).filter(Boolean);
-    let a = worte.shift() || '';
-    while (worte.length && a.length + worte[0].length < 34) a += '-' + worte.shift();
-    return a.replace(/(-und)+$/, '') || 'ihr-betrieb';
+  /* ---------- Die Menüs der Beispiele am Computer ----------
+     Kulisse, die mitspielt: Steht die Maus auf einem Wort, klappt das Fach darunter auf und zeigt, was dazugehört. Ein Klick tut nichts, nur „Anfragen“ führt zum Formular.
+     Hier steht, was gerade gemeint ist. Wie es aussieht, steht in css/webdesign.css.                                                                                        */
+  LQ.teile.Menues = function () {
+    const breit = matchMedia('(min-width: 900px) and (min-height: 481px)'), ideen = $('#ideen');
+    let mx = -1, my = -1, ruht = false;
+    // Beim Scrollen meldet der Browser die ruhende Maus noch einmal. Davon soll kein Menü aufgehen.
+    addEventListener('pointermove', (e) => { ruht = e.clientX === mx && e.clientY === my; mx = e.clientX; my = e.clientY; }, { capture: true, passive: true });
+    for (const kopf of document.querySelectorAll('.i-kopf')) {
+      const wahl = $('.i-wahl', kopf), worte = [...wahl.children], fach = $('.i-fach', kopf), bleibt = 'bleibt' in fach.dataset;
+      const teile = [...fach.querySelectorAll('[data-fuer]')].map((el) => ({ el, fuer: el.dataset.fuer.split(' ').map(Number) })); // fuer: die Wörter, zu denen er gehört
+      let wort = -1, teil = null, plan = 'weg', uhr = 0, von = 0, geladen = false;
+      // Gemeint ist dieses Wort (-1: keines) und im Fach dieser Teil, sonst alles, was zum Wort gehört
+      const zeige = (n, t = null) => {
+        von = scrollY;
+        if (n === wort && t === teil) return;
+        if (n >= 0 && n !== wort) {
+          wahl.style.setProperty('--mx', worte[n].offsetLeft + 'px');
+          wahl.style.setProperty('--mb', worte[n].offsetWidth + 'px');
+          if (wort < 0) void wahl.offsetWidth; // Die Markierung erscheint hier und kommt nicht von dort, wo sie zuletzt war
+        }
+        worte.forEach((w, i) => w.classList.toggle('i-hier', i === n));
+        kopf.classList.toggle('i-wach', n >= 0);
+        for (const x of teile) x.el.classList.toggle('i-an', (t ? x === t : x.fuer.includes(n)) || (bleibt && n >= 0 && x.el.classList.contains('i-an')));
+        wort = n; teil = t;
+      };
+      // auf: Fach offen · zu: nur das Wort markiert · weg: nichts von beidem. Wer bloß vorbeikommt, öffnet nichts, und auf dem Weg ins Fach darf man kurz danebenkommen.
+      const plane = (was, ms = was === 'auf' ? 90 : 180) => {
+        if (was === plan && ms) return;
+        plan = was;
+        clearTimeout(uhr);
+        const tu = () => { kopf.classList.toggle('i-auf', was === 'auf'); if (was === 'weg') zeige(-1); };
+        if (ms) uhr = setTimeout(tu, ms); else tu();
+      };
+      const meint = (ziel) => {
+        const n = worte.indexOf(ziel.closest('.i-wahl > span')), t = teile.find((x) => x.el.contains(ziel));
+        if (n >= 0) { zeige(n); return teile.some((x) => x.fuer.includes(n)) ? 'auf' : 'zu'; }
+        if (t) zeige(t.fuer[0], t);
+        return fach.contains(ziel) ? 'auf' : 'weg';
+      };
+      kopf.addEventListener('pointermove', (e) => { if (breit.matches && e.pointerType !== 'touch' && !ruht) plane(meint(e.target)); });
+      kopf.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') plane('weg'); });
+      // Auf dem Tablet öffnet ein Tipp auf ein Wort, der nächste schließt
+      kopf.addEventListener('pointerup', (e) => { if (breit.matches && e.pointerType === 'touch') plane(wort >= 0 && worte[wort].contains(e.target) ? 'weg' : meint(e.target), 0); });
+      document.addEventListener('pointerdown', (e) => { if (wort >= 0 && !kopf.contains(e.target)) plane('weg', 0); });
+      addEventListener('keydown', (e) => { if (wort >= 0 && e.key === 'Escape') plane('weg', 0); });
+      LQ.beimScrollen(kopf, (h) => {
+        if (wort >= 0 && Math.abs(scrollY - von) > 6) plane('weg', 0);
+        // Die Fotos sollen da sein, bevor das Fach zum ersten Mal aufgeht. Solange es zu ist, lädt der Browser sie nicht von selbst.
+        if (!geladen && breit.matches && ideen.classList.contains('mit-fotos') && kopf.getBoundingClientRect().top < h * 1.5) { geladen = true; for (const b of fach.querySelectorAll('img')) b.loading = 'eager'; }
+      });
+    }
   };
+
+  /* ---------- Leiste: welches Beispiel gerade läuft ---------- */
   LQ.teile.Leiste = function () {
     const ideen = $('#ideen'), leiste = $('#leiste');
     const akte = [...ideen.querySelectorAll('.akt')], reiter = [...$('.l-reiter', leiste).children];
-    const nr = $('.l-nr', leiste), text = $('.l-text', leiste), slug = $('.l-adresse b', leiste), weiter = $('#weiter');
+    const nr = $('.l-nr', leiste), text = $('.l-text', leiste), weiter = $('#weiter');
     const SAETZE = ['Ihr Name entsteht beim Streichen.', 'Erst im Dunkeln merkt man, wofür man Sie braucht.', 'Man fühlt es, bevor man es liest.', 'Ihr Name, ins Holz gebrannt.'];
     let jetzt = 0, offen = null, von = 0;
-    const benenne = () => { slug.textContent = alsAdresse(LQ.betrieb || ''); };
-    document.addEventListener('betrieb', benenne);
-    benenne();
-
-    // So hoch ist die Sektion unter jedem Header. Daraus macht das CSS, wie weit die Seite dort weiterläuft (--weiter).
-    const sektionen = akte.map((a) => $('.fo-inhalt', a));
-    const miss = () => sektionen.forEach((s, i) => { if (s.offsetHeight) akte[i].style.setProperty('--sektion', s.offsetHeight + 'px'); });
-    const wache = new ResizeObserver(miss);
-    for (const s of sektionen) wache.observe(s);
-    document.addEventListener('welt', miss); // sofort, damit ein Link mitten in die Beispiele richtig ankommt
-    miss();
-
     // Das Menü in den Beispielen: Am Handy klappt es auf. Ein Tipp auf ein Wort oder daneben schließt es wieder, Weiterscrollen auch.
     const klappe = (kopf) => {
       if (offen) offen.classList.remove('i-offen');
@@ -281,9 +315,9 @@
       if (offen && Math.abs(scrollY - von) > 40) klappe(null);
       let n = 0;
       akte.forEach((a, i) => { if (a.getBoundingClientRect().top < h * 0.5) n = i; });
-      // Der Strich am Reiter ist voll, wenn die Seite zu Ende ist und die nächste kommt
-      const { b, weg } = LQ.lage({ el: akte[n], buehne: $('.idee', akte[n]) });
-      reiter[n].style.setProperty('--stand', klemme(weg / (akte[n].offsetHeight - (akte[n + 1] ? 2 : 1) * b)).toFixed(3));
+      // Der Strich am Reiter ist voll, wenn die Idee zu Ende gespielt ist und die nächste kommt
+      const { weg, spiel } = LQ.lage({ el: akte[n], buehne: akte[n].firstElementChild });
+      reiter[n].style.setProperty('--stand', klemme(weg / Math.max(1, spiel)).toFixed(3));
       if (n === jetzt) return;
       reiter[jetzt].removeAttribute('aria-current');
       reiter[n].setAttribute('aria-current', 'true');

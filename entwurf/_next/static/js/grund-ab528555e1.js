@@ -85,12 +85,11 @@
   };
 
   /* ---------- Akt: bildschirmfüllende Szene, die beim Scrollen stehen bleibt ----------
-     Die Bühne klebt am Bildschirm, solange ihre Bahn durchläuft (position: sticky). Die Bahn ist ihr Elternteil: meist el selbst,
-     bei den vier Beispielen .i-lauf, denn dort läuft die Seite danach noch weiter.
+     Die Bühne klebt am Bildschirm, solange el durchläuft (position: sticky). Bei den vier Beispielen schiebt sich danach das nächste über sie.
      lauf(p, dt, t) läuft nur, solange die Szene wirklich zu sehen ist.
      p folgt dem Scrollen weich, vorwärts wie rückwärts.                                   */
   LQ.akt = (el, lauf, buehne = el.firstElementChild) => {
-    const s = { p: 0, ziel: 0, sichtbar: false, laeuft: false, el, buehne, strecke: 0 }; // strecke: feste Länge in Bühnenhöhen, sonst zählt die Bahn
+    const s = { p: 0, ziel: 0, sichtbar: false, laeuft: false, el, buehne, strecke: 0 }; // strecke: feste Länge in Bühnenhöhen, sonst zählt die Höhe von el
     let t0 = 0, n = 0;
     const naechster = el.nextElementSibling && el.nextElementSibling.classList.contains('akt') ? el.nextElementSibling : null;
     const schritt = (t) => {
@@ -115,16 +114,17 @@
     });
     return s;
   };
-  // Wo eine Szene gerade steht, in Pixeln: b Höhe der Bühne · oben die Kante, an der sie klebt · spiel so lange klebt sie dort · weg so viel davon ist vorbei
+  // Wo eine Szene gerade steht, in Pixeln: b Höhe der Bühne · oben die Kante, an der sie klebt · weg so viel ist schon vorbei ·
+  // spiel nach so viel ist sie zu Ende. Dann läuft die Seite weiter, oder die nächste Szene schiebt sich eine Bühnenhöhe lang über sie.
   LQ.lage = ({ el, buehne }) => {
-    const b = buehne.offsetHeight, oben = parseFloat(getComputedStyle(buehne).top) || 0;
-    return { b, oben, weg: oben - el.getBoundingClientRect().top, spiel: buehne.parentNode.getBoundingClientRect().height - b };
+    const b = buehne.offsetHeight, oben = parseFloat(getComputedStyle(buehne).top) || 0, r = el.getBoundingClientRect(), danach = el.nextElementSibling;
+    return { b, oben, weg: oben - r.top, spiel: r.height - (danach && danach.classList.contains('akt') ? 2 : 1) * b };
   };
 
   /* Wie lange ein Beispiel steht, sagt --lauf (css/webdesign.css). Die beiden Helfer hier ändern das unterwegs. Zu sehen ist davon nichts,
      weil die Bühne gerade steht und nur wächst oder schrumpft, was unter dem Bildschirm liegt.
 
-     Wer eine Idee selbst zu Ende gespielt hat, muss nicht mehr warten: Der Rest der Strecke entfällt, und beim nächsten Scrollen läuft die Seite weiter.
+     Wer eine Idee selbst zu Ende gespielt hat, muss nicht mehr warten: Der Rest der Strecke entfällt, und beim nächsten Scrollen kommt schon die nächste.
      Erst wenn jemand wieder ganz vor die Idee scrollt, ist alles wie am Anfang.                          */
   LQ.abkuerzen = (el, buehne, vonVorn) => {
     let kurz = false, gespielt = false;
@@ -145,7 +145,7 @@
     };
   };
 
-  /* Umgekehrt: Solange eine Idee noch etwas zu zeigen hat, läuft die Seite nicht weiter, egal wie schnell jemand scrollt.
+  /* Umgekehrt: Solange eine Idee noch etwas zu zeigen hat, kommt die nächste nicht herein, egal wie schnell jemand scrollt.
      Die Strecke wächst dann mit und wird danach wieder kurz.
      Sprünge über einen Link oder die Ende-Taste hält das nicht auf, sonst kämen sie am falschen Ort an.
      Ist die Idee ganz verdeckt und ruht die Seite, wird die Strecke wieder so lang wie am Anfang, damit der Rückweg kurz bleibt. */
@@ -164,7 +164,7 @@
       if (LQ.ruhig.matches || springt) return;
       if (el.getBoundingClientRect().top >= window.innerHeight) { if (lang !== grund) { szene.strecke = strecke; setze(grund); } return; }
       const { b, weg, spiel } = LQ.lage(szene);
-      if (weg > spiel + 1) return; // die Seite läuft schon weiter, jetzt darf sich nichts mehr verschieben
+      if (weg > spiel + 1) return; // die nächste ist schon zu sehen, jetzt darf sich nichts mehr verschieben
       const w = Math.max(0, weg) / b;
       if (offen()) { if (spiel / b < w + RESERVE) setze(w + RESERVE + 0.5); }
       else if (lang && lang !== szene.strecke + RUHE) { szene.strecke = Math.max(szene.strecke, w); setze(szene.strecke + RUHE); }
