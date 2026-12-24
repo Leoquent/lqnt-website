@@ -381,10 +381,9 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 
 /* ---------- Schlussbild: beide Namen an einer Schnur, danach ein gemeinsames Schild ---------- */
 
-/* Das Bild rastet beim Ankommen einmal ein und bleibt eine kurze Strecke stehen. .rastet setzt seite.js, strang() */
+/* Ist das Bild ganz da, bleibt es beim Weiterscrollen noch eine kurze Strecke stehen. Hineingezogen wird niemand. */
 .strang-bahn { background: var(--vanta); }
 .js .strang-bahn { min-height: calc(var(--strang-hoch, 100svh) + 45svh); }
-.rastet { scroll-snap-type: y proximity; } .rastet .strang-bahn { scroll-snap-align: start; scroll-snap-stop: always; }
 .strang {
   --sack: min(7vw + 26px, 13svh); --zapfen: clamp(20px, 2.4vw, 40px); --hoehe: clamp(148px, 23svh, 190px); --fadenraum: clamp(66px, 11svh, 104px);
   position: sticky; top: min(0px, 100svh - var(--strang-hoch, 100svh)); display: flex; flex-direction: column; justify-content: center;
