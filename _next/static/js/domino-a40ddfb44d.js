@@ -22,6 +22,11 @@
 
   LQ.teile.Kette = function () {
     const cv = $('#domino'), bahn = $('#k-bahn'), buehne = $('.k-buehne');
+    const text = $('.k-text'), amRechner = matchMedia('(min-width: 1000px)');
+    // Am Computer stehen Überschrift und Text mit auf der Bühne, dann ist alles auf einen Blick zu sehen. Schmal scrollen sie vorher durch.
+    const stelle = () => { if (amRechner.matches) buehne.prepend(text); else bahn.before(text); LQ.neuMessen(); };
+    amRechner.addEventListener('change', stelle);
+    stelle();
     const knopf = $('#anstossen');
     const aufKnopf = $('span', knopf);
     const wort = $('#k-wort'), faden = $('#k-faden');
@@ -260,13 +265,13 @@
       const f = klemme((blick - steine[i].t) / steine[i].dauer), vorn = V.misch(steine[i].p, steine[i + 1].p, f);
       const u = klemme(blick / DAUER), ende = stufe(u, 0.72, 1);
       const zielX = vorn[0] + misch(breit ? 0.35 : 0.1, breit ? -0.75 : -0.35, ende), zielZ = misch(vorn[2] * 0.75, vorn[2] * 0.4, ende);
-      const belegt = klemme((wort.offsetTop + wort.offsetHeight) / H, 0, 0.5); // so viel vom Bild braucht das Wort. Auf niedrigen Bildschirmen rückt die Kette weiter weg und nach unten
-      const weit = (breit ? misch(4.3, 6.3, u * u) : misch(2.0, 3.1, u * u) / (0.619 * seite)) * klemme(0.78 / (1 - belegt), 1, 1.5);
+      const belegt = klemme((wort.offsetTop + wort.offsetHeight) / H, 0, breit ? 0.55 : 0.5); // so viel vom Bild brauchen Text und Wort. Auf niedrigen Bildschirmen rückt die Kette weiter weg und nach unten
+      const weit = (breit ? misch(4.3, 6.3, u * u) : misch(2.0, 3.1, u * u) / (0.619 * seite)) * klemme(0.78 / (1 - belegt), 1, breit ? 1.6 : 1.5);
       const wi = misch(-0.42, 0.34, u) + (dreh - 0.5) * 0.16;
       b.zeichne({
         auge: [zielX + Math.sin(wi) * weit, weit * misch(0.44, 0.34, u) * (breit ? 1 : 1.05), zielZ + Math.cos(wi) * weit],
         ziel: [zielX, weit * (breit ? 0.085 : 0.06), zielZ],
-        fov: 0.6, versatz: [0, -0.8 * Math.max(0, belegt - 0.2)], zeit: tt,
+        fov: 0.6, versatz: [0, (breit ? -0.95 : -0.8) * Math.max(0, belegt - 0.2)], zeit: tt,
         sonne: [-0.7, 0.85, 0.35], schattenMitte: [klemme(zielX, -2.4, 2.4), 0.2, 0],
         sonneFarbe: [1.75, 1.5, 1.18], himmel: [0.20, 0.23, 0.26], grund: [0.10, 0.10, 0.075],
         dunkel: 0.9, buehne: 1, buehneFarbe: [0.027, 0.029, 0.021],

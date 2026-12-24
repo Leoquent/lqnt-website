@@ -355,7 +355,7 @@
     zahlen() {
       const NEIGUNG = [0.13, 0.08, -0.17], ZUGABE = [0.42, 0.1, 0.3, 0.18], ERDE = 2600, WEIT = 46;
       const knopf = ort.querySelector('.u-ziehen');
-      let Z = [], EM = 0, faden = 0, y0 = 0, laengen = [], extra = [], m = 0, mv = 0, fest = false, griff = null, staub = [];
+      let Z = [], EM = 0, faden = 0, y0 = 0, laengen = [], extra = [], m = 0, mv = 0, fest = false, griff = null, staub = [], warte = 1.8;
       // Von der Öse aus gesehen: Wo auf der Zahl liegt dieser Punkt?
       const drauf = (z, x, y) => { const dx = x - z.x, dy = y - z.y, k = Math.cos(-z.w), s = Math.sin(-z.w); return [dx * k - dy * s, dx * s + dy * k]; };
       const treffer = (x, y) => Z.find((z) => { const [a, b] = drauf(z, x, y); return a > z.links - 14 && a < z.links + z.breit + 14 && b > -faden - 14 && b < z.hoch + 14; });
@@ -365,8 +365,9 @@
         fest = true;
         ort.classList.add('sitzt');
         const alle = [[-10, y0], ...Z.map((z) => [z.nx, z.ny]), [W + 10, y0]];
-        for (let i = 0; i < 70; i++) { const u = Math.random() * 4, k = Math.min(3, Math.floor(u)), v = u - k; staub.push({ x: misch(alle[k][0], alle[k + 1][0], v), y: misch(alle[k][1], alle[k + 1][1], v), vx: LQ.zufall(-50, 50), vy: LQ.zufall(-130, 30), t: LQ.zufall(0.5, 1.3), r: LQ.zufall(0.7, 1.9) }); }
+        for (let i = 0; i < 70; i++) { const u = Math.random() * 4, k = Math.min(3, Math.floor(u)), v = u - k; staube(misch(alle[k][0], alle[k + 1][0], v), misch(alle[k][1], alle[k + 1][1], v), -130); }
       }
+      const staube = (x, y, hoch) => staub.push({ x, y, vx: LQ.zufall(-50, 50), vy: LQ.zufall(hoch, 30), t: LQ.zufall(0.5, 1.3), r: LQ.zufall(0.7, 1.9) });
       const lasse = () => {
         if (!griff) return;
         const g = griff; griff = null;
@@ -374,6 +375,20 @@
       };
       // Antippen oder der Knopf: Die Zahl zieht sich selbst einmal nach unten
       const zupfe = (z) => { griff = { z, von: [z.x, z.y], zu: [0, 0], weit: 0, selbst: 0 }; };
+      // Einladung: Alle paar Sekunden zupft es zweimal leicht an der Null. Eine Hand geht vor, und sobald alles sitzt, ist Schluss.
+      function ladeEin(dt) {
+        if (fest || (griff && !griff.leicht)) return;
+        if (!griff) {
+          if ((warte -= dt) > 0 || treffer(maus.x, maus.y)) return;
+          const z = Z[1];
+          griff = { z, von: [z.x, z.y], zu: [0, 0], weit: 0, leicht: true, frei: true, t: 0 };
+          warte = 5;
+        }
+        const g = griff, t = g.t += dt, zug = [[0, 0.4, 0.75], [0.74, 1.2, 1]].find(([von, bis]) => t >= von && t < bis);
+        if (zug) { g.frei = false; g.zu = [0, 34 * zug[2] * stufe(t, zug[0], zug[0] + (zug[1] - zug[0]) * 0.8)]; return; }
+        if (!g.frei) { g.frei = true; for (let i = 0; i < 9; i++) staube(g.z.nx + LQ.zufall(-1, 1) * EM * 0.3, g.z.ny, -20); }
+        if (t > 1.2) griff = null;
+      }
       canvas.addEventListener('pointerdown', (e) => {
         const p = xy(e), z = treffer(...p);
         if (!z || ruhig || e.button) return;
@@ -383,13 +398,13 @@
       canvas.addEventListener('pointermove', (e) => {
         const p = xy(e);
         if (griff && griff.ab) { griff.zu = [p[0] - griff.ab[0], p[1] - griff.ab[1]]; griff.weit = Math.hypot(...griff.zu); griff.max = Math.max(griff.max, griff.weit); }
-        canvas.style.cursor = ruhig ? '' : griff ? 'grabbing' : treffer(...p) ? 'grab' : '';
+        canvas.style.cursor = ruhig ? '' : griff && !griff.leicht ? 'grabbing' : treffer(...p) ? 'grab' : '';
       });
       canvas.addEventListener('pointerup', () => { if (griff && griff.ab && griff.max < 8) zupfe(griff.z); else if (griff && griff.ab) lasse(); });
       canvas.addEventListener('pointercancel', () => { if (griff && griff.ab) griff = null; });
       // Am Handy: Auf einer Zahl zieht der Finger, daneben scrollt er
       canvas.addEventListener('touchstart', (e) => { const t = e.touches[0], r = ort.getBoundingClientRect(); if (!ruhig && treffer(t.clientX - r.left, t.clientY - r.top)) e.preventDefault(); }, { passive: false });
-      if (knopf) knopf.addEventListener('click', () => { if (!griff) zupfe(Z[1]); });
+      if (knopf) knopf.addEventListener('click', () => { if (!griff || griff.leicht) zupfe(Z[1]); });
 
       // Wo hängt man eine Zahl auf? An ihrer höchsten Stelle.
       function oese(zeichen) {
@@ -416,7 +431,7 @@
       function takt(h) {
         // Beim Loslassen strafft sich die Schnur und federt kurz nach
         mv += (((fest || ruhig ? 1 : 0) - m) * 420 - mv * 26) * h; m += mv * h;
-        const g = griff;
+        const g = griff && !griff.frei ? griff : null;
         let ziel = null;
         if (g) {
           const zug = Math.hypot(...g.zu) || 1, k = (Math.min(EM * 0.5, 130) * (1 - Math.exp(-zug / 150))) / zug;
@@ -473,8 +488,9 @@
         },
         lauf(p, dt) {
           if (!ruhig) {
+            ladeEin(dt);
             const g = griff;
-            if (g && !g.ab) { g.selbst += dt; const q = klemme(g.selbst / 0.34); g.zu = [0, 150 * q * (2 - q)]; g.weit = g.zu[1]; if (q === 1) lasse(); }
+            if (g && !g.ab && !g.leicht) { g.selbst += dt; const q = klemme(g.selbst / 0.34); g.zu = [0, 150 * q * (2 - q)]; g.weit = g.zu[1]; if (q === 1) lasse(); }
             const n = Math.max(1, Math.round(dt * 240));
             for (let i = 0; i < n; i++) takt(dt / n);
           }
