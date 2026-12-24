@@ -3,12 +3,12 @@
    3. Arbeiten, Texte, Ablauf, Pakete, Über mich, Fragen                          */
 
 /* Jede Idee bringt ihre eigene Schrift mit. Geladen wird sie erst, wenn sie gebraucht wird. */
-@font-face { font-family: Pinsel; src: url(/entwurf/_next/static/fonts/pinsel-4b225193ce.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
-@font-face { font-family: Schild; src: url(/entwurf/_next/static/fonts/schild-58536bea8e.woff2) format('woff2'); font-weight: 500 900; font-display: swap; }
-@font-face { font-family: Rohr; src: url(/entwurf/_next/static/fonts/rohr-3a64f7a78d.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
-@font-face { font-family: Dehnung; src: url(/entwurf/_next/static/fonts/dehnung-2fa3ab226b.woff2) format('woff2'); font-weight: 100 1000; font-stretch: 25% 151%; font-display: swap; }
-@font-face { font-family: First; src: url(/entwurf/_next/static/fonts/first-e55a2765ec.woff2) format('woff2'); font-weight: 500 800; font-display: swap; }
-@font-face { font-family: Klotz; src: url(/entwurf/_next/static/fonts/klotz-b31f5618f5.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Pinsel; src: url(/_next/static/fonts/pinsel-4b225193ce.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Schild; src: url(/_next/static/fonts/schild-58536bea8e.woff2) format('woff2'); font-weight: 500 900; font-display: swap; }
+@font-face { font-family: Rohr; src: url(/_next/static/fonts/rohr-3a64f7a78d.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Dehnung; src: url(/_next/static/fonts/dehnung-2fa3ab226b.woff2) format('woff2'); font-weight: 100 1000; font-stretch: 25% 151%; font-display: swap; }
+@font-face { font-family: First; src: url(/_next/static/fonts/first-e55a2765ec.woff2) format('woff2'); font-weight: 500 800; font-display: swap; }
+@font-face { font-family: Klotz; src: url(/_next/static/fonts/klotz-b31f5618f5.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 
 /* ---------- Einstieg ---------- */
 
@@ -61,10 +61,10 @@
   .v-kopf::before { content: ''; order: 1; flex: none; width: 30%; max-width: 78px; height: 2px; background: repeating-linear-gradient(90deg, currentColor 0 26%, transparent 26% 37%); opacity: .55; }
   .v-kopf::after { content: ''; order: 2; flex: none; width: clamp(20px, 2.2vw, 32px); height: 13px; background: var(--knopf, none); border: 1px solid; }
 }
-.v-maler { --tafel: #e4dcc8; --tinte: #29231c; --knopf: #c8402a; --bild: url(/entwurf/_next/static/bilder/vorschau-maler-17c9af4977.webp); --gross: 100% 100%; } /* auch im echten Header richten sich die Buchstaben nach der Wand */
-.v-elektro { --tafel: #171107; --tinte: #f6ecd8; --bild: url(/entwurf/_next/static/bilder/vorschau-elektro-39488425b6.webp); --wo: 0 70%; }
-.v-heizung { --tafel: #3c0c04; --tinte: #fff1da; --bild: url(/entwurf/_next/static/bilder/vorschau-heizung-4fa8c89dd3.webp); --wo: 50% 70%; }
-.v-zimmerei { --tafel: #dccfb4; --tinte: #2b1a0d; --bild: url(/entwurf/_next/static/bilder/vorschau-zimmerei-e92afb5574.webp); --wo: 50% 0; }
+.v-maler { --tafel: #e4dcc8; --tinte: #29231c; --knopf: #c8402a; --bild: url(/_next/static/bilder/vorschau-maler-17c9af4977.webp); --gross: 100% 100%; } /* auch im echten Header richten sich die Buchstaben nach der Wand */
+.v-elektro { --tafel: #171107; --tinte: #f6ecd8; --bild: url(/_next/static/bilder/vorschau-elektro-39488425b6.webp); --wo: 0 70%; }
+.v-heizung { --tafel: #3c0c04; --tinte: #fff1da; --bild: url(/_next/static/bilder/vorschau-heizung-4fa8c89dd3.webp); --wo: 50% 70%; }
+.v-zimmerei { --tafel: #dccfb4; --tinte: #2b1a0d; --bild: url(/_next/static/bilder/vorschau-zimmerei-e92afb5574.webp); --wo: 50% 0; }
 
 @media (min-width: 1000px) {
   #wd-titel { font-size: min(9.2vw, 16.5svh); }

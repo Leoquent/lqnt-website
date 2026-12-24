@@ -84,7 +84,7 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
   display: flex; align-items: center; gap: clamp(2px, 1.4vw, 22px);
   padding: 0 calc(var(--rand) - 6px) 0 var(--rand);
   color: var(--bone); background: transparent;
-  transition: transform .35s var(--sanft), background-color .25s, color .25s;
+  transition: transform .35s var(--sanft), height .35s var(--sanft), background-color .25s, color .25s;
 }
 /* Eine Spur durchlässig: Unter ganz deckenden Leisten rechnen manche Browser die 3D-Flächen falsch zu */
 .kopf.fest { background: rgb(5 5 5 / .985); }
