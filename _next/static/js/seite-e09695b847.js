@@ -315,7 +315,8 @@
      Sobald die Stelle der Schnur ins Bild kommt, spannt sie sich herüber, und der Satz fällt Buchstabe für Buchstabe darauf.
      Dann hängt sie durch, bis jemand selbst zieht und loslässt. Durch Scrollen passiert nichts. Alle paar Sekunden zupft es
      am Hinweis leicht an der Schnur, als Einladung: Sie spannt sich dabei nicht.
-     Beim Ankommen rastet das Bild kurz ein, danach bleibt es beim Scrollen noch eine kurze Strecke stehen. Festgehalten wird niemand. */
+     Wer nur halb herunterscrollt, bleibt genau da stehen, wo er aufhört. Ist das Bild ganz da, geht es für einen Moment nicht weiter
+     und danach bleibt es noch eine kurze Strecke stehen. So überscrollt es niemand. */
   function strang() {
     const ort = $('#strang');
     const bahn = ort.parentNode;
@@ -346,7 +347,7 @@
         ort, canvas: $('.staub', ort), text: satz, schilder: $$('.schild', ort), anhang: $('.anhang', ort), zug: mit,
         auftritt: true, haelt: true, staubt: true,
         wende: { locker: text, straff: text.replace('?', '!') },
-        gerissen() { ort.classList.add('zieht-an'); wurzel.classList.remove('rastet'); schnur.verbinde(); },
+        gerissen() { ort.classList.add('zieht-an'); schnur.verbinde(); },
         eins,
       });
       if (LQ.ruhig.matches) schnur.stehend();
@@ -367,19 +368,19 @@
       zupft = setTimeout(lade, los ? 6000 : 500);
     };
     new IntersectionObserver((e) => { clearTimeout(zupft); if (e[e.length - 1].isIntersecting) zupft = setTimeout(lade, 900); }, { threshold: 0.9 }).observe(mit);
-    /* Einrasten, einmal bei jeder Ankunft von oben: Endet ein Wisch knapp daneben, zieht ihn der Browser gerade (.rastet im Stil).
-       Liefe er vorbei, nimmt fange() ihm den Schwung, solange das Bild ohnehin steht. Zu sehen ist nur, dass es stehen bleibt.
-       Der nächste Wisch, der nächste Dreh am Rad und jeder Link gehen frei weiter. */
+    /* Anhalten, einmal bei jeder Ankunft von oben und erst, wenn das Bild ganz da ist: fange() nimmt Rad und Wisch den Schwung,
+       solange das Bild ohnehin steht. Zu sehen ist nur, dass es stehen bleibt. Hineingezogen oder zurückgeholt wird nichts.
+       Das Rad geht weiter, sobald der Satz liegt, spätestens nach einer Sekunde. Der nächste Wisch, Hochscrollen und jeder Link gehen sofort. */
+    const liegt = () => schnur.zeichen.every((z) => !z.start && !z.frei);
     const fange = (t, ziel) => {
       da = true; seit = t; fest = ziel;
-      wurzel.classList.remove('rastet');
       if (t - rad < 300) return;
       wurzel.style.overflow = 'hidden'; // hält am Handy den Schwung an, zwei Bilder genügen
       requestAnimationFrame(() => requestAnimationFrame(() => { wurzel.style.overflow = ''; }));
     };
     addEventListener('touchstart', () => { finger = true; fest = null; }, { passive: true });
     for (const art of ['touchend', 'touchcancel']) addEventListener(art, (e) => { finger = e.touches.length > 0; wisch = performance.now(); }, { passive: true });
-    addEventListener('wheel', () => { const t = performance.now(); if (t - rad > 140) fest = null; rad = t; }, { passive: true });
+    addEventListener('wheel', (e) => { const t = performance.now(); if (e.deltaY < 0 || (t - rad > 140 && t - seit > 700)) fest = null; rad = t; }, { passive: true });
     document.addEventListener('sprung', () => { rad = wisch = -1e4; fest = null; });
 
     LQ.beimScrollen(bahn, (h) => {
@@ -388,20 +389,19 @@
       if (!schnur) return;
       const oben = bahn.getBoundingClientRect().top, strecke = bahn.offsetHeight - ort.offsetHeight;
       const weit = parseFloat(getComputedStyle(ort).top) - oben; // so weit ist das Bild schon stehen geblieben
-      const rastet = !schnur.bund && !LQ.ruhig.matches;
-      if (oben > h * 0.5) { da = false; wurzel.classList.toggle('rastet', rastet); }
+      if (oben > h * 0.5) da = false;
       clearTimeout(uhr);
-      if (weit > -2) uhr = setTimeout(() => { da = true; wurzel.classList.remove('rastet'); }, 160);
-      if (rastet && !da && !finger && tempo > 0.3 && (t - rad < 300 || t - wisch < 3500) && weit > 0 && weit < strecke + h * 0.3) fange(t, Math.round(y - weit + (t - rad < 300 ? 4 : strecke * 0.5)));
-      if (fest !== null && t - seit > 650) fest = null;
+      if (weit > -2) uhr = setTimeout(() => { da = true; }, 160);
+      if (!schnur.bund && !LQ.ruhig.matches && !da && !finger && tempo > 0.3 && (t - rad < 300 || t - wisch < 3500) && weit > 0 && weit < strecke + h * 0.3) fange(t, Math.round(y - weit + (t - rad < 300 ? 4 : strecke * 0.5)));
+      if (fest !== null && (t - seit > 1000 || (t - seit > 400 && liegt()))) fest = null;
       if (fest !== null && y !== fest) {
         document.dispatchEvent(new CustomEvent('versetzt', { detail: fest - y }));
         window.scrollTo({ top: y0 = fest, behavior: 'instant' });
       }
       if (!schnur.haelt) return;
-      // Wer schneller kommt, für den beginnt es ein Stück früher und fällt dichter. So hängt die Schnur, wenn das Bild steht.
+      // Die Schnur muss im Bild sein, sonst fiele der Satz ungesehen. Nur wer schnell kommt, für den beginnt es etwas früher und fällt dichter.
       const linie = ort.getBoundingClientRect().top + schnur.basis;
-      if (linie > 0 && linie - tempo * 250 < h) { ort.classList.add('beginnt'); schnur.los(1 - 0.4 * klemme((tempo - 0.4) / 1.6)); }
+      if (linie > 0 && linie < h * 0.88 + Math.max(0, tempo - 1) * 300) { ort.classList.add('beginnt'); schnur.los(1 - 0.4 * klemme((tempo - 0.4) / 1.6)); }
     });
     messe();
     new IntersectionObserver((e) => { if (e[e.length - 1].isIntersecting) baue(); }, { rootMargin: '150% 0px' }).observe(ort);
@@ -416,7 +416,6 @@
     new ResizeObserver(() => { messe(); if (schnur && ort.offsetWidth) setze(); }).observe(ort);
     // Auf jeder Seite beginnt das Schlussbild von vorn
     document.addEventListener('welt', () => {
-      wurzel.classList.remove('rastet');
       da = false;
       if (!schnur || !ort.offsetWidth) return;
       ort.classList.remove('eins', 'zieht-an', 'beginnt');
