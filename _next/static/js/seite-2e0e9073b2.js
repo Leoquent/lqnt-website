@@ -35,16 +35,13 @@
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && k.classList.contains('offen')) { zu(); menue.focus(); } });
     k.addEventListener('click', (e) => { if (e.target.closest('.wege a, .marke') && k.classList.contains('offen')) zu(); });
 
-    // Breite Bildschirme: Beim Runterscrollen macht der Kopf Platz, beim Hochscrollen ist er wieder da.
-    // Handy: Die Leiste steht nur ganz oben. Danach bleiben Kontakt und Menü als zwei Knöpfe.
-    const schmal = matchMedia('(max-width: 999.98px)');
+    // Beim Runterscrollen macht der Kopf Platz, beim Hochscrollen ist er wieder da.
     LQ.beimScrollen(document.body, () => {
       const y = Math.max(0, window.scrollY);
       const d = y - y0;
       y0 = y;
       weg = performance.now() < still ? 0 : Math.sign(d) === Math.sign(weg) ? weg + d : d;
-      if (schmal.matches) { if (y > 56) k.classList.add('weg'); else if (y < 28) k.classList.remove('weg'); }
-      else if (y < 80) k.classList.remove('weg');
+      if (y < 80) k.classList.remove('weg');
       else if (weg > 14) k.classList.add('weg');
       else if (weg < -14) k.classList.remove('weg');
       k.classList.toggle('fest', y > 80);
@@ -314,13 +311,22 @@
     document.addEventListener('visibilitychange', () => setTimeout(pruefe, 300));
   }
 
-  /* ---------- Schlussbild: Beide Namen hängen an einer Schnur. Wer zieht, macht daraus ein Schild. ---------- */
+  /* ---------- Schlussbild: Beide Namen hängen an einer Schnur. Wer zieht, macht daraus ein Schild. ----------
+     Das Bild bleibt eine kurze Strecke stehen, und das Scrollen zieht mit: Nach der halben Strecke schnappt die Schnur hoch.
+     Ein kräftiger Wisch liefe trotzdem vorbei. Den hält das Bild einmal fest, bis die Schilder zusammen sind. Das dauert
+     etwa zwei Sekunden, und wer den Finger wieder auflegt, kommt sofort weiter.                                        */
   function strang() {
     const ort = $('#strang');
+    const bahn = ort.parentNode;
     const satz = $('.pointe', ort);
     const mit = $('.mit', ort);
     const name = $('.haupt strong', ort);
     let schnur = null, uhr = 0, anteil = 0;
+    let soll = 0, ab = Infinity, takt = 0, uhrNach = 0, uhrFrage = 0; // soll: So weit zieht das Scrollen · ab: Vorher steht noch die Frage da
+    let y0 = window.scrollY, t0 = 0, finger = false, rad = -1e4, wisch = -1e4; // Ort und Zeit davor · Liegt ein Finger auf? · letztes Mausrad, letzter Wisch
+    let eilig = false;                                  // Wer schnell ankommt, findet den Satz schon auf der Schnur, statt ihn fallen zu sehen
+    let fest = null, gehalten = 0, zusammen = Infinity; // Hier hält das Bild gerade fest · seit wann, das gibt es nur einmal · seit wann es ein Schild ist
+    const messe = () => { if (ort.offsetHeight) bahn.style.setProperty('--strang-hoch', ort.offsetHeight + 'px'); };
     const setze = () => {
       const s = name.parentNode, stil = getComputedStyle(s);
       const w = s.clientWidth - 2 * parseFloat(stil.paddingLeft);
@@ -328,6 +334,7 @@
     };
     const eins = () => {
       ort.classList.add('eins');
+      zusammen = performance.now();
       if (document.activeElement === mit) $('.anhang a', ort).focus({ preventScroll: true });
     };
     const baue = () => {
@@ -346,7 +353,9 @@
       LQ.strang = schnur;
     };
     const ziehe = () => {
-      if (!schnur || schnur.griff || schnur.automat) return;
+      if (!schnur || schnur.automat) return;
+      schnur.gibNach();
+      if (schnur.griff) return;
       clearTimeout(uhr);
       if (schnur.bund) schnur.zupfe(schnur.breite / 2, 900);
       else if (LQ.ruhig.matches) { ort.classList.add('zieht-an'); schnur.verbinde(); schnur.stehend(); }
@@ -354,9 +363,50 @@
     };
     // Der Satz fällt erst auf die Schnur, wenn man ihn auch sieht. Zieht dann niemand, zieht sie sich selbst.
     const pruefe = () => {
-      if (!schnur || LQ.ruhig.matches || anteil < 0.4 || !schnur.los()) return;
+      if (!schnur || anteil < 0.4) return;
+      const steht = eilig || LQ.ruhig.matches;
+      if (!(steht ? !uhrFrage : schnur.los())) return;
+      const lies = () => {
+        if (schnur.zeichen.some((z) => z.start || z.frei > 0)) { uhrFrage = setTimeout(lies, 80); return; }
+        ab = performance.now() + (steht ? 800 : 450);
+        folge();
+      };
+      uhrFrage = setTimeout(lies, 0);
+      if (LQ.ruhig.matches) return;
       uhr = setTimeout(() => { if (schnur.sichtbar && schnur.ist === 'locker' && !schnur.griff) schnur.zieheSelbst(0.5); }, 5200);
     };
+    // Vor dem Ziehen bleibt Zeit, die Frage zu lesen. Danach holt die Schnur nach, was das Scrollen schon gezogen hat.
+    const folge = () => {
+      cancelAnimationFrame(takt);
+      if (!schnur || schnur.bund || schnur.ist !== 'locker') return;
+      const darf = klemme((performance.now() - ab) / 450), zug = Math.min(soll, darf);
+      if (soll > darf && schnur.sichtbar) takt = requestAnimationFrame(folge);
+      if (LQ.ruhig.matches) { if (zug === 1) ziehe(); return; }
+      schnur.zieheMit(zug);
+      clearTimeout(uhrNach);
+      if (soll < 1) uhrNach = setTimeout(() => schnur.gibNach(), 500); // Wer vorher anhält, sieht sie wieder nachgeben
+    };
+    addEventListener('touchstart', () => { finger = true; }, { passive: true });
+    for (const art of ['touchend', 'touchcancel']) addEventListener(art, (e) => { finger = e.touches.length > 0; wisch = performance.now(); }, { passive: true });
+    addEventListener('wheel', () => { rad = performance.now(); }, { passive: true });
+    document.addEventListener('sprung', () => { rad = wisch = -1e4; fest = null; }); // Links und Menü gehen immer durch
+    LQ.beimScrollen(bahn, (h) => {
+      const t = performance.now(), y = window.scrollY, tempo = (y - y0) / Math.max(8, t - t0);
+      const strecke = bahn.offsetHeight - ort.offsetHeight;
+      const weit = parseFloat(getComputedStyle(ort).top) - bahn.getBoundingClientRect().top; // So weit ist es schon stehen geblieben
+      y0 = y; t0 = t;
+      const schnell = t - rad < 300 ? tempo > 1.5 : t - wisch < 3500 && tempo > 0.7;
+      if (tempo > 1.6 && (finger || schnell) && schnur && schnur.haelt && weit > -h * 1.4) { eilig = true; schnur.haelt = false; schnur.stehend(); }
+      if (!gehalten && schnell && !finger && schnur && !schnur.bund && weit > 0 && weit < strecke + h * 0.6) { gehalten = t; fest = Math.round(y - weit + 4); }
+      if (fest !== null && (finger || t > zusammen + 500 || t - gehalten > 2600)) fest = null;
+      if (fest !== null && y !== fest) {
+        document.dispatchEvent(new CustomEvent('versetzt', { detail: fest - y }));
+        window.scrollTo({ top: y0 = fest, behavior: 'instant' });
+      }
+      soll = fest !== null || (gehalten && weit > 0) ? 1 : strecke > 0 ? klemme(weit / (strecke * 0.5)) : 0;
+      folge();
+    });
+    messe();
     new IntersectionObserver((e) => { if (e[e.length - 1].isIntersecting) { baue(); pruefe(); } }, { rootMargin: '70% 0px' }).observe(ort);
     new IntersectionObserver((e) => { anteil = e[e.length - 1].intersectionRatio; pruefe(); }, { threshold: [0, 0.2, 0.41, 0.6] }).observe(ort);
     // Ein Klick irgendwo auf ein Schild zieht an der Schnur. Dicht an der Schnur landet der Klick beim Abschnitt, deshalb zählt, was unter dem Zeiger liegt.
@@ -367,7 +417,8 @@
     });
     document.addEventListener('betrieb', () => { if (schnur) setze(); });
     // Meldet auch, wenn die Seite nach einem Wechsel wieder zu sehen ist. Ausgeblendet gäbe es nichts zu messen.
-    new ResizeObserver(() => { if (schnur && ort.offsetWidth) setze(); }).observe(ort);
+    new ResizeObserver(() => { messe(); if (schnur && ort.offsetWidth) setze(); }).observe(ort);
+    document.addEventListener('welt', () => { if (schnur && schnur.bund) bahn.classList.add('kurz'); }); // Beim nächsten Mal gibt es hier nichts mehr zu ziehen
   }
 
   /* ---------- Name des Betriebs: einmal eintippen, überall eingesetzt ---------- */
