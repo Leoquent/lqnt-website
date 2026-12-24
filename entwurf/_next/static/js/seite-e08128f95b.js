@@ -313,7 +313,8 @@
 
   /* ---------- Schlussbild: Beide Namen hängen an einer Schnur. Wer zieht, macht daraus ein Schild. ----------
      Sobald die Stelle der Schnur ins Bild kommt, spannt sie sich herüber, und der Satz fällt Buchstabe für Buchstabe darauf.
-     Dann hängt sie durch, bis jemand selbst zieht und loslässt. Von allein und durch Scrollen passiert nichts.
+     Dann hängt sie durch, bis jemand selbst zieht und loslässt. Durch Scrollen passiert nichts. Alle paar Sekunden zupft es
+     am Hinweis leicht an der Schnur, als Einladung: Sie spannt sich dabei nicht.
      Beim Ankommen rastet das Bild kurz ein, danach bleibt es beim Scrollen noch eine kurze Strecke stehen. Festgehalten wird niemand. */
   function strang() {
     const ort = $('#strang');
@@ -358,6 +359,14 @@
       else if (LQ.ruhig.matches) { ort.classList.add('zieht-an'); schnur.verbinde(); schnur.stehend(); }
       else schnur.zieheSelbst(0.5);
     };
+    // Erst liegt der Satz, dann zupft es, solange der Hinweis im Bild ist und niemand selbst Hand anlegt
+    let zupft = 0;
+    const lade = () => {
+      if ((schnur && schnur.bund) || LQ.ruhig.matches) return;
+      const r = mit.getBoundingClientRect(), los = schnur && !finger && schnur.ladeEin((r.left + r.width / 2 - ort.getBoundingClientRect().left) / schnur.breite);
+      zupft = setTimeout(lade, los ? 6000 : 500);
+    };
+    new IntersectionObserver((e) => { clearTimeout(zupft); if (e[e.length - 1].isIntersecting) zupft = setTimeout(lade, 900); }, { threshold: 0.9 }).observe(mit);
     /* Einrasten, einmal bei jeder Ankunft von oben: Endet ein Wisch knapp daneben, zieht ihn der Browser gerade (.rastet im Stil).
        Liefe er vorbei, nimmt fange() ihm den Schwung, solange das Bild ohnehin steht. Zu sehen ist nur, dass es stehen bleibt.
        Der nächste Wisch, der nächste Dreh am Rad und jeder Link gehen frei weiter. */

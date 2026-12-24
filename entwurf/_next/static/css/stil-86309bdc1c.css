@@ -422,7 +422,8 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 .mit:hover { color: var(--bone); }
 @media (prefers-reduced-motion: no-preference) { .js .strang:not(.beginnt) .mit { opacity: 0; } .beginnt .mit { animation: mit-da .5s 1.5s backwards; } } /* erst der Satz, dann die Aufforderung */
 @keyframes mit-da { from { opacity: 0; } }
-.mit svg { width: 24px; fill: none; stroke: var(--lime); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: zug 2.2s cubic-bezier(.4, 0, .2, 1) infinite; }
+.mit svg { width: 24px; fill: none; stroke: var(--lime); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .16s; }
+.zupft .mit svg { transform: translateY(6px); transition-duration: .4s; } /* Der Pfeil geht voran, wenn es an der Schnur zupft */
 .gegriffen .mit, .zieht-an .mit { opacity: 0; }
 .zieht-an .mit { pointer-events: none; }
 .eins .mit { visibility: hidden; }
