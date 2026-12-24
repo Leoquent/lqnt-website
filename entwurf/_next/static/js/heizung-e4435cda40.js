@@ -615,10 +615,11 @@
     const knopf = $('.regler', ort);
     const regler = $('#temperatur');
     const grad = $('.grad', ort);
+    const reiter = $('.l-reiter [href="#idee-heizung"]'); // wird mit warm
     const KALT = [...'Brrr.'], WARM = [...'Ahhh.'];
     const ruhig = LQ.ruhig.matches, nurFinger = matchMedia('(hover: none) and (pointer: coarse)').matches;
     let T = 8, ziel = 8, pHand = -1, vonHand = 8, p = 0; // pHand: bei welcher Scrolltiefe zuletzt jemand am Regler war
-    let maxName = 151, minName = 25, B = 0, H = 0, HL = 0, vorher = '', faul = true, gemalt = 0;
+    let maxName = 151, minName = 25, B = 0, H = 0, HL = 0, vorher = '', w0 = -1, faul = true, gemalt = 0;
     let wortbox = null, wachs = 0, haelt = 0;
     let werk = null, bild = null, prog = null, eisFormat = '', brich = () => {}, uhr = 0;
     const t = {};
@@ -626,7 +627,7 @@
     /* ---- Regler ---- */
     // Die Maus kann ihn drehen. Er bleibt, wo man ihn hinstellt, und wer schon bei Ahhh. ist, kann direkt weiterscrollen.
     // Der Finger scrollt nur: runter wird es heiß, hoch wieder kalt. Bei reduzierter Bewegung ändert Scrollen nichts, dann darf auch er drehen.
-    const strecke = LQ.abkuerzen(akt, () => { pHand = -1; });
+    const strecke = LQ.abkuerzen(akt, ort, () => { pHand = -1; });
     regler.addEventListener('input', () => { pHand = p; vonHand = ziel = +regler.value; });
     regler.addEventListener('change', () => { if (vonHand >= 23.5) strecke.los(); });
     const WEIT = 66 * Math.PI / 180; // so weit dreht er nach links und rechts
@@ -806,8 +807,8 @@
       if (Math.abs(ziel - T) < 0.004) T = ziel;
       const w = klemme((T - 8) / 15);
       const text = Math.round(T) + '°';
-      if (text !== vorher) { grad.textContent = text; vorher = text; ort.classList.toggle('lau', w > 0.26); ort.classList.toggle('warm', w > 0.55); }
-      ort.style.setProperty('--w', w.toFixed(3));
+      if (text !== vorher) { grad.textContent = text; vorher = text; akt.classList.toggle('lau', w > 0.26); akt.classList.toggle('warm', w > 0.55); }
+      if (w !== w0) { w0 = w; for (const wo of [akt, reiter]) wo.style.setProperty('--w', w.toFixed(3)); }
 
       // Kalt: schmal, dünn, zittert, und zwar in Schüben. Warm: breit, satt, atmet.
       const frost = ruhig ? 0 : 1 - stufe(w, 0.1, 0.42), schub = 0.25 + 0.75 * stufe(Math.sin(zeit * 1.9) + 0.7 * Math.sin(zeit * 0.83 + 1), 0.1, 1.1);
@@ -857,6 +858,6 @@
       gl.uniform4fv(f.u.uLage, lage);
       werk.flaeche();
       bild.zeige();
-    });
+    }, ort);
   };
 })();

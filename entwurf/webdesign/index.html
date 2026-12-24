@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-welt="webdesign" data-fassung="27a74abe2e">
+<html lang="de" data-welt="webdesign" data-fassung="55e9fc0942">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#050505">
 <link rel="preload" href="/entwurf/_next/static/fonts/outfit-00b56869b5.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/entwurf/_next/static/css/stil-b79ed2ddcc.css">
-<link rel="stylesheet" href="/entwurf/_next/static/css/webdesign-067d3c447e.css">
+<link rel="stylesheet" href="/entwurf/_next/static/css/webdesign-42713595c6.css">
 <link rel="stylesheet" href="/entwurf/_next/static/css/ki-dfff045106.css">
 <script>window.LQ = {"adressen":{"start":"/entwurf/","webdesign":"/entwurf/webdesign/","ki":"/entwurf/ki/"}};
 (function () { var z = {"ueber-mich":"#leo","leistungen":"#texte"}[location.hash.slice(1)]; if (z) location.replace(z); })();</script>
@@ -78,99 +78,116 @@
         <p class="klein">Ihr Name bleibt auf Ihrem Gerät.</p>
       </div>
       <nav class="vorschau" aria-label="Zu den vier Ideen">
-        <a class="v-maler" href="#idee-maler"><i data-name="Ihr Betrieb">Ihr Betrieb</i><b>Frisch gestrichen.</b></a>
-        <a class="v-elektro" href="#idee-elektro"><i data-name="Ihr Betrieb">Ihr Betrieb</i><b>Da ist Strom drauf.</b></a>
-        <a class="v-heizung" href="#idee-heizung"><i data-name="Ihr Betrieb">Ihr Betrieb</i><b>Ahhh.</b></a>
-        <a class="v-zimmerei" href="#idee-zimmerei"><i data-name="Ihr Betrieb">Ihr Betrieb</i><b>Steht.</b></a>
+        <a class="v-maler" href="#idee-maler"><span class="v-kopf"><b data-name="Ihr Betrieb">Ihr Betrieb</b></span><span class="nur-vorlesen">Maler: Frisch gestrichen.</span></a>
+        <a class="v-elektro" href="#idee-elektro"><span class="v-kopf"><b data-name="Ihr Betrieb">Ihr Betrieb</b></span><span class="nur-vorlesen">Elektro: Da ist Strom drauf.</span></a>
+        <a class="v-heizung" href="#idee-heizung"><span class="v-kopf"><b data-name="Ihr Betrieb">Ihr Betrieb</b></span><span class="nur-vorlesen">Heizung: Ahhh.</span></a>
+        <a class="v-zimmerei" href="#idee-zimmerei"><span class="v-kopf"><b data-name="Ihr Betrieb">Ihr Betrieb</b></span><span class="nur-vorlesen">Zimmerei: Steht.</span></a>
       </nav>
     </form>
   </section>
 
-  <div class="ideen" id="ideen">
+  <div class="ideen" id="ideen" data-grund="idee">
+
+    <div class="leiste" id="leiste">
+      <nav class="l-reiter" aria-label="Vier Beispiele"><a href="#idee-maler" aria-current="true">Maler</a><a href="#idee-elektro">Elektro</a><a href="#idee-heizung">Heizung</a><a href="#idee-zimmerei">Zimmerei</a></nav>
+      <p><b class="l-nr">Idee 1 von 4</b> <span class="l-text">Ihr Name entsteht beim Streichen.</span></p>
+      <label class="l-name"><span class="nur-vorlesen">Firmenname</span><input id="betrieb-klein" type="text" maxlength="64" placeholder="Ihr Betrieb" autocomplete="off" spellcheck="false"><span class="l-adresse" aria-hidden="true"><i>www.</i><b>ihr-betrieb</b><i>.de</i></span></label>
+      <a class="l-weiter" id="weiter" href="#idee-elektro">Weiter</a>
+    </div>
 
     <div class="akt" id="idee-maler" data-idee="maler">
-      <section class="idee maler" data-grund="idee" aria-label="Idee für einen Malerbetrieb: Frisch gestrichen.">
-        <div class="i-kopf"><b data-name="Ihr Betrieb" aria-hidden="true">Ihr Betrieb</b><div class="i-wahl" aria-hidden="true"><span>Innen</span><span>Außen</span><span>Fassade</span><span>Farbwelten</span><span>Über uns</span></div><a href="#kontakt" data-anliegen="Website">Anfragen</a><button class="i-menue" type="button" tabindex="-1" aria-hidden="true"><i></i><i></i><i></i></button></div>
-        <h2 class="nur-vorlesen">Frisch gestrichen.</h2>
-        <div class="putz"><canvas class="wand" aria-hidden="true"></canvas></div>
-        <canvas class="klebeband" aria-hidden="true"></canvas>
-        <div class="i-fuss">
-          <p>Wände, Decken, Fassaden. <br>Sauber abgeklebt, sauber verlassen.</p>
-          <div class="faecher" role="group" aria-label="Wandfarbe wählen"></div>
+      <div class="i-seite">
+        <div class="i-lauf">
+          <section class="idee maler" aria-label="Idee für einen Malerbetrieb: Frisch gestrichen.">
+            <div class="i-kopf"><b data-name="Ihr Betrieb" aria-hidden="true">Ihr Betrieb</b><div class="i-wahl" aria-hidden="true"><span>Innen</span><span>Außen</span><span>Fassade</span><span>Farbwelten</span><span>Über uns</span></div><a href="#kontakt" data-anliegen="Website">Anfragen</a><button class="i-menue" type="button" tabindex="-1" aria-hidden="true"><i></i><i></i><i></i></button></div>
+            <h2 class="nur-vorlesen">Frisch gestrichen.</h2>
+            <div class="putz"><canvas class="wand" aria-hidden="true"></canvas></div>
+            <canvas class="klebeband" aria-hidden="true"></canvas>
+            <div class="i-fuss">
+              <p>Wände, Decken, Fassaden. <br>Sauber abgeklebt, sauber verlassen.</p>
+              <div class="faecher" role="group" aria-label="Wandfarbe wählen"></div>
+            </div>
+          </section>
         </div>
-        <div class="folge fo-farben" aria-hidden="true">
+        <div class="folge fo-farben" aria-hidden="true"><div class="fo-inhalt">
           <p class="fo-titel">Farbwelten</p><p class="fo-satz">Eine Farbe, innen wie&nbsp;außen.</p>
           <ul class="fo-raeume">
-            <li style="--nr:0"><img src="/entwurf/_next/static/bilder/farbe-essen-bbc2187641.webp" width="560" height="627" loading="lazy" decoding="async" alt=""><p>Esszimmer</p></li>
-            <li style="--nr:1"><img src="/entwurf/_next/static/bilder/farbe-tor-c8af2f3c33.webp" width="560" height="627" loading="lazy" decoding="async" alt=""><p>Flur</p></li>
-            <li style="--nr:2"><img src="/entwurf/_next/static/bilder/farbe-treppe-448e4549e5.webp" width="560" height="627" loading="lazy" decoding="async" alt=""><p>Treppenhaus</p></li>
-            <li style="--nr:3"><img src="/entwurf/_next/static/bilder/farbe-haus-797e9e36aa.webp" width="560" height="627" loading="lazy" decoding="async" alt=""><p>Fassade</p></li>
+            <li style="--nr:0"><div class="fo-foto"><img src="/entwurf/_next/static/bilder/farbe-essen-bbc2187641.webp" width="560" height="627" loading="lazy" decoding="async" alt=""></div><p>Esszimmer</p></li>
+            <li style="--nr:1"><div class="fo-foto"><img src="/entwurf/_next/static/bilder/farbe-tor-c8af2f3c33.webp" width="560" height="627" loading="lazy" decoding="async" alt=""></div><p>Flur</p></li>
+            <li style="--nr:2"><div class="fo-foto"><img src="/entwurf/_next/static/bilder/farbe-treppe-448e4549e5.webp" width="560" height="627" loading="lazy" decoding="async" alt=""></div><p>Treppenhaus</p></li>
+            <li style="--nr:3"><div class="fo-foto"><img src="/entwurf/_next/static/bilder/farbe-haus-797e9e36aa.webp" width="560" height="627" loading="lazy" decoding="async" alt=""></div><p>Fassade</p></li>
           </ul>
-        </div>
-      </section>
+        </div></div>
+      </div>
     </div>
 
     <div class="akt" id="idee-elektro" data-idee="elektro">
-      <section class="idee elektro" data-grund="idee" aria-label="Idee für einen Elektrobetrieb: Da ist Strom drauf.">
-        <canvas class="rohbau" aria-hidden="true"></canvas>
-        <div class="i-kopf"><b data-name="Ihr Betrieb" aria-hidden="true">Ihr Betrieb</b><div class="i-wahl" aria-hidden="true"><span>Leistungen</span><span>Licht</span><span>Zählerschrank</span><span>Über uns</span></div><a href="#kontakt" data-anliegen="Website">Anfragen</a><button class="i-menue" type="button" tabindex="-1" aria-hidden="true"><i></i><i></i><i></i></button></div>
-        <h2><span class="nur-vorlesen">Da ist Strom drauf.</span><span class="e-satz" aria-hidden="true">Da ist<br>Str<i></i>m<br>drauf.</span></h2>
-        <div class="i-fuss">
-          <p>Neue Leitung, neues Licht, <br>neuer Zählerschrank.</p>
-          <button class="schalter" type="button" aria-pressed="false" aria-label="Licht einschalten"></button>
+      <div class="i-seite">
+        <div class="i-lauf">
+          <section class="idee elektro" aria-label="Idee für einen Elektrobetrieb: Da ist Strom drauf.">
+            <canvas class="rohbau" aria-hidden="true"></canvas>
+            <div class="i-kopf"><b data-name="Ihr Betrieb" aria-hidden="true">Ihr Betrieb</b><div class="i-wahl" aria-hidden="true"><span>Leistungen</span><span>Licht</span><span>Zählerschrank</span><span>Über uns</span></div><a href="#kontakt" data-anliegen="Website">Anfragen</a><button class="i-menue" type="button" tabindex="-1" aria-hidden="true"><i></i><i></i><i></i></button></div>
+            <h2><span class="nur-vorlesen">Da ist Strom drauf.</span><span class="e-satz" aria-hidden="true">Da ist<br>Str<i></i>m<br>drauf.</span></h2>
+            <div class="i-fuss">
+              <p>Neue Leitung, neues Licht, <br>neuer Zählerschrank.</p>
+              <button class="schalter" type="button" aria-pressed="false" aria-label="Licht einschalten"></button>
+            </div>
+          </section>
         </div>
-        <div class="folge fo-strom" aria-hidden="true">
+        <div class="folge fo-strom" aria-hidden="true"><div class="fo-inhalt">
           <div class="fo-kopf"><p class="fo-titel">Leistungen</p><p class="fo-einl">Vom Hausanschluss bis zur letzten Lampe. Im Neubau und im Altbau.</p></div>
           <ul class="fo-reihe">
             <li style="--nr:0"><div class="fo-foto"><img src="/entwurf/_next/static/bilder/strom-licht-aus-40973f577d.webp" width="1000" height="750" loading="lazy" decoding="async" alt=""><img class="fo-hell" src="/entwurf/_next/static/bilder/strom-licht-an-22bc7fbc60.webp" width="1000" height="750" loading="lazy" decoding="async" alt=""></div><h3>Neues Licht</h3><p>Drinnen, draußen und genau da, wo Sie es brauchen.</p></li>
             <li style="--nr:1"><div class="fo-foto"><img src="/entwurf/_next/static/bilder/strom-schrank-aus-5a3de883f8.webp" width="1000" height="750" loading="lazy" decoding="async" alt=""><img class="fo-hell" src="/entwurf/_next/static/bilder/strom-schrank-an-81586f65fb.webp" width="1000" height="750" loading="lazy" decoding="async" alt=""></div><h3>Neuer Zählerschrank</h3><p>Sauber verdrahtet, mit Platz für Wallbox und Solar.</p></li>
             <li style="--nr:2"><div class="fo-foto"><img src="/entwurf/_next/static/bilder/strom-leitung-aus-60a9ba2fd3.webp" width="1000" height="750" loading="lazy" decoding="async" alt=""><img class="fo-hell" src="/entwurf/_next/static/bilder/strom-leitung-an-9ac67d253e.webp" width="1000" height="750" loading="lazy" decoding="async" alt=""></div><h3>Neue Leitung</h3><p>Vom Rohbau bis zur Steckdose.</p></li>
           </ul>
-        </div>
-      </section>
+        </div></div>
+      </div>
     </div>
 
     <div class="akt" id="idee-heizung" data-idee="heizung">
-      <section class="idee heizung" data-grund="idee" aria-label="Idee für einen Heizungsbetrieb: Aus Brrr. wird Ahhh.">
-        <canvas class="luft" aria-hidden="true"></canvas>
-        <div class="i-kopf"><b data-name="Ihr Betrieb" aria-hidden="true">Ihr Betrieb</b><div class="i-wahl" aria-hidden="true"><span>Heizung</span><span>Bad</span><span>Wartung</span><span>Über uns</span></div><a href="#kontakt" data-anliegen="Website">Anfragen</a><button class="i-menue" type="button" tabindex="-1" aria-hidden="true"><i></i><i></i><i></i></button></div>
-        <h2 class="nur-vorlesen">Aus Brrr. wird Ahhh.</h2>
-        <p class="h-name" aria-hidden="true"><b>Ihr Betrieb</b></p>
-        <p class="laut" aria-hidden="true"></p>
-        <div class="i-fuss">
-          <p>Heizung, Bad und Sanitär. <br>Auch im Januar.</p>
-          <div class="regler"><label class="nur-vorlesen" for="temperatur">Temperatur</label><output class="grad" for="temperatur">8°</output><input id="temperatur" type="range" min="8" max="24" step="0.1" value="8"></div>
+      <div class="i-seite">
+        <div class="i-lauf">
+          <section class="idee heizung" aria-label="Idee für einen Heizungsbetrieb: Aus Brrr. wird Ahhh.">
+            <canvas class="luft" aria-hidden="true"></canvas>
+            <div class="i-kopf"><b data-name="Ihr Betrieb" aria-hidden="true">Ihr Betrieb</b><div class="i-wahl" aria-hidden="true"><span>Heizung</span><span>Bad</span><span>Wartung</span><span>Über uns</span></div><a href="#kontakt" data-anliegen="Website">Anfragen</a><button class="i-menue" type="button" tabindex="-1" aria-hidden="true"><i></i><i></i><i></i></button></div>
+            <h2 class="nur-vorlesen">Aus Brrr. wird Ahhh.</h2>
+            <p class="h-name" aria-hidden="true"><b>Ihr Betrieb</b></p>
+            <p class="laut" aria-hidden="true"></p>
+            <div class="i-fuss">
+              <p>Heizung, Bad und Sanitär. <br>Auch im Januar.</p>
+              <div class="regler"><label class="nur-vorlesen" for="temperatur">Temperatur</label><output class="grad" for="temperatur">8°</output><input id="temperatur" type="range" min="8" max="24" step="0.1" value="8"></div>
+            </div>
+          </section>
         </div>
-        <div class="folge fo-waerme" aria-hidden="true">
+        <div class="folge fo-waerme" aria-hidden="true"><div class="fo-inhalt">
           <div class="fo-kopf"><p class="fo-titel">Neue Heizung? Neues&nbsp;Bad?</p><p class="fo-einl">Wir schauen es uns bei Ihnen an, planen es und bauen es ein. Danach kümmern wir uns um die Wartung.</p><ul class="fo-liste"><li>Heizung erneuern</li><li>Bad sanieren</li><li>Wartung und Kundendienst</li></ul></div>
-          <div class="fo-foto"><img src="/entwurf/_next/static/bilder/waerme-bad-kalt-74de40192d.webp" width="1280" height="960" loading="lazy" decoding="async" alt=""><img class="fo-taut" src="/entwurf/_next/static/bilder/waerme-bad-warm-0097d0876e.webp" width="1280" height="960" loading="lazy" decoding="async" alt=""></div>
-        </div>
-      </section>
+          <div class="fo-foto"><img src="/entwurf/_next/static/bilder/waerme-bad-kalt-74de40192d.webp" width="1280" height="960" loading="lazy" decoding="async" alt=""><img class="fo-taut" src="/entwurf/_next/static/bilder/waerme-bad-warm-749c37d608.webp" width="1280" height="960" loading="lazy" decoding="async" alt=""></div>
+        </div></div>
+      </div>
     </div>
 
     <div class="akt" id="idee-zimmerei" data-idee="zimmerei">
-      <section class="idee zimmerei" data-grund="idee" aria-label="Idee für eine Zimmerei: Steht.">
-        <div class="i-kopf"><b data-name="Ihr Betrieb" aria-hidden="true">Ihr Betrieb</b><div class="i-wahl" aria-hidden="true"><span>Dachstuhl</span><span>Ausbau</span><span>Ablauf</span><span>Über uns</span></div><a href="#kontakt" data-anliegen="Website">Anfragen</a><button class="i-menue" type="button" tabindex="-1" aria-hidden="true"><i></i><i></i><i></i></button></div>
-        <h2>Steht.</h2>
-        <canvas class="haus" aria-hidden="true"></canvas>
-        <div class="i-fuss">
-          <p>Vom ersten Riss <br>bis zum Richtfest.</p>
-          <p class="drehhinweis">Haus anfassen und drehen</p>
+      <div class="i-seite">
+        <div class="i-lauf">
+          <section class="idee zimmerei" aria-label="Idee für eine Zimmerei: Steht.">
+            <div class="i-kopf"><b data-name="Ihr Betrieb" aria-hidden="true">Ihr Betrieb</b><div class="i-wahl" aria-hidden="true"><span>Dachstuhl</span><span>Ausbau</span><span>Ablauf</span><span>Über uns</span></div><a href="#kontakt" data-anliegen="Website">Anfragen</a><button class="i-menue" type="button" tabindex="-1" aria-hidden="true"><i></i><i></i><i></i></button></div>
+            <h2>Steht.</h2>
+            <canvas class="haus" aria-hidden="true"></canvas>
+            <div class="i-fuss">
+              <p>Vom ersten Riss <br>bis zum Richtfest.</p>
+              <p class="drehhinweis">Haus anfassen und drehen</p>
+            </div>
+          </section>
         </div>
-        <div class="folge fo-bau" aria-hidden="true">
+        <div class="folge fo-bau" aria-hidden="true"><div class="fo-inhalt">
           <div class="fo-kopf"><p class="fo-titel">Was wir bauen.</p><p class="fo-einl">Dachstühle, Carports und Ausbau. Abgebunden in der Halle, aufgerichtet bei Ihnen.</p></div>
           <ul class="fo-werk">
             <li><div class="fo-foto"><img src="/entwurf/_next/static/bilder/holz-dachstuhl-3b7026d109.webp" width="1000" height="750" loading="lazy" decoding="async" alt=""></div><h3>Dachstuhl</h3></li>
             <li><div class="fo-foto"><img src="/entwurf/_next/static/bilder/holz-ausbau-f30b129f01.webp" width="1000" height="750" loading="lazy" decoding="async" alt=""></div><h3>Ausbau</h3></li>
           </ul>
-        </div>
-      </section>
-    </div>
-
-    <div class="leiste" id="leiste">
-      <p><b class="l-nr">Idee 1 von 4</b> <span class="l-text">Ihr Name entsteht beim Streichen.</span></p>
-      <label class="l-name"><span>Firmenname</span><input id="betrieb-klein" type="text" maxlength="64" placeholder="Ihr Betrieb" autocomplete="off" spellcheck="false"></label>
-      <a id="weiter" href="#idee-elektro">Weiter</a>
+        </div></div>
+      </div>
     </div>
   </div>
 
@@ -420,15 +437,15 @@
 
 <div class="tor" id="tor" aria-hidden="true"><i></i><i></i><p class="lader"><b class="lader-blass"></b><span class="lader-voll"><b></b></span><u></u><u class="lader-stand"></u></p></div>
 
-<script src="/entwurf/_next/static/js/grund-3d03458fea.js" defer></script>
+<script src="/entwurf/_next/static/js/grund-27f4146c37.js" defer></script>
 <script src="/entwurf/_next/static/js/rollo-080899fa00.js" defer></script>
 <script src="/entwurf/_next/static/js/schnur-45adc2d3c9.js" defer></script>
 <script src="/entwurf/_next/static/js/start-b249fa0c32.js" defer></script>
 <script src="/entwurf/_next/static/js/bau3d-ebd1b1f304.js" defer></script>
-<script src="/entwurf/_next/static/js/maler-4889e66062.js" defer></script>
-<script src="/entwurf/_next/static/js/elektro-bc27cbff55.js" defer></script>
-<script src="/entwurf/_next/static/js/heizung-1829186fcb.js" defer></script>
-<script src="/entwurf/_next/static/js/ideen-4b9eab132e.js" defer></script>
+<script src="/entwurf/_next/static/js/maler-4a7a4e72db.js" defer></script>
+<script src="/entwurf/_next/static/js/elektro-55586869a4.js" defer></script>
+<script src="/entwurf/_next/static/js/heizung-e4435cda40.js" defer></script>
+<script src="/entwurf/_next/static/js/ideen-ba9381dba5.js" defer></script>
 <script src="/entwurf/_next/static/js/skizzen-c2c598305e.js" defer></script>
 <script src="/entwurf/_next/static/js/lehrling-7b6bdca4b2.js" defer></script>
 <script src="/entwurf/_next/static/js/domino-a40ddfb44d.js" defer></script>
@@ -439,6 +456,6 @@
 <script src="/entwurf/_next/static/js/aufbau-0e4286fd3b.js" defer></script>
 <script src="/entwurf/_next/static/js/hoehe-2f8219d58e.js" defer></script>
 <script src="/entwurf/_next/static/js/kontakt-3189e49bf8.js" defer></script>
-<script src="/entwurf/_next/static/js/seite-e09695b847.js" defer></script>
+<script src="/entwurf/_next/static/js/seite-5ad747aea9.js" defer></script>
 </body>
 </html>

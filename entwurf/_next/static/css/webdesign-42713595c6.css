@@ -12,7 +12,7 @@
 
 /* ---------- Einstieg ---------- */
 
-.wd-start { display: flex; min-height: 100svh; padding: calc(var(--kopf) + clamp(6px, 3svh, 34px)) var(--rand) clamp(18px, 3.4svh, 38px); }
+.wd-start { display: flex; min-height: calc(76svh - 54px); padding: calc(var(--kopf) + clamp(6px, 3svh, 34px)) var(--rand) clamp(18px, 3.4svh, 38px); }
 .wd-form { flex: 1; display: flex; flex-direction: column; gap: clamp(22px, 4svh, 48px); }
 #wd-titel { --eng: 1; font-weight: 600; letter-spacing: -.045em; line-height: 1; font-size: min(15vw, 13svh); }
 .feld { display: block; position: relative; overflow-x: clip; overflow-clip-margin: 12px; }
@@ -46,30 +46,26 @@
 .wd-lead { display: grid; gap: 18px; justify-items: start; max-width: 35em; }
 .wd-lead p:first-child { font-size: clamp(1.0625rem, 1rem + .35vw, 1.3125rem); line-height: 1.45; }
 
-.vorschau { margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.vorschau a {
-  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-  height: clamp(140px, 19svh, 160px); padding: 11px 12px 12px; overflow: hidden; text-decoration: none; line-height: 1;
+/* Vier kleine Websites, eine je Beispiel: Browserzeile, Menü mit dem Firmennamen, darunter der Header, wie er gleich kommt.
+   Am Handy steht an ihrer Stelle schon der Anfang vom ersten Beispiel, sie bekämen dort nur zwei Daumen Platz. */
+.vorschau { display: none; }
+@media (min-width: 900px) and (min-height: 481px) {
+  .wd-start { min-height: 100svh; }
+  .vorschau { margin-top: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); }
+  .vorschau a { display: flex; flex-direction: column; height: calc(43px + 10.7vw); overflow: hidden; color: var(--tinte); text-decoration: none; }
+  .vorschau a::before { content: ''; flex: none; height: 15px; background: radial-gradient(circle, var(--lime) 2.3px, transparent 3px) 9px 50% / 6px 6px no-repeat, radial-gradient(circle, #5a5c53 2.3px, transparent 3px) 18px 50% / 6px 6px no-repeat, radial-gradient(circle, #5a5c53 2.3px, transparent 3px) 27px 50% / 6px 6px no-repeat, linear-gradient(#33352d, #33352d) 100% 50% / calc(100% - 44px) 7px no-repeat, #1b1c18; border-right: 9px solid #1b1c18; }
+  .vorschau a::after { content: ''; flex: 1; min-height: 0; background: var(--bild) var(--wo, 50%) / var(--gross, cover); transform-origin: 50% 0; transition: scale .6s var(--sanft); }
+  .vorschau a:is(:hover, :focus-visible)::after { scale: 1.05; }
+  .v-kopf { flex: none; display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 12px; background: var(--tafel); font: 700 .875rem/1.3 Rohr, sans-serif; }
+  .v-kopf b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: inherit; }
+  .v-kopf::before { content: ''; order: 1; flex: none; width: 30%; max-width: 78px; height: 2px; background: repeating-linear-gradient(90deg, currentColor 0 26%, transparent 26% 37%); opacity: .55; }
+  .v-kopf::after { content: ''; order: 2; flex: none; width: clamp(20px, 2.2vw, 32px); height: 13px; background: var(--knopf, none); border: 1px solid; }
 }
-.vorschau i { flex: none; font-style: normal; font-size: .9375rem; font-weight: 700; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding-bottom: 2px; }
-.vorschau b { display: block; font-weight: inherit; transition: transform .5s var(--sanft); transform-origin: 0 100%; }
-.vorschau a:hover b, .vorschau a:focus-visible b { transform: scale(1.14); }
-.v-maler { background: #c8402a; color: #ece5d8; font-family: Pinsel; }
-.v-maler b { font-size: clamp(1.6rem, 6.6vw, 2.5rem); font-weight: 700; letter-spacing: -.04em; line-height: .94; }
-.v-elektro { --o: 84% 34%; background: radial-gradient(circle at var(--o), #fffdf4 12px, #ffe9ae 14px, #ffd36a00 58px), linear-gradient(#3b2508, #3b2508) 84% 0 / 1.5px 34% no-repeat, radial-gradient(circle at var(--o), #f8c14a, #d08d2c 52%, #9c6322); color: #0f0a02; font-family: Schild; }
-.v-elektro b { font-size: clamp(1.7rem, min(8.8vw, 4.6svh), 3.4rem); font-weight: 900; text-transform: uppercase; line-height: .84; }
-.v-elektro i { font-size: 1.125rem; font-weight: 800; }
-.v-heizung { background: radial-gradient(120% 118% at 50% 118%, #ffb52e, #ee6410 34%, #a32107 68%, #4a0b05); color: #fff1da; font-family: Rohr; }
-.v-heizung b { text-shadow: 0 0 .4em rgb(255 150 50 / .55); font-family: Dehnung; font-weight: 1000; font-stretch: 151%; font-size: clamp(2rem, 9.6vw, 3.9rem); letter-spacing: -.03em; margin-left: -.03em; }
-.v-zimmerei { background: #d9c9ab; color: #2a1a0e; font-family: Rohr; }
-.v-zimmerei b { font-family: Klotz; font-size: clamp(2.3rem, 11vw, 4.4rem); letter-spacing: -.02em; line-height: .86; }
+.v-maler { --tafel: #e4dcc8; --tinte: #29231c; --knopf: #c8402a; --bild: url(/entwurf/_next/static/bilder/vorschau-maler-17c9af4977.webp); --gross: 100% 100%; } /* auch im echten Header richten sich die Buchstaben nach der Wand */
+.v-elektro { --tafel: #171107; --tinte: #f6ecd8; --bild: url(/entwurf/_next/static/bilder/vorschau-elektro-39488425b6.webp); --wo: 0 70%; }
+.v-heizung { --tafel: #3c0c04; --tinte: #fff1da; --bild: url(/entwurf/_next/static/bilder/vorschau-heizung-4fa8c89dd3.webp); --wo: 50% 70%; }
+.v-zimmerei { --tafel: #dccfb4; --tinte: #2b1a0d; --bild: url(/entwurf/_next/static/bilder/vorschau-zimmerei-e92afb5574.webp); --wo: 50% 0; }
 
-@media (min-width: 760px) {
-  .vorschau { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); }
-  .vorschau a { height: clamp(130px, 21svh, 230px); padding: 14px 16px 16px; }
-  .v-maler b { font-size: clamp(1.7rem, 3vw, 3rem); } .v-elektro b { font-size: clamp(2.2rem, 4.1vw, 4.2rem); }
-  .v-heizung b { font-size: clamp(1.9rem, 4.1vw, 4.2rem); } .v-zimmerei b { font-size: clamp(2.4rem, 4.9vw, 5rem); }
-}
 @media (min-width: 1000px) {
   #wd-titel { font-size: min(9.2vw, 16.5svh); }
   .wd-form { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 31vw); column-gap: clamp(28px, 4vw, 64px); }
@@ -77,29 +73,46 @@
   .wd-lead { grid-area: 1 / 2 / 2 / 3; align-self: end; gap: 16px; padding-bottom: 10px; }
   .wd-lead p:first-child { font-size: clamp(1rem, min(1rem + .35vw, 2.75svh), 1.3125rem); } /* bleibt auch auf niedrigen Bildschirmen unter der Linie */
   .wd-lead .klein { display: none; }
-  .vorschau { grid-area: 2 / 1 / 3 / 3; margin: 0; }
-  .vorschau a { height: 100%; min-height: 150px; }
+  .vorschau { grid-area: 2 / 1 / 3 / 3; margin: 0; align-items: end; }
+  .vorschau a { height: 100%; min-height: 150px; max-height: calc(43px + 10.7vw); } /* nie höher als halb so breit, sonst fehlt den Wörtern links und rechts etwas */
 }
 @media (min-width: 1000px) and (max-width: 1279.98px) { .wd-form { grid-template-columns: minmax(0, 1fr) 37vw; column-gap: 24px; } .wd-lead { gap: 12px; padding-bottom: 6px; } .wd-lead p:first-child { font-size: 1.0625rem; line-height: 1.4; } }
 
-/* ---------- Vier Ideen: Jede Seite schiebt sich beim Scrollen über die vorige ---------- */
+/* ---------- Vier Ideen: Jede Website schiebt sich beim Scrollen über die vorige ---------- */
 
-/* Jeder Header endet an einer festen Kante. Darunter beginnt die Seite, die es zu ihm geben könnte (.folge), angeschnitten von der Leiste.
-   --blick ist davon immer zu sehen. Fährt das Handy seine Browserleiste ein, wird der Bildschirm um --spiel höher: Dann zeigt sich mehr davon,
-   und es springt nichts. */
+/* So läuft jedes Beispiel: Der Header (.idee) füllt den Bildschirm und bleibt für --lauf stehen, solange spielt er. Dann läuft die Seite weiter,
+   wie eine echte es täte: um --weiter, bis ihre nächste Sektion (.folge) einmal ganz zu sehen war. So bleibt sie stehen, und die nächste Website kommt darüber.
+   --b      Höhe eines Headers: der Bildschirm ohne die Zeile des Browsers, am Computer steht sie oben (--oben)
+   --blick  so viel von der Sektion ist am Handy schon unter dem Header zu sehen, über der Leiste
+   --unten  Abstand dieser Kante vom unteren Rand. Fährt das Handy seine Browserleiste ein, wird der Bildschirm um --spiel höher:
+            Dann zeigt sich mehr von der Sektion, und es springt nichts.
+   Alle vier stehen gleich lang. Kürzer oder länger macht --lauf nur ein Skript (LQ.abkuerzen, LQ.abwarten in js/grund.js). */
 .ideen {
-  overflow-anchor: none; position: relative; --leiste: 66px; --spiel: calc(100lvh - 100svh);
-  --blick: clamp(64px, 15svh, 260px);
-  --unten: calc(var(--leiste) + var(--spiel) + var(--blick));
+  position: relative; display: flex; flex-direction: column; overflow-anchor: none;
+  --oben: 0px; --leiste: 66px; --spiel: calc(100lvh - 100svh); --blick: clamp(64px, 15svh, 260px); --luft: 16px;
+  --unten: calc(var(--leiste) + var(--spiel) + var(--blick)); --b: calc(100lvh - var(--oben)); --hoch: calc(.76 * (100svh - var(--leiste)));
 }
-@media (min-width: 900px) { .ideen { --blick: clamp(96px, 18.5svh, 420px); } }
-@media (max-height: 480px) and (orientation: landscape) { .ideen { --blick: 34px; } }
-.akt { position: relative; height: 340lvh; }
-.akt + .akt { margin-top: -100lvh; }
-.ideen [data-idee=maler] { height: 370lvh; } /* 140 zum Spielen, 30 für das fertige Bild, dann kommt die nächste */
-.akt:nth-child(4) { height: 250lvh; }
-@media (prefers-reduced-motion: reduce) { .ideen { --spiel: 0px; --unten: var(--blick); } .ideen .akt { height: auto; margin-top: 0; } .ideen .idee { position: relative; height: calc(100svh - var(--leiste)); } }
-.idee { position: sticky; top: 0; height: 100lvh; overflow: hidden; border-top: 3px solid var(--lime); }
+@media (max-height: 480px) and (orientation: landscape) { .ideen { --blick: 34px; --hoch: 200svh; } } /* hier ist eine Sektion höher als der Bildschirm, sie läuft einmal ganz durch */
+@media (min-width: 900px) and (min-height: 481px) { .ideen { --oben: 54px; --leiste: 0px; --blick: 0px; --unten: 0px; --luft: min(44px, 5svh); --hoch: calc(.76 * (100svh - 54px)); } .ideen [data-idee=heizung] { --luft: 0px; } }
+.akt {
+  position: relative; flex: none; scroll-margin-top: var(--oben); --lauf: calc(1.2 * var(--b));
+  --weiter: max(0px, min(var(--sektion, 60svh) + var(--luft), var(--hoch)) - var(--blick)); /* --sektion: Höhe der Sektion, gemessen in js/ideen.js */
+  height: calc(var(--lauf) + var(--weiter) + 2 * var(--b));
+}
+.akt + .akt { margin-top: calc(-1 * var(--b)); }
+.akt:last-child { height: calc(var(--lauf) + var(--weiter) + var(--b)); }
+.i-seite { position: sticky; top: calc(var(--oben) - var(--lauf) - var(--weiter)); display: grid; grid-template: 100% / 100%; height: calc(var(--lauf) + var(--weiter) + var(--b)); }
+.i-lauf { grid-area: 1 / 1; height: calc(var(--lauf) + var(--b)); }
+.idee { position: sticky; top: var(--oben); height: var(--b); overflow: hidden; border-top: 3px solid var(--lime); }
+@media (min-width: 900px) and (min-height: 481px) { .idee { border-top: 0; box-shadow: 0 0 32px 16px rgb(0 0 0 / .4); } }
+.folge { grid-area: 1 / 1; position: sticky; top: calc(100lvh - var(--unten)); margin-top: calc(var(--b) - var(--unten)); height: calc(var(--weiter) + var(--unten)); overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { /* nichts bleibt stehen, nichts schiebt sich über etwas anderes */
+  .ideen { --unten: 0px; }
+  .ideen :is(.akt, .i-lauf, .folge) { height: auto; margin-top: 0; }
+  .ideen .i-seite { display: block; position: static; height: auto; }
+  .ideen .idee { position: relative; top: 0; height: calc(100svh - var(--oben) - var(--leiste) - var(--blick)); }
+  .ideen .folge { position: relative; top: 0; padding-bottom: 28px; }
+}
 .idee canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .i-kopf { position: relative; z-index: 5; display: flex; align-items: center; gap: clamp(10px, 2.4vw, 40px); min-height: 58px; padding: 0 var(--rand); font-size: 1.0625rem; font-weight: 500; line-height: 1.1; }
 .i-kopf b { margin-right: auto; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.1; padding-bottom: .1em; }
@@ -127,29 +140,54 @@
 /* Handy im Querformat: jeder Punkt Höhe zählt */
 @media (max-height: 480px) and (orientation: landscape) { .i-kopf { min-height: 50px; } .i-kopf a { min-height: 38px; } .i-wahl { grid-template-columns: 1fr 1fr; column-gap: 32px; font-size: 1.125rem; } .i-wahl span { padding: 8px 0; } }
 
+/* Die Leiste zu den vier Beispielen. Am Handy steht sie unten: welches gerade läuft, der Name als Adresse, Weiter.
+   Am Computer steht sie oben und sieht aus wie die Zeile eines Browsers: vier Reiter, die Adresse, Weiter. So ist klar, dass hier fremde Websites laufen.
+   Die Adresse ist zugleich das Feld für den Firmennamen: .l-adresse zeigt, was js/ideen.js daraus macht, wer hineintippt, sieht das Feld selbst. */
 .leiste {
-  position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 14px; height: var(--leiste); padding: 0 var(--rand);
+  order: 1; position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 14px; height: var(--leiste); padding: 0 var(--rand);
   background: rgb(5 5 5 / .985); color: var(--bone); border-top: 1px solid var(--linie); font-size: .875rem; line-height: 1.25;
 }
 .leiste p { flex: none; }
-.leiste b { font-weight: 600; color: var(--lime); }
-.l-text { display: none; }
-@media (min-width: 760px) and (min-height: 481px) { .l-text { display: inline; } }
-.l-name { flex: 1 1 0; display: block; }
-.l-name span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.l-name input { width: 100%; min-height: 44px; padding: 0; background: none; border: 0; border-bottom: 2px solid var(--lime); border-radius: 0; font-size: 1.0625rem; font-weight: 500; caret-color: var(--lime); }
+.l-nr { font-weight: 600; color: var(--lime); }
+.l-text, .l-reiter { display: none; }
+.l-name { flex: 1 1 0; min-width: 0; position: relative; height: 40px; background: #1d1f1b; font-size: 1rem; line-height: 1.3; cursor: text; }
+.l-name input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 10px; background: #24271c; border: 0; border-radius: 0; color: var(--bone); caret-color: var(--lime); font-size: 1.0625rem; font-weight: 500; text-align: center; opacity: 0; }
+.l-name input:focus { opacity: 1; outline: 2px solid var(--lime); outline-offset: -2px; }
 .l-name input::placeholder { color: var(--stein); opacity: 1; }
-.l-name input:focus { outline: 0; background: #1a1c12; }
-.leiste a { display: inline-flex; align-items: center; min-height: 48px; font-size: 1.0625rem; font-weight: 600; color: var(--lime); text-underline-offset: .25em; }
+.l-adresse { display: flex; align-items: center; justify-content: center; height: 100%; padding: 0 10px; white-space: nowrap; }
+.l-adresse i { font-style: normal; color: #8d8f85; }
+.l-adresse b { min-width: 0; margin-top: 3px; padding-bottom: 1px; overflow: hidden; text-overflow: ellipsis; border-bottom: 2px solid var(--lime); font-weight: 500; }
+.l-adresse i:first-child { display: none; }
+.l-weiter { display: inline-flex; align-items: center; min-height: 48px; font-size: 1.0625rem; font-weight: 600; color: var(--lime); text-underline-offset: .25em; }
 @media (min-width: 760px) {
   .leiste { font-size: 1.0625rem; gap: clamp(20px, 3vw, 48px); }
-  .leiste p { flex: 1 1 auto; } .leiste b { margin-right: 10px; }
-  .l-name { flex: 0 1 300px; display: flex; align-items: center; gap: 12px; }
-  .l-name span { flex: none; position: static; width: auto; height: auto; clip-path: none; color: var(--stein); white-space: nowrap; }
+  .leiste p { flex: 1 1 auto; } .l-nr { margin-right: 10px; }
+  .l-name { flex: 0 1 340px; }
+}
+@media (min-width: 760px) and (min-height: 481px) { .l-text { display: inline; } }
+@media (min-width: 900px) and (min-height: 481px) {
+  .leiste { order: 0; top: 0; bottom: auto; align-items: stretch; gap: clamp(14px, 1.8vw, 30px); height: var(--oben); padding: 7px var(--rand) 0 clamp(14px, 1.4vw, 24px); background: rgb(11 12 13 / .996); border: 0; font-size: 1rem; line-height: 1; transition: top .45s var(--sanft); }
+  .kopf:not(.weg) ~ main .leiste { top: var(--kopf); } /* beim Hochscrollen kommt das Menü von leoquent, die Zeile rückt darunter */
+  .leiste::before { content: ''; flex: none; width: 49px; background: radial-gradient(circle, var(--lime) 5px, transparent 5.8px) 0 50% / 12px 12px no-repeat, radial-gradient(circle, #3b3d37 5px, transparent 5.8px) 50% 50% / 12px 12px no-repeat, radial-gradient(circle, #3b3d37 5px, transparent 5.8px) 100% 50% / 12px 12px no-repeat; }
+  .leiste p { display: none; }
+  .l-reiter { flex: none; display: flex; gap: 2px; }
+  .l-reiter a { position: relative; display: flex; align-items: center; padding: 0 clamp(12px, 1.35vw, 22px); color: #a9aba1; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .l-reiter a:hover { color: var(--bone); background: #1a1c18; }
+  .l-reiter a:focus-visible { outline-offset: -3px; }
+  .l-reiter a[aria-current] { background: var(--tafel); color: var(--tinte); } /* der Reiter hat die Farbe der Website, die darin läuft */
+  .l-reiter a[aria-current]::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--lime); transform: scaleX(var(--stand, 0)); transform-origin: 0 0; } /* wie weit man ist, wie der Ladebalken eines Browsers */
+  .l-reiter a:nth-child(1) { --tafel: #e4dcc8; --tinte: #29231c; }
+  .l-reiter a:nth-child(2) { --tafel: #3a2c15; --tinte: #f6ecd8; }
+  .l-reiter a:nth-child(3) { --tafel: linear-gradient(rgb(122 28 8 / var(--w, 0)) 0 0) #14496f; --tinte: #fff1da; }
+  .l-reiter a:nth-child(4) { --tafel: #dccfb4; --tinte: #2b1a0d; }
+  .l-name { flex: 1 1 0; align-self: center; height: 34px; margin-bottom: 6px; font-size: 1.0625rem; }
+  .l-adresse i:first-child { display: inline; }
+  .l-weiter { min-height: 0; margin-bottom: 6px; }
 }
 
 /* 1. Maler */
-.maler { --farbe: #c8402a; --tafel: #efe6d3; --tinte: #29231c; --strich: rgb(41 35 28 / .18); display: flex; flex-direction: column; padding-bottom: var(--unten); background: #211f1c; color: #f3ede1; font-family: Pinsel, sans-serif; }
+[data-idee=maler] { --farbe: #c8402a; } /* setzt js/maler.js am ganzen Beispiel, die Sektion darunter nimmt sie mit */
+.maler { --tafel: #efe6d3; --tinte: #29231c; --strich: rgb(41 35 28 / .18); display: flex; flex-direction: column; padding-bottom: var(--unten); background: #211f1c; color: #f3ede1; font-family: Pinsel, sans-serif; }
 .maler .i-kopf { background: rgb(232 223 203 / .985); color: #29231c; box-shadow: 0 3px 10px rgb(30 15 5 / .3); }
 .maler .i-kopf a { background: var(--farbe); border-color: var(--farbe); color: #fff; transition: background-color .35s, border-color .35s; }
 .putz { position: relative; flex: 1; touch-action: pan-y; background: #a7a095; }
@@ -581,16 +619,16 @@
 .elektro .i-kopf { font-size: 1.25rem; font-weight: 700; letter-spacing: .01em; }
 .elektro .i-kopf b { padding-bottom: 0; clip-path: inset(0 0 .1em); font-weight: 900; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); text-transform: uppercase; letter-spacing: 0; }
 .elektro .i-kopf a { border-color: rgb(246 236 216 / .55); transition: background-color .5s, border-color .5s, color .5s; }
-.elektro.an .i-kopf a { background: #0b0a08; border-color: #0b0a08; color: #ffcf6b; }
+.an .elektro .i-kopf a { background: #0b0a08; border-color: #0b0a08; color: #ffcf6b; }
 .elektro .i-fuss { position: absolute; left: var(--nx, 54%); right: var(--rand); bottom: calc(var(--unten) + var(--fuss, 5vh)); align-items: flex-end; }
 .elektro .i-fuss p { white-space: nowrap; font-size: clamp(1.3rem, .85rem + 1.05vw, 2rem); font-weight: 700; line-height: 1.12; letter-spacing: .01em; text-shadow: 0 1px 10px rgb(20 10 0 / .55); transition: color .3s, text-shadow .3s; }
-.elektro.an .i-fuss p { color: #140d02; text-shadow: none; transition-delay: .85s; } /* erst, wenn die Lampe wirklich brennt */
+.an .elektro .i-fuss p { color: #140d02; text-shadow: none; transition-delay: .85s; } /* erst, wenn die Lampe wirklich brennt */
 .schalter { flex: none; width: clamp(84px, 7.6vw, 124px); aspect-ratio: 1; padding: 0; background: none; border: 0; cursor: pointer; }
 .e-satz { display: none; }
 @media (max-width: 759.98px), (max-aspect-ratio: 6/5) {
   .elektro { --hoch: 1; }
   .elektro .i-fuss { left: var(--rand); bottom: calc(var(--unten) + clamp(14px, 2.6svh, 34px)); align-items: center; }
-  .elektro.an .i-fuss p { color: inherit; text-shadow: 0 1px 10px rgb(20 10 0 / .55); }
+  .an .elektro .i-fuss p { color: inherit; text-shadow: 0 1px 10px rgb(20 10 0 / .55); }
 }
 @media (max-width: 759.98px) { .schalter { width: 72px; } }
 @media (min-width: 760px) and (max-width: 899.98px) { .elektro .i-fuss p { white-space: normal; } }
@@ -601,18 +639,19 @@
 }
 /* Ohne Grafikkarte: dieselbe Idee als Fläche */
 .elektro.ohne-gl .rohbau { display: none; }
-.elektro.ohne-gl { background: #0f1115; transition: background-color .25s; } .elektro.ohne-gl.an { background: radial-gradient(circle at 33% 52%, #ffd772, #e79a1f 30%, #7a4708 78%, #4a2904) #7a4708; }
+.elektro.ohne-gl { background: #0f1115; transition: background-color .25s; } .an .elektro.ohne-gl { background: radial-gradient(circle at 33% 52%, #ffd772, #e79a1f 30%, #7a4708 78%, #4a2904) #7a4708; }
 .ohne-gl .e-satz { position: absolute; left: var(--rand); bottom: calc(var(--unten) + 5vh); display: block; font-size: min(29vw, 21svh); font-weight: 900; line-height: .83; letter-spacing: -.012em; text-transform: uppercase; white-space: nowrap; color: #20242c; }
-.ohne-gl.an .e-satz { color: #0a0b0d; }
+.an .ohne-gl .e-satz { color: #0a0b0d; }
 .e-satz i { display: inline-block; width: .76em; height: .76em; margin: 0 .03em; vertical-align: -.02em; border-radius: 50%; background: #2a2f38; } .an .e-satz i { background: #fff6df; box-shadow: 0 0 .3em #ffd98a; }
-.ohne-gl .schalter { background: linear-gradient(#ccff00 0 49%, #7e9e00 51%); box-shadow: 0 0 0 5px #0b0a08; } .ohne-gl.an .schalter { background: linear-gradient(#7e9e00 0 49%, #ccff00 51%); }
+.ohne-gl .schalter { background: linear-gradient(#ccff00 0 49%, #7e9e00 51%); box-shadow: 0 0 0 5px #0b0a08; } .an .ohne-gl .schalter { background: linear-gradient(#7e9e00 0 49%, #ccff00 51%); }
 @media (max-width: 759.98px), (max-aspect-ratio: 6/5) { .ohne-gl .e-satz { top: 96px; bottom: auto; } }
 @media (max-width: 639.98px) { .ohne-gl .e-satz { font-size: min(29vw, 15.6svh); } }
 
 /* 3. Heizung: Fenster, Eisblumen, Wort und Regler malt die Grafikkarte (js/heizung.js). --r ist der Radius des Reglers,
    er ragt um neun Zehntel davon über die Kante. */
-.heizung { --r: min(17vw, 25svh); --w: 0; --tafel: #0d2c4c; --tinte: #eaf6ff; --strich: rgb(234 246 255 / .2); --dick: 3px; --rund: 2px; display: flex; flex-direction: column; padding-bottom: var(--unten); background: #0a2440; color: #eaf6ff; font-family: Rohr, sans-serif; transition: color .8s; }
-.heizung.warm { --tafel: #6d1a08; --tinte: #fff3dd; --strich: rgb(255 243 221 / .2); color: #fff3dd; }
+[data-idee=heizung] { --w: 0; } /* 0 kalt, 1 warm: gilt für das ganze Beispiel (js/heizung.js) */
+.heizung { --r: min(17vw, 25svh); --tafel: #0d2c4c; --tinte: #eaf6ff; --strich: rgb(234 246 255 / .2); --dick: 3px; --rund: 2px; display: flex; flex-direction: column; padding-bottom: var(--unten); background: #0a2440; color: #eaf6ff; font-family: Rohr, sans-serif; transition: color .8s; }
+.warm .heizung { --tafel: #6d1a08; --tinte: #fff3dd; --strich: rgb(255 243 221 / .2); color: #fff3dd; }
 .heizung .luft { height: calc(100% - var(--unten)); }
 .heizung .i-kopf, .heizung .i-fuss > p { font-weight: 600; }
 .heizung .i-kopf b { font-weight: 700; }
@@ -635,13 +674,13 @@
   .heizung { --r: min(42vw, 23.5svh); }
   .heizung .i-fuss { display: block; height: auto; padding: 0 var(--rand) calc(var(--r) * .9 + 14px); text-align: center; }
   .heizung .i-fuss p { transition: color .6s, text-shadow .6s; }
-  .heizung.lau:not(.ohne-gl) .i-fuss p { color: #2b0a12; text-shadow: 0 0 16px rgb(255 226 190 / .5); } /* über dem Regler wird es hell, sobald er warm ist */
+  .lau .heizung:not(.ohne-gl) .i-fuss p { color: #2b0a12; text-shadow: 0 0 16px rgb(255 226 190 / .5); } /* über dem Regler wird es hell, sobald er warm ist */
 }
 /* Handy im Querformat */
 @media (max-height: 480px) and (orientation: landscape) { .heizung { --r: min(24vw, 27svh); } .heizung .i-fuss p { display: none; } .h-name { margin-top: 0; } }
 /* Ohne Grafikkarte: dieselbe Idee als Fläche */
-.heizung.ohne-gl { transition: color .8s, background-color 1.1s; } .heizung.ohne-gl.warm { background: #b9440e; }
-.ohne-gl .laut { display: grid; place-items: center; font-family: Dehnung; font-variation-settings: "wght" 300, "wdth" 25; } .ohne-gl .laut::after { content: 'Brrr.'; transform: translateY(-.12em); } .ohne-gl.warm .laut { font-variation-settings: "wght" 1000, "wdth" var(--breit); } .ohne-gl.warm .laut::after { content: 'Ahhh.'; }
+.heizung.ohne-gl { transition: color .8s, background-color 1.1s; } .warm .heizung.ohne-gl { background: #b9440e; }
+.ohne-gl .laut { display: grid; place-items: center; font-family: Dehnung; font-variation-settings: "wght" 300, "wdth" 25; } .ohne-gl .laut::after { content: 'Brrr.'; transform: translateY(-.12em); } .warm .ohne-gl .laut { font-variation-settings: "wght" 1000, "wdth" var(--breit); } .warm .ohne-gl .laut::after { content: 'Ahhh.'; }
 .ohne-gl .regler { background: #0c1218; border: 3px solid currentColor; border-bottom: 0; } .ohne-gl .luft { display: none; }
 .ohne-gl .regler::before { content: ''; position: absolute; left: calc(50% - 4px); top: 8px; width: 8px; height: calc(var(--r) - 8px); background: linear-gradient(var(--lime) 0 24%, transparent 24%); transform: rotate(calc((var(--w) * 15 - 8) * 8.25deg)); transform-origin: 50% 100%; }
 
@@ -661,12 +700,13 @@
 .brett { position: absolute; left: 0; right: 0; bottom: var(--unten); height: var(--bohle); display: grid; place-items: center; overflow: hidden; white-space: nowrap; font: 400 min(10vw, 10.5svh)/1 Klotz, Rockwell, serif; color: #35190a; background: linear-gradient(rgb(255 236 200 / .35), transparent 12% 82%, rgb(90 50 15 / .28)), repeating-linear-gradient(1.2deg, rgb(120 72 28 / .16) 0 2px, transparent 2px 9px, rgb(120 72 28 / .09) 9px 11px, transparent 11px 23px), #d2ab74; }
 @media (max-width: 759.98px) { .zimmerei h2 { padding-top: 15svh; } }
 
-/* ---------- Unter jedem Header der Anfang der Seite, die es zu ihm geben könnte ---------- */
+/* ---------- Unter jedem Header die Seite, die es zu ihm geben könnte ---------- */
 
-/* Jeder Bereich ist in voller Größe gestaltet, wie ihn eine echte Website hätte. Zu sehen ist nur der Anfang: Die Leiste schneidet ihn an,
-   auf höheren Bildschirmen zeigt sich mehr. Was oben geschieht, setzt sich darin fort: die gewählte Farbe, der Strom, die Wärme.
+/* Eine Sektion in voller Größe, gestaltet, wie eine echte Website sie hätte. Wann sie zu sehen ist, steht oben beim Gerüst.
+   Was im Header geschieht, setzt sich darin fort: die gewählte Farbe, der Strom, die Wärme.
    Reine Kulisse, vorgelesen und bedient wird nur der Header. Die Fotos sind erzeugt, nicht fotografiert (bilder/QUELLEN.md). */
-.folge { position: absolute; z-index: 4; left: 0; right: 0; top: calc(100% - var(--unten)); bottom: 0; overflow: hidden; padding: 17px var(--rand) 0; cursor: default; user-select: none; -webkit-user-select: none; font-size: 1.0625rem; font-weight: 450; line-height: 1.5; }
+.folge { cursor: default; user-select: none; -webkit-user-select: none; font-size: 1.0625rem; font-weight: 450; line-height: 1.5; }
+.fo-inhalt { padding: 17px var(--rand) 0; }
 .folge ul { margin: 0; padding: 0; list-style: none; }
 .fo-titel { font-size: min(1.75rem, 7.2vw); line-height: 1.1; font-weight: 700; white-space: nowrap; }
 .fo-einl { display: none; }
@@ -674,21 +714,22 @@
 .fo-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 .ideen:not(.mit-fotos) .folge img { display: none; } /* erst kommen Schriften und Skripte (js/ideen.js) */
 @media (min-width: 900px) {
-  .folge { padding-top: clamp(24px, 4svh, 60px); font-size: clamp(1.0625rem, .9rem + .3vw, 1.375rem); }
+  .folge { font-size: clamp(1.0625rem, .9rem + .3vw, 1.375rem); }
+  .fo-inhalt { padding-top: clamp(24px, 4svh, 60px); }
   .fo-titel { font-size: min(3.2vw, 5rem); }
   .fo-einl { display: block; }
 }
 
 /* Maler: vier Fotos in der Farbe, die oben gewählt ist. Die Wand ist im Bild durchsichtig, nur Licht und Schatten liegen darauf, die Farbe kommt vom Hintergrund */
-.fo-farben { background: rgb(243 237 225 / .996); color: #29231c; }
+.fo-farben { background: rgb(243 237 225 / .996); color: #29231c; font-family: Pinsel, sans-serif; }
 .fo-satz { position: absolute; right: var(--rand); top: 27px; font-size: min(.9375rem, 3.7vw); line-height: 1.2; }
 .fo-raeume { display: grid; grid-auto-flow: column; grid-auto-columns: 38vw; gap: 10px; }
 .folge .fo-raeume { padding-top: 14px; }
-.fo-raeume img { display: block; width: 100%; height: auto; background: var(--farbe); transition: background-color .4s calc(.09s * var(--nr)); }
+.fo-raeume .fo-foto { --form: 560 / 627; background: var(--farbe); transition: background-color .4s calc(.09s * var(--nr)); }
 .fo-raeume p { padding-top: 9px; font-size: .9375em; }
 @media (max-width: 899px) { .fo-raeume li:nth-child(4) { display: none; } } /* stünde außerhalb und würde trotzdem geladen */
 @media (min-width: 900px) {
-  .fo-farben { display: grid; grid-template-columns: 21% minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .fo-farben .fo-inhalt { display: grid; grid-template-columns: 21% minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .fo-satz { position: static; padding: .5em .8em 0 0; font-size: clamp(1rem, .9rem + .3vw, 1.25rem); }
   .folge .fo-raeume { grid-area: 1 / 2 / 3 / 3; grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 28px); padding: 0; }
 }
@@ -705,7 +746,7 @@
 .fo-hell { opacity: 0; transition: opacity .12s; }
 .an .fo-hell { opacity: 1; transition: opacity .5s calc(.84s + .16s * var(--nr)); }
 @media (min-width: 900px) {
-  .fo-strom { display: grid; grid-template-columns: 27% minmax(0, 1fr); }
+  .fo-strom .fo-inhalt { display: grid; grid-template-columns: 27% minmax(0, 1fr); }
   .fo-strom .fo-titel { font-size: min(4.6vw, 9svh, 5.5rem); }
   .fo-strom .fo-einl { max-width: 15em; padding-top: 10px; }
   .folge .fo-reihe { grid-auto-columns: min(37vw, 74svh); gap: clamp(14px, 1.7vw, 34px); padding: 0; }
@@ -713,29 +754,31 @@
   .fo-reihe h3 { font-size: clamp(1.75rem, 1rem + 1.4vw, 3rem); margin: 24px 0 6px; }
 }
 
-/* Heizung: das Bad als großes Foto, daneben der Text. Es taut mit dem Regler auf */
-.fo-waerme { background: #e3eef6; color: #12304a; }
-.fo-waerme::before { content: ''; position: absolute; inset: 0; background: #fdeedd; opacity: var(--w); }
-.fo-waerme > * { position: relative; }
+/* Heizung: das Bad als großes Foto, daneben der Text. Es taut mit dem Regler auf, in den Farben des Headers: Nacht und Eis, dann Glut */
+.fo-waerme { background: #0a2440; color: #eaf6ff; font-family: Rohr, sans-serif; transition: color .8s; }
+.warm .fo-waerme { color: #fff1da; }
+.fo-waerme::before { content: ''; position: absolute; inset: 0; background: #4d1006; opacity: var(--w); }
+.fo-waerme .fo-inhalt { position: relative; }
 .fo-waerme .fo-foto { --form: 1.55; margin-top: 14px; border-radius: 12px; }
 .fo-taut { opacity: var(--w); }
 .fo-liste { display: none; }
-@media (min-width: 700px) {
-  .fo-waerme { display: grid; grid-template-columns: 50% minmax(0, 1fr); align-items: start; padding: 0; }
+@media (min-width: 700px), (max-height: 480px) and (orientation: landscape) {
+  .fo-waerme .fo-inhalt { display: grid; grid-template-columns: 50% minmax(0, 1fr); align-items: start; padding: 0; }
   .fo-waerme .fo-foto { --form: 1.5; grid-area: 1 / 1; margin: 0; border-radius: 0; }
   .fo-waerme .fo-kopf { grid-area: 1 / 2; padding: 17px var(--rand) 0 clamp(24px, 5vw, 96px); }
   .fo-waerme .fo-titel { font-size: 3.2vw; } .fo-waerme .fo-einl { display: block; padding-top: 10px; }
 }
 @media (min-width: 900px) {
+  .fo-waerme .fo-foto { width: 100%; max-height: calc(76svh - 42px); } /* auf sehr breiten Bildschirmen */
   .fo-waerme .fo-titel { font-size: min(3.2vw, 5rem); }
   .fo-waerme .fo-kopf { padding-top: clamp(24px, 4svh, 60px); }
   .fo-waerme .fo-einl { max-width: 27em; padding-top: 14px; }
   .folge .fo-liste { display: block; max-width: 27em; padding-top: 28px; font-weight: 600; }
-  .fo-liste li { padding: 13px 0; border-top: 1px solid rgb(18 48 74 / .22); }
+  .fo-liste li { padding: 13px 0; border-top: 1px solid rgb(255 241 218 / .26); }
 }
 
 /* Zimmerei: Überschrift und zwei versetzte Fotos auf Papier */
-.fo-bau { background: linear-gradient(rgb(80 48 18 / .34), rgb(80 48 18 / 0) 11px) rgb(247 240 225 / .996); color: #3a2412; }
+.fo-bau { background: linear-gradient(rgb(80 48 18 / .34), rgb(80 48 18 / 0) 11px) rgb(247 240 225 / .996); color: #3a2412; font-family: Rohr, sans-serif; }
 .fo-bau .fo-titel { font: 400 1.75rem/1.1 Klotz, Rockwell, serif; }
 .fo-werk { display: grid; grid-template-columns: 60fr 40fr; gap: 12px; align-items: start; }
 .folge .fo-werk { padding-top: 13px; }
@@ -744,18 +787,19 @@
 .fo-werk .fo-foto img { object-position: 50% 0; }
 .fo-werk h3 { margin: 12px 0 0; font-weight: 700; font-size: 1.0625em; }
 @media (min-width: 900px) {
-  .fo-bau { display: grid; grid-template-columns: 31% minmax(0, 1fr); }
+  .fo-bau .fo-inhalt { display: grid; grid-template-columns: 31% minmax(0, 1fr); }
   .fo-bau .fo-titel { max-width: 5.5em; font-size: min(1.1rem + 2.7vw, 5.8svh); line-height: 1; white-space: normal; }
   .fo-bau .fo-einl { max-width: 17em; padding-top: 18px; }
   .folge .fo-werk { grid-template-columns: 62fr 38fr; gap: clamp(16px, 2.2vw, 44px); padding: 0; }
   .fo-werk li + li { padding-top: clamp(24px, 4svh, 60px); }
-  .fo-werk .fo-foto { --form: 4 / 3; }
-  .fo-werk li + li .fo-foto { --form: 4 / 5; }
+  .fo-werk .fo-foto { --form: 4 / 3; width: 100%; max-height: calc(67svh - 86px); } /* auch auf flachen Bildschirmen bleibt Platz für die Unterschriften */
+  .fo-werk li + li .fo-foto { --form: 4 / 5; max-height: calc(63svh - 86px); }
 }
 
-/* Handy im Querformat: Es bleibt nur ein schmaler Streifen, die Überschriften passen noch über die Leiste */
+/* Handy im Querformat: Vom Anfang der Sektion bleibt nur ein schmaler Streifen, die Überschriften passen noch über die Leiste */
 @media (max-height: 480px) and (orientation: landscape) {
-  .folge { padding-top: 7px; } .folge .fo-titel { font-size: 1.25rem; } .fo-satz { display: none; }
-  .folge :is(.fo-reihe, .fo-werk, .fo-raeume) { padding-top: 7px; } .fo-waerme { padding: 0; } .fo-waerme .fo-kopf { padding-top: 7px; }
-  .fo-raeume li { overflow: hidden; } .fo-raeume img { margin-top: -14%; } /* sonst wäre nur leere Wand zu sehen */
+  .fo-inhalt { padding-top: 7px; } .folge .fo-titel { font-size: 1.25rem; } .fo-satz { display: none; }
+  .folge :is(.fo-reihe, .fo-werk, .fo-raeume) { padding-top: 7px; } .fo-waerme .fo-inhalt { padding: 0; } .fo-waerme .fo-kopf { padding-top: 7px; }
+  .fo-raeume .fo-foto { --form: 560 / 420; } /* sonst wäre oben nur leere Wand zu sehen */
+  .fo-werk .fo-foto { --form: 16 / 9; } .fo-werk li + li .fo-foto { --form: 1.25; }
 }

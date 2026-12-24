@@ -331,10 +331,10 @@
       wv += an ? 0.42 : -0.25;
       knopf.setAttribute('aria-pressed', an);
       knopf.setAttribute('aria-label', an ? 'Licht ausschalten' : 'Licht einschalten');
-      ort.classList.toggle('an', an);
+      akt.classList.toggle('an', an);
     };
     // Licht von Hand an: Ab hier geht es beim Scrollen direkt weiter
-    const strecke = LQ.abkuerzen(akt, () => { zone = 0; vonHand = false; schalte(false, false); });
+    const strecke = LQ.abkuerzen(akt, ort, () => { zone = 0; vonHand = false; schalte(false, false); });
     knopf.addEventListener('click', () => { schalte(!an, true); if (an) strecke.los(); });
     knopf.addEventListener('pointerenter', () => { ueber = 1; });
     knopf.addEventListener('pointerleave', () => { ueber = 0; });
@@ -522,6 +522,6 @@
       });
       werk.flaeche();
       bild.zeige();
-    });
+    }, ort);
   };
 })();

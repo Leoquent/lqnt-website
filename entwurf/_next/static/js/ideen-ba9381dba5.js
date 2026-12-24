@@ -1,5 +1,5 @@
 /* ideen.js
-   Idee 4: Zimmerei (ein Haus richtet sich auf). Dazu die Leiste unter den Ideen.
+   Idee 4: Zimmerei (ein Haus richtet sich auf). Dazu die Leiste zu allen vier Beispielen.
    Die anderen drei stehen in maler.js, elektro.js und heizung.js.                                    */
 (function () {
   'use strict';
@@ -235,34 +235,58 @@
         dunkel: 0.55, fuesse: schatten ? [[0, Q, L, 0.07], [0, -Q, L, 0.07], [L, 0, 0.07, Q], [-L, 0, 0.07, Q]] : [],
         risse: r4, kreide: [0.42, 0.60, 0],
       });
-    });
+    }, ort);
   };
 
-  /* ---------- Leiste: welche Idee gerade läuft ---------- */
+  /* ---------- Leiste: welches Beispiel gerade läuft, am Computer als Zeile eines Browsers ---------- */
+  // Aus dem Firmennamen die Adresse, unter der man den Betrieb suchen würde: ohne Umlaute und Rechtsform, bei langen Namen die ersten Wörter
+  const alsAdresse = (name) => {
+    const worte = name.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/&/g, ' und ').replace(/\b(gmbh|mbh|ug|ohg|kg|gbr|e\.?k\.?|co\.?|inh\.?|haftungsbeschraenkt)(?=\W|$)/g, ' ').split(/[^a-z0-9]+/).filter(Boolean);
+    let a = worte.shift() || '';
+    while (worte.length && a.length + worte[0].length < 34) a += '-' + worte.shift();
+    return a.replace(/(-und)+$/, '') || 'ihr-betrieb';
+  };
   LQ.teile.Leiste = function () {
-    const akte = [...document.querySelectorAll('.akt')];
-    const nr = $('#leiste .l-nr');
-    const text = $('#leiste .l-text');
-    const weiter = $('#weiter');
+    const ideen = $('#ideen'), leiste = $('#leiste');
+    const akte = [...ideen.querySelectorAll('.akt')], reiter = [...$('.l-reiter', leiste).children];
+    const nr = $('.l-nr', leiste), text = $('.l-text', leiste), slug = $('.l-adresse b', leiste), weiter = $('#weiter');
     const SAETZE = ['Ihr Name entsteht beim Streichen.', 'Erst im Dunkeln merkt man, wofür man Sie braucht.', 'Man fühlt es, bevor man es liest.', 'Ihr Name, ins Holz gebrannt.'];
     let jetzt = 0, offen = null, von = 0;
+    const benenne = () => { slug.textContent = alsAdresse(LQ.betrieb || ''); };
+    document.addEventListener('betrieb', benenne);
+    benenne();
+
+    // So hoch ist die Sektion unter jedem Header. Daraus macht das CSS, wie weit die Seite dort weiterläuft (--weiter).
+    const sektionen = akte.map((a) => $('.fo-inhalt', a));
+    const miss = () => sektionen.forEach((s, i) => { if (s.offsetHeight) akte[i].style.setProperty('--sektion', s.offsetHeight + 'px'); });
+    const wache = new ResizeObserver(miss);
+    for (const s of sektionen) wache.observe(s);
+    document.addEventListener('welt', miss); // sofort, damit ein Link mitten in die Beispiele richtig ankommt
+    miss();
+
     // Das Menü in den Beispielen: Am Handy klappt es auf. Ein Tipp auf ein Wort oder daneben schließt es wieder, Weiterscrollen auch.
     const klappe = (kopf) => {
       if (offen) offen.classList.remove('i-offen');
       offen = kopf === offen ? null : kopf;
       if (offen) { offen.classList.add('i-offen'); von = scrollY; }
     };
-    $('#ideen').addEventListener('click', (e) => {
+    ideen.addEventListener('click', (e) => {
       const knopf = e.target.closest('.i-menue');
       if (knopf || offen) klappe(knopf ? knopf.parentNode : null);
     });
-    // Die Fotos unter den Headern kommen erst, wenn Schriften und Skripte da sind
-    LQ.wenn('webdesign', () => { document.fonts.ready.then(() => $('#ideen').classList.add('mit-fotos')); });
-    LQ.beimScrollen($('#ideen'), (h) => {
+    // Die Fotos in den Sektionen kommen erst, wenn Schriften und Skripte da sind
+    LQ.wenn('webdesign', () => { document.fonts.ready.then(() => ideen.classList.add('mit-fotos')); });
+    LQ.beimScrollen(ideen, (h) => {
       if (offen && Math.abs(scrollY - von) > 40) klappe(null);
       let n = 0;
       akte.forEach((a, i) => { if (a.getBoundingClientRect().top < h * 0.5) n = i; });
+      // Der Strich am Reiter ist voll, wenn die Seite zu Ende ist und die nächste kommt
+      const { b, weg } = LQ.lage({ el: akte[n], buehne: $('.idee', akte[n]) });
+      reiter[n].style.setProperty('--stand', klemme(weg / (akte[n].offsetHeight - (akte[n + 1] ? 2 : 1) * b)).toFixed(3));
       if (n === jetzt) return;
+      reiter[jetzt].removeAttribute('aria-current');
+      reiter[n].setAttribute('aria-current', 'true');
       jetzt = n;
       nr.textContent = `Idee ${n + 1} von 4`;
       text.textContent = SAETZE[n];
