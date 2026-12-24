@@ -1279,6 +1279,7 @@
       // Beim Scrollen schwingen die Schilder träge nach
       let sy = window.scrollY;
       let sv = 0;
+      document.addEventListener('versetzt', (e) => { sy += e.detail; });
       window.addEventListener('scroll', () => {
         const d = window.scrollY - sy;
         sy = window.scrollY;

@@ -208,25 +208,32 @@
       const hoechste = (s) => Math.max(...blaetter.flatMap((m) => [...m.querySelectorAll(s)].map((e) => e.offsetHeight)));
       const setze = (n, w) => buehneEl.style.setProperty(n, w);
       const wunsch = tisch.clientWidth * 0.35;
-      const gross = innerWidth < 640 ? 17.5 : klemme(Math.min(innerWidth, innerHeight) * 0.028, 17.5, 26), klein = gross * 0.74;
-      let kopf = 0, liste = 0, zeilen = [];
+      const normal = innerWidth < 640 ? 17.5 : klemme(Math.min(innerWidth, innerHeight) * 0.028, 17.5, 26);
+      const klein = normal * 0.74;
+      let gross = normal, kopf = 0, zeile = 0, liste = 0;
+      const schreibe = (fs) => setze('--kartenschrift', fs.toFixed(1) + 'px');
+      // Jeder Punkt der Liste steht in genau einer Zeile. Bricht einer um, rutscht sein Text unter das Kästchen und die Abstände stimmen nicht mehr.
+      schreibe(gross);
+      const punkt = $('.brief p', blaetter[0]), platzFuer = punkt.clientWidth - parseFloat(getComputedStyle(punkt).paddingLeft);
+      const breit = Math.max(...blaetter.flatMap((m) => [...m.querySelectorAll('.brief p > span')].map((e) => e.getBoundingClientRect().width)));
+      if (breit > platzFuer - 2) gross = Math.floor((gross * (punkt.clientWidth - 2) / (breit + punkt.clientWidth - platzFuer)) * 2) / 2;
       const probiere = (fs) => {
-        setze('--kartenschrift', fs.toFixed(1) + 'px');
+        schreibe(fs);
         kopf = hoechste('.fallkopf h3');
-        zeilen = [1, 2, 3, 4].map((i) => hoechste(`.brief p:nth-child(${i})`));
+        zeile = hoechste('.brief p');
         const b = $('.brief', blaetter[0]);
-        liste = b.offsetHeight + zeilen.reduce((a, h, i) => a + h - b.children[i].offsetHeight, 0);
+        liste = b.offsetHeight + [...b.children].reduce((a, p) => a + zeile - p.offsetHeight, 0);
         return hoch - kopf - liste - hoechste('.w-heute, .ergebnis, .lehrsatz');
       };
       const suche = (soll, ab = klein) => { let fs = gross, platz = probiere(fs); while (platz < soll && fs > ab) platz = probiere(fs -= 0.5); return platz; };
-      let platz = suche(Math.min(72, wunsch), gross * 0.86); // lesbar geht vor: erst wird die Zeichnung kleiner, dann die Schrift
+      let platz = suche(Math.min(72, wunsch), normal * 0.86); // lesbar geht vor: erst wird die Zeichnung kleiner, dann die Schrift
       if (platz < 56) platz = suche(48);
-      if (platz < 44) { suche(0, gross * 0.7); platz = 0; } // Handy quer: Da geht der Text vor der Zeichnung
+      if (platz < 44) { suche(0, normal * 0.7); platz = 0; } // Handy quer: Da geht der Text vor der Zeichnung
       setze('--frage', kopf + 'px');
       setze('--liste', liste + 'px');
       setze('--satz', hoechste('.lehrsatz') + 'px');
       setze('--skizze', Math.min(platz, wunsch).toFixed(0) + 'px');
-      absatz.forEach((a, i) => { a.p.style.minHeight = zeilen[i] + 'px'; });
+      for (const a of absatz) a.p.style.minHeight = zeile + 'px';
       for (const m of blaetter) m.remove();
     }
     function passe() {
