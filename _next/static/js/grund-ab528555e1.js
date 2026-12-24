@@ -40,17 +40,19 @@
 
   /* ---------- Scrollen: ein Takt für alle ---------- */
   const takte = [];
-  let bestellt = false;
+  let bestellt = false, gesprungen = false;
   const takt = () => {
     bestellt = false;
     const h = window.innerHeight;
     for (const t of takte) if (t.wo === document.body || t.wo.offsetParent !== null) t.tu(h);
+    gesprungen = false;
   };
   const bestelle = () => { if (!bestellt) { bestellt = true; requestAnimationFrame(takt); } };
   LQ.beimScrollen = (wo, tu) => { takte.push({ wo, tu }); bestelle(); };
   LQ.neuMessen = bestelle;
   addEventListener('scroll', bestelle, { passive: true });
   addEventListener('resize', bestelle);
+  document.addEventListener('sprung', () => { gesprungen = true; });
 
   /* ---------- Güte: Wird es auf einem Gerät zäh, rechnen die Bilder gröber ----------
      Nach je 45 Bildern: unter 40 Bildern pro Sekunde eine Stufe gröber.
@@ -83,10 +85,11 @@
   };
 
   /* ---------- Akt: bildschirmfüllende Szene, die beim Scrollen stehen bleibt ----------
+     Die Bühne klebt am Bildschirm, solange el durchläuft (position: sticky). Bei den vier Beispielen schiebt sich danach das nächste über sie.
      lauf(p, dt, t) läuft nur, solange die Szene wirklich zu sehen ist.
      p folgt dem Scrollen weich, vorwärts wie rückwärts.                                   */
   LQ.akt = (el, lauf, buehne = el.firstElementChild) => {
-    const s = { p: 0, ziel: 0, sichtbar: false, laeuft: false, el, strecke: 0 }; // strecke: feste Länge in Bühnenhöhen, sonst zählt die Höhe von el
+    const s = { p: 0, ziel: 0, sichtbar: false, laeuft: false, el, buehne, strecke: 0 }; // strecke: feste Länge in Bühnenhöhen, sonst zählt die Höhe von el
     let t0 = 0, n = 0;
     const naechster = el.nextElementSibling && el.nextElementSibling.classList.contains('akt') ? el.nextElementSibling : null;
     const schritt = (t) => {
@@ -101,42 +104,49 @@
       requestAnimationFrame(schritt);
     };
     LQ.beimScrollen(el, (h) => {
-      const r = el.getBoundingClientRect();
-      const fahrt = s.strecke ? s.strecke * buehne.offsetHeight : r.height - (naechster ? 2 : 1) * buehne.offsetHeight;
-      s.ziel = LQ.ruhig.matches ? 1 : klemme(-r.top / Math.max(1, fahrt));
+      const { b, oben, weg, spiel } = LQ.lage(s);
+      s.ziel = LQ.ruhig.matches ? 1 : klemme(weg / Math.max(1, s.strecke ? s.strecke * b : spiel));
       const war = s.sichtbar;
-      s.sichtbar = r.top < h * 0.98 && (naechster ? naechster.getBoundingClientRect().top > 3 : r.bottom > 0);
-      if (LQ.ruhig.matches || (!war && s.sichtbar && r.top < -h)) s.p = s.ziel;
+      s.sichtbar = oben - weg < h * 0.98 && (naechster ? naechster.getBoundingClientRect().top > oben + 3 : el.getBoundingClientRect().bottom > oben);
+      // Wer wieder ganz davor ist, für den beginnt sie von vorn. Wer mitten hineinspringt, sieht sie gleich so weit, wie sie dort ist.
+      if (LQ.ruhig.matches || (!s.sichtbar && weg < 0) || (!war && s.sichtbar && (gesprungen || weg - oben > h))) s.p = s.ziel;
       if (s.sichtbar && !s.laeuft) { s.laeuft = true; n = 0; t0 = performance.now(); requestAnimationFrame(schritt); }
     });
     return s;
   };
+  // Wo eine Szene gerade steht, in Pixeln: b Höhe der Bühne · oben die Kante, an der sie klebt · weg so viel ist schon vorbei ·
+  // spiel nach so viel ist sie zu Ende. Dann läuft die Seite weiter, oder die nächste Szene schiebt sich eine Bühnenhöhe lang über sie.
+  LQ.lage = ({ el, buehne }) => {
+    const b = buehne.offsetHeight, oben = parseFloat(getComputedStyle(buehne).top) || 0, r = el.getBoundingClientRect(), danach = el.nextElementSibling;
+    return { b, oben, weg: oben - r.top, spiel: r.height - (danach && danach.classList.contains('akt') ? 2 : 1) * b };
+  };
 
-  /* Wer eine Idee selbst zu Ende gespielt hat, muss nicht mehr warten: Der Rest der Strecke entfällt,
-     und beim nächsten Scrollen kommt schon die nächste. Zu sehen ist davon nichts, weil die Bühne gerade steht.
+  /* Wie lange ein Beispiel steht, sagt --lauf (css/webdesign.css). Die beiden Helfer hier ändern das unterwegs. Zu sehen ist davon nichts,
+     weil die Bühne gerade steht und nur wächst oder schrumpft, was unter dem Bildschirm liegt.
+
+     Wer eine Idee selbst zu Ende gespielt hat, muss nicht mehr warten: Der Rest der Strecke entfällt, und beim nächsten Scrollen kommt schon die nächste.
      Erst wenn jemand wieder ganz vor die Idee scrollt, ist alles wie am Anfang.                          */
-  LQ.abkuerzen = (el, vonVorn) => {
+  LQ.abkuerzen = (el, buehne, vonVorn) => {
     let kurz = false, gespielt = false;
     LQ.beimScrollen(el, (h) => {
       const davor = el.getBoundingClientRect().top >= h;
-      if (davor && gespielt) { kurz = false; el.style.height = ''; vonVorn(); }
+      if (davor && gespielt) { kurz = false; el.style.removeProperty('--lauf'); vonVorn(); }
       gespielt = !davor;
     });
     return {
       get kurz() { return kurz; },
       los() {
-        if (kurz || LQ.ruhig.matches) return;
-        const weg = Math.max(0, -el.getBoundingClientRect().top);
-        if (weg + 2 * el.firstElementChild.offsetHeight >= el.offsetHeight) return;
+        const { weg, spiel } = LQ.lage({ el, buehne });
+        if (kurz || LQ.ruhig.matches || weg >= spiel) return;
         kurz = true;
-        el.style.height = `calc(${weg.toFixed(0)}px + 200lvh)`;
+        el.style.setProperty('--lauf', Math.ceil(Math.max(0, weg)) + 'px');
         LQ.neuMessen();
       },
     };
   };
 
   /* Umgekehrt: Solange eine Idee noch etwas zu zeigen hat, kommt die nächste nicht herein, egal wie schnell jemand scrollt.
-     Die Strecke wächst dann unterhalb des Bildschirms mit und wird danach wieder kurz. Zu sehen ist davon nichts.
+     Die Strecke wächst dann mit und wird danach wieder kurz.
      Sprünge über einen Link oder die Ende-Taste hält das nicht auf, sonst kämen sie am falschen Ort an.
      Ist die Idee ganz verdeckt und ruht die Seite, wird die Strecke wieder so lang wie am Anfang, damit der Rückweg kurz bleibt. */
   let springt = false, finger = false;
@@ -146,40 +156,38 @@
   addEventListener('touchstart', () => { finger = true; }, { passive: true });
   for (const was of ['touchend', 'touchcancel']) addEventListener(was, (e) => { finger = e.touches.length > 0; }, { passive: true });
   LQ.abwarten = (szene, strecke, offen) => {
-    const RESERVE = 0.6; // so weit bleibt die nächste Idee weg, in Bühnenhöhen
-    let ruhe = 0.3; // so lange steht das fertige Bild, ebenso in Bühnenhöhen
+    const RESERVE = 0.6, RUHE = 0.1; // in Bühnenhöhen: so weit bleibt das Ende weg · so lange steht das fertige Bild
     const { el } = szene, naechster = el.nextElementSibling;
-    let hoehe = 0, grund = 0; // grund: die übliche Höhe, 0 heißt wie im CSS
-    const setze = (n) => { hoehe = n; el.style.height = n ? (n * 100).toFixed(1) + 'lvh' : ''; LQ.neuMessen(); };
+    let lang = 0, grund = 0; // so lange steht sie gerade und üblicherweise, ebenso in Bühnenhöhen. 0 heißt wie im CSS
+    const setze = (n) => { lang = n; if (n) el.style.setProperty('--lauf', `calc(${n.toFixed(3)} * var(--b))`); else el.style.removeProperty('--lauf'); LQ.neuMessen(); };
     const pruefe = () => {
       if (LQ.ruhig.matches || springt) return;
-      const h = window.innerHeight, oben = el.getBoundingClientRect().top;
-      if (oben >= h) { if (hoehe !== grund) { szene.strecke = strecke; setze(grund); } return; }
-      if (naechster.getBoundingClientRect().top < h) return; // sie ist schon zu sehen, jetzt darf sich nichts mehr verschieben
-      const b = el.firstElementChild.offsetHeight, weg = Math.max(0, -oben) / b;
-      if (offen()) { if (el.offsetHeight / b < weg + 2 + RESERVE) setze(weg + 2.5 + RESERVE); }
-      else if (hoehe && hoehe !== szene.strecke + ruhe + 2) { szene.strecke = Math.max(szene.strecke, weg); setze(szene.strecke + ruhe + 2); }
+      if (el.getBoundingClientRect().top >= window.innerHeight) { if (lang !== grund) { szene.strecke = strecke; setze(grund); } return; }
+      const { b, weg, spiel } = LQ.lage(szene);
+      if (weg > spiel + 1) return; // die nächste ist schon zu sehen, jetzt darf sich nichts mehr verschieben
+      const w = Math.max(0, weg) / b;
+      if (offen()) { if (spiel / b < w + RESERVE) setze(w + RESERVE + 0.5); }
+      else if (lang && lang !== szene.strecke + RUHE) { szene.strecke = Math.max(szene.strecke, w); setze(szene.strecke + RUHE); }
     };
     const kuerze = () => {
-      if (hoehe === grund || finger || springt || !el.offsetHeight || naechster.getBoundingClientRect().top > 0) return;
-      const y = window.scrollY, lang = el.getBoundingClientRect().height;
+      if (lang === grund || finger || springt || !el.offsetHeight || naechster.getBoundingClientRect().top > LQ.lage(szene).oben + 0.5) return;
+      const y = window.scrollY, davor = el.getBoundingClientRect().height;
       szene.strecke = strecke;
       setze(grund);
-      const um = el.getBoundingClientRect().height - lang;
+      const um = el.getBoundingClientRect().height - davor;
       window.scrollTo({ top: y + um, behavior: 'instant' });
       document.dispatchEvent(new CustomEvent('versetzt', { detail: um })); // das ist kein Hochscrollen
     };
     let uhr = 0;
-    addEventListener('scroll', () => { if (hoehe !== grund) { clearTimeout(uhr); uhr = setTimeout(kuerze, 240); } }, { passive: true });
+    addEventListener('scroll', () => { if (lang !== grund) { clearTimeout(uhr); uhr = setTimeout(kuerze, 240); } }, { passive: true });
     szene.strecke = strecke;
     LQ.beimScrollen(el, pruefe);
-    // Von jetzt an genügt weniger Weg. Kürzer wird nur, was unter dem Bildschirm liegt, zu sehen ist davon nichts.
+    // Von jetzt an genügt weniger Weg
     pruefe.kuerzer = (fuer) => {
-      const n = fuer(Math.max(0, -el.getBoundingClientRect().top) / el.firstElementChild.offsetHeight);
-      if (n >= szene.strecke || naechster.getBoundingClientRect().top < window.innerHeight) return;
+      const { b, weg, spiel } = LQ.lage(szene), n = fuer(Math.max(0, weg) / b);
+      if (n >= szene.strecke || weg > spiel) return;
       szene.strecke = strecke = n;
-      ruhe = 0.1;
-      setze(grund = n + ruhe + 2);
+      setze(grund = n + RUHE);
     };
     return pruefe;
   };
