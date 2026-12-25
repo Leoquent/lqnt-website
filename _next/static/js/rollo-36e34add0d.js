@@ -1,12 +1,13 @@
 /* rollo.js
    Das Rollo: Unter jedem Schild auf der Startseite steckt ein aufgerollter Bogen mit Text.
-   Er fällt herunter, schlägt am Ende an und federt kurz nach. Von Hand gezogen folgt er der Hand,
-   beim Scrollen dem Finger. Die Walze unten wird dabei dünner, wie bei einem echten Plan. */
+   Er fällt herunter, schlägt am Ende an und federt kurz nach. Von Hand gezogen folgt er der Hand.
+   Steht die Maus auf dem Schild, lugt er ein Stück hervor. Die Walze unten wird beim Abrollen dünner, wie bei einem echten Plan. */
 (function () {
   'use strict';
 
   const LQ = window.LQ;
   const { klemme } = LQ;
+  const LUGT = 0.22; // So weit schaut der Bogen unter der Maus hervor, als Anteil der vollen Länge
   const DUENN = 0.4; // So dick ist die Walze noch, wenn alles abgerollt ist
 
   class Rollo {
@@ -19,7 +20,7 @@
       this.lang = 1;        // volle Länge
       this.dick = 1;        // halbe Dicke der Walze
       this.offen = false;   // geöffnet und bleibt es
-      this.stand = 0;       // so weit hat ihn das Scrollen ausgerollt, 0 bis 1
+      this.lugt = false;    // steht die Maus auf dem Schild?
       this.hand = null;     // Länge, die eine Hand gerade vorgibt
     }
 
@@ -41,7 +42,7 @@
         this.l = neu;
         return 0;
       }
-      const ziel = Math.max(this.offen ? 1 : 0, this.stand) * this.lang;
+      const ziel = (this.offen ? 1 : this.lugt ? LUGT : 0) * this.lang;
       this.v += (52 * (ziel - this.l) - 5.4 * this.v) * dt - schub;
       this.l += this.v * dt;
       if (this.l > this.lang) { ruck = this.v; this.l = this.lang; this.v *= -0.24; }
