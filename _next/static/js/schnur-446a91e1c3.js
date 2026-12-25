@@ -600,7 +600,6 @@
       const h = dt / schritte;
       this.vonSelbst(dt);
       const hand = this.griff || this.zupfen(dt);
-      if (this.griff && this.griff.reif && this.griff.y - this.griff.start > 0.8 * (this.griff.ziel - this.griff.start)) this.lasse();
       this.spannung += (this.zielSpannung - this.spannung) * Math.min(1, dt * 16);
       const feder = FEDER * this.spannung;
       const wucht = this.bund && this.bund.t < 0.7 ? 7 : 0; // das schwere gemeinsame Schild schluckt den Schwung
@@ -622,7 +621,7 @@
 
       for (let s = 0; s < schritte; s++) {
         if (hand) {
-          hand.y += (hand.ziel - hand.y) * Math.min(1, h * (hand.mit ? 15 : 38));
+          hand.y += (hand.ziel - hand.y) * Math.min(1, h * 38);
           y[hand.k] = hand.y;
           v[hand.k] = 0;
         }
@@ -792,26 +791,8 @@
 
     /* Die Schnur zieht sich selbst, wenn niemand anfasst oder jemand den Knopf nimmt */
     zieheSelbst(anteil = 0.62, dauer = 0.75) {
-      this.gibNach();
       if (this.griff || this.automat) return;
       this.automat = { t: 0, x: this.breite * anteil, dauer };
-      this.wecke();
-    }
-
-    /* Das Scrollen zieht mit, anteil 0 bis 1: Erst geht sie mit nach unten und spannt sich, bei 1 schnappt sie hoch.
-       Eine Hand an der Schnur geht vor. */
-    zieheMit(anteil) {
-      if (this.ist !== 'locker' || this.automat || (this.griff && !this.griff.mit)) return;
-      if (anteil <= 0) { this.gibNach(); return; }
-      if (!this.griff) { this.greife(this.breite / 2); this.griff.mit = true; }
-      this.griff.reif = anteil >= 1;
-      this.ziehe(this.zugweg * 2.2 * Math.min(1, anteil));
-    }
-    gibNach() {
-      if (!this.griff || !this.griff.mit) return;
-      this.griff = null;
-      this.ort.classList.remove('gegriffen');
-      if (this.ist === 'locker') this.zielSpannung = this.locker;
       this.wecke();
     }
 
@@ -829,7 +810,7 @@
       this.ort.classList.remove('gegriffen', 'zieht');
       this.korn = 0;
       this.text.classList.remove('bestaubt');
-      for (const s of this.schilder) if (s.rollo) Object.assign(s.rollo, { l: 0, v: 0, hand: null, stand: 0, offen: false });
+      for (const s of this.schilder) if (s.rollo) Object.assign(s.rollo, { l: 0, v: 0, hand: null, lugt: false, offen: false });
       for (const z of this.zeichen) z.puff = false;
       this.stehend();
       this.auftritt = this.haelt = true;
@@ -1266,7 +1247,9 @@
         if (e.pointerType === 'touch' || e.button) return;
         const p = lage(e);
         this.gezogen = false;
-        if (!nah(p, 34)) { const s = schildAn(e); if (s) fasse(s, p); return; }
+        const s = schildAn(e); // auch ganz oben an der Schnur: Ein Klick aufs Schild gilt dem Schild
+        if (s) { fasse(s, p); return; }
+        if (!nah(p, 34)) return;
         e.preventDefault();
         this.ab = p;
         this.automat = null;
@@ -1309,12 +1292,13 @@
       ort.addEventListener('pointerleave', () => { vor = null; });
 
       // Finger: nur nach unten ziehen greift die Schnur. Nach oben wischen scrollt immer normal.
+      // Auf der Startseite greift er nur ganz oben, sonst hielte sie den fest, der gerade zurück nach oben will.
       let t0 = null;
       ort.addEventListener('touchstart', (e) => {
         if (e.touches.length > 1) { t0 = null; return; }
         const p = lage(e.touches[0]);
         const ganzOben = window.scrollY <= 2 && this.auftrittsort;
-        t0 = ganzOben || nah(p, 40) || (this.zug && this.zug.contains(e.target)) ? { ...p, offen: true, s: nah(p, 24) ? null : schildAn(e) } : null;
+        t0 = ganzOben || (!this.auftrittsort && nah(p, 40)) || (this.zug && this.zug.contains(e.target)) ? { ...p, offen: true, s: schildAn(e) } : null;
       }, { passive: true });
       ort.addEventListener('touchmove', (e) => {
         if (!t0) return;

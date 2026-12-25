@@ -169,7 +169,7 @@
   // Zurück auf die Startseite kommt man wie beim ersten Besuch: oben, an der durchhängenden Schnur.
   // Nur wer weiter unten war, etwa am Formular, landet wieder dort.
   const startHoehe = (welt, y) => {
-    const b = welt === 'start' && $('#einstieg').parentNode;
+    const b = welt === 'start' && $('#einstieg');
     return b && y < b.offsetTop + b.offsetHeight - innerHeight * 0.4 ? 0 : y;
   };
 

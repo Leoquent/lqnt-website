@@ -170,12 +170,10 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 
 /* ---------- Startseite: die Schnur und die Weggabelung ---------- */
 
-/* Ein Fenster, das beim Scrollen kurz stehen bleibt: So lange rollen sich die Karten aus. */
-.start-bahn { min-height: calc(var(--start-hoch, 100svh) + 85svh); }
 .start {
   --sack: min(8.5vw + 28px, 17svh); /* so tief hängt die Schnur durch, bevor jemand zieht */
   --lang: 200px;                    /* so weit rollen die Karten aus, misst rollo.js */
-  position: sticky; top: var(--start-oben, 0px);
+  position: relative;
   display: flex; flex-direction: column;
   min-height: 100svh;
   padding: calc(var(--kopf) + clamp(8px, 2svh, 26px)) var(--rand) clamp(16px, 3svh, 34px);
@@ -306,10 +304,6 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 .fazit { grid-area: 2 / 1; font-weight: 600; letter-spacing: -.025em; line-height: 1.1; color: var(--lime); font-size: min(4.62vw, 1.6rem); white-space: nowrap; }
 .wo { display: inline-block; opacity: 0; transition: opacity .15s; }
 .fazit.da .wo { opacity: 1; }
-/* Karte angeklickt: Der Satz bekommt die Bühne, alles andere tritt zurück, bis die Tür aufgeht */
-.schilder .schild, .wink { transition: opacity .45s; }
-.waehlt .wink, .waehlt .schild:not(.hindurch), .waehlt:not(.offen) .wer { opacity: .2; }
-@media (min-width: 1000px) { .waehlt .wer { opacity: .2; } }
 @media (max-width: 639.98px) { .fazit { margin-top: 14px; } }
 :where(:root.bis740) .fazit { grid-area: 1 / 1; align-self: end; margin: 0 0 calc(var(--wer, 170px) + clamp(12px, 2.6svh, 20px)); }
 @media (max-width: 999.98px) { .zug { transition: opacity .3s; } .auf .zug { opacity: 0; } .offen .wer { opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity .2s, transform .3s, visibility 0s .2s; } }
@@ -573,7 +567,6 @@ p { text-wrap: pretty; } /* kein einzelnes Wort in der letzten Zeile */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .wink { display: none !important; }
-  .start-bahn { min-height: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 /* Ohne Bewegung sind die Karten der Startseite immer offen. Unter 1000 Pixeln stehen Satz und Vorstellung deshalb darunter, nicht dahinter. */
